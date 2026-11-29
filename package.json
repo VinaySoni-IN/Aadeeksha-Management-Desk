@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@capacitor/android": "^7.6.11",
-    "@capacitor/core": "^7.6.11",
+    "@capacitor/core": "^8.6.3",
     "@supabase/supabase-js": "^2.119.0",
     "@tailwindcss/vite": "^4.2.1",
     "framer-motion": "^12.35.0",
