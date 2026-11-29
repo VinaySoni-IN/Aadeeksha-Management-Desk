@@ -2,8 +2,8 @@
 
 This repository is the **Aadeeksha Management Desk** deployment of Coaching Sathi: the complete app
 (teacher PWA + Student Hub + Supabase schema + edge function) on its own Vercel project and its own
-Supabase database, with the same row-level-security model as the upstream project. See
-[Deployment](#deployment-this-repo) below for the live URLs and how the pieces are wired.
+Supabase database, with the same row-level-security model as the upstream project. The live URLs and
+how the pieces are wired are listed under *Deployment (this repo)*, below the project layout.
 
 An offline-first, installable PWA for small coaching centres in India: swipe to mark attendance, track
 monthly fees, take payments, send WhatsApp messages to parents, export reports to Excel, and publish a
@@ -16,21 +16,6 @@ lives on the device, and nothing uploads itself.
 [![License: MIT](https://img.shields.io/badge/license-MIT-00a884.svg)](LICENSE)
 [![Installable PWA](https://img.shields.io/badge/PWA-installable-5a4ff3.svg)](public/manifest.webmanifest)
 <div><a href="https://aadeeksha-management-desk-code-with-vinay1.vercel.app/"><img src="docs/apps/open-app.png" alt="Open Coaching Sathi" height="53"></a></div>
-
-## Deployment (this repo)
-
-| Piece | Where | Notes |
-| --- | --- | --- |
-| Teacher app | <https://aadeeksha-management-desk-code-with-vinay1.vercel.app/> | Vercel project `aadeeksha-management-desk` (team *Code With Vinay*), framework `vite`, `npm ci` + `npm run build` → `dist/`, headers/rewrites from `vercel.json` |
-| Student Hub | <https://aadeeksha-management-desk-code-with-vinay1.vercel.app/student-hub/> | Copied into `dist/student-hub/` by `vite.config.ts`; its own CSP in `vercel.json` |
-| Database + Auth + Storage | Supabase project `aadeeksha-management-desk` (`yzbheoweheumtovnnmju`, `ap-south-1`) | Schema = every file in `supabase/migrations/` applied in order; `student_notes` storage bucket is private with a MIME allowlist |
-| Web Push fan-out | Edge function `notify-students` on the same project | Own VAPID key pair (public half in `student-hub/config.json`, private half + subject as function secrets) |
-| Build-time env | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` on the Vercel project | Both **public** values; identical to `student-hub/config.json`, which stays the fallback so any static host works |
-
-Security parity with the upstream project was checked by diffing `pg_policies`, `pg_proc` grants,
-triggers and bucket settings between the two databases: same 11 RLS-enabled tables, same 44 policies,
-same 7 triggers, `anon` holds no table privileges, and every portal read goes through a
-device-token-checked `security definer` RPC.
 
 ## Two apps, one class
 
@@ -86,6 +71,21 @@ supabase/            SQL migrations: tables, the notes view, storage policies, R
 tests/               Vitest suites (unit + component + E2E-style flows)
 docs/                screenshots, security audit, manifest audit notes (pwa.md), apps.md, Student Hub notes
 ```
+
+## Deployment (this repo)
+
+| Piece | Where | Notes |
+| --- | --- | --- |
+| Teacher app | <https://aadeeksha-management-desk-code-with-vinay1.vercel.app/> | Vercel project `aadeeksha-management-desk` (team *Code With Vinay*), framework `vite`, `npm ci` + `npm run build` → `dist/`, headers/rewrites from `vercel.json` |
+| Student Hub | <https://aadeeksha-management-desk-code-with-vinay1.vercel.app/student-hub/> | Copied into `dist/student-hub/` by `vite.config.ts`; its own CSP in `vercel.json` |
+| Database + Auth + Storage | Supabase project `aadeeksha-management-desk` (`yzbheoweheumtovnnmju`, `ap-south-1`) | Schema = every file in `supabase/migrations/` applied in order; `student_notes` storage bucket is private with a MIME allowlist |
+| Web Push fan-out | Edge function `notify-students` on the same project | Own VAPID key pair (public half in `student-hub/config.json`, private half + subject as function secrets) |
+| Build-time env | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` on the Vercel project | Both **public** values; identical to `student-hub/config.json`, which stays the fallback so any static host works |
+
+Security parity with the upstream project was checked by diffing `pg_policies`, `pg_proc` grants,
+triggers and bucket settings between the two databases: same 11 RLS-enabled tables, same 44 policies,
+same 7 triggers, `anon` holds no table privileges, and every portal read goes through a
+device-token-checked `security definer` RPC.
 
 ## Screenshots
 

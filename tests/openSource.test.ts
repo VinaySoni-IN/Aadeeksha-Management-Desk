@@ -159,8 +159,10 @@ describe('Open source packaging (OS)', () => {
     expect(doc).toContain('## Artwork in `docs/apps/`')
 
     // One green call to action, between the intro and the build badges, pointing at the live app.
+    // This repo's production deployment is the Vercel project `aadeeksha-management-desk`
+    // (see "Deployment (this repo)" in the README), not the upstream GitHub Pages demo.
     expect(readme, 'a green "Open Coaching Sathi" button').toMatch(
-      /<a href="https:\/\/vinaysoni-in\.github\.io\/Coaching-Sathi\/"><img src="docs\/apps\/open-app\.png" alt="Open Coaching Sathi" height="\d+">/,
+      /<a href="https:\/\/aadeeksha-management-desk-code-with-vinay1\.vercel\.app\/"><img src="docs\/apps\/open-app\.png" alt="Open Coaching Sathi" height="\d+">/,
     )
     const button = 'docs/apps/open-app.png'
     expect(has(button), button).toBe(true)
