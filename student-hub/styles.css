@@ -1,0 +1,729 @@
+:root {
+  --ink: #0b0b0c;
+  --surface: rgba(24, 24, 26, 0.92);
+  --surface-deep: rgba(18, 18, 20, 0.96);
+  --line: rgba(255, 255, 255, 0.10);
+  --muted: rgba(255, 255, 255, 0.68);
+  --faint: rgba(255, 255, 255, 0.45);
+  --white: #fff;
+  --present: #5ef2b0;
+  --live: #ff5d73;
+  --ember: #f2f2f4;
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  min-height: 100%;
+  background: var(--ink);
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  margin: 0;
+  color: var(--white);
+  background: var(--ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: 0.5; }
+a { color: inherit; }
+
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.orb {
+  position: absolute;
+  display: block;
+  border-radius: 999px;
+  filter: blur(80px);
+  opacity: 0.36;
+  will-change: transform;
+}
+.orb-a { width: 360px; height: 360px; background: #b0346b; top: -130px; left: -110px; animation: drift-a 24s ease-in-out infinite alternate; }
+.orb-b { width: 320px; height: 320px; background: #d9601f; top: 34%; right: -150px; opacity: 0.24; animation: drift-b 28s ease-in-out infinite alternate; }
+.orb-c { width: 390px; height: 390px; background: #3a2fa8; bottom: -180px; left: -70px; opacity: 0.26; animation: drift-c 32s ease-in-out infinite alternate; }
+@keyframes drift-a { to { transform: translate(130px, 170px) scale(1.14); } }
+@keyframes drift-b { to { transform: translate(-150px, -120px) scale(0.9); } }
+@keyframes drift-c { to { transform: translate(170px, -150px) scale(1.2); } }
+
+.shell {
+  position: relative;
+  z-index: 1;
+  width: min(100% - 28px, 760px);
+  margin: 0 auto;
+  padding: max(env(safe-area-inset-top), 22px) 0 max(env(safe-area-inset-bottom), 34px);
+}
+
+.glass {
+  position: relative;
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.09) 0%, rgba(255,255,255,.03) 50%, rgba(255,255,255,.06) 100%),
+    var(--surface);
+  border: 1px solid var(--line);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.22),
+    inset 0 -1.5px 0 rgba(255,255,255,.07),
+    inset 1.5px 0 1px -1px rgba(255,255,255,.25),
+    inset -1.5px 0 1px -1px rgba(255,255,255,.18),
+    0 14px 44px -10px rgba(0,0,0,.9),
+    0 2px 8px rgba(0,0,0,.25);
+}
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(120% 70% at 12% 0%, rgba(255,255,255,.14), transparent 46%);
+}
+.glass > * { position: relative; z-index: 1; }
+
+.live-card {
+  overflow: hidden;
+  border-radius: 34px;
+  padding: 24px;
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(94,242,176,.13), transparent 45%),
+    linear-gradient(145deg, rgba(255,255,255,.10), rgba(255,255,255,.025) 55%, rgba(255,255,255,.06)),
+    var(--surface-deep);
+}
+.live-card::after {
+  content: "";
+  position: absolute;
+  inset: auto -30px -120px auto;
+  width: 260px;
+  height: 260px;
+  border-radius: 999px;
+  background: rgba(94,242,176,.10);
+  filter: blur(45px);
+  pointer-events: none;
+}
+
+.brand-mark {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,.10)), rgba(60,60,64,.7);
+  border: 1px solid rgba(255,255,255,.22);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 6px 20px -6px rgba(0,0,0,.8);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -.03em;
+}
+.brand-mark img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.sync-label {
+  margin-left: auto;
+  padding: 7px 11px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 999px;
+  background: rgba(255,255,255,.06);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sync-label.is-live { color: var(--present); border-color: rgba(94,242,176,.35); background: rgba(94,242,176,.09); }
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -.035em; }
+h1 { margin: 0; font-size: clamp(28px, 5.2vw, 42px); line-height: 1.04; font-weight: 700; }
+h2 { margin: 0; font-size: clamp(23px, 4vw, 31px); line-height: 1.1; font-weight: 600; }
+h3 { margin: 0; font-size: 19px; line-height: 1.25; font-weight: 600; }
+
+.loading-line, .offline-state { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
+.spinner {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  border: 2px solid rgba(255,255,255,.18);
+  border-top-color: var(--present);
+  border-radius: 999px;
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(255,93,115,0); } 100% { box-shadow: 0 0 0 0 rgba(255,93,115,0); } }
+
+.join-btn, .action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid rgba(255,255,255,.22);
+  text-decoration: none;
+  font-weight: 700;
+  transition: transform .18s cubic-bezier(.3,1.6,.5,1), background .2s, border-color .2s;
+}
+.join-btn:active, .action-btn:active { transform: scale(.96); }
+.join-btn {
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255,255,255,.3), rgba(255,255,255,.12)), rgba(60,60,64,.8);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 8px 22px -8px rgba(0,0,0,.9);
+  color: #fff;
+  font-size: 14px;
+}
+.join-btn:hover { border-color: rgba(94,242,176,.5); background: linear-gradient(180deg, rgba(94,242,176,.22), rgba(255,255,255,.1)), rgba(40,48,44,.9); }
+
+.offline-state {
+  min-height: 118px;
+  padding: 20px;
+  border: 1px dashed rgba(255,255,255,.15);
+  border-radius: 26px;
+  background: rgba(255,255,255,.025);
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+.offline-state strong { font-family: var(--font-display); color: #fff; font-size: 20px; font-weight: 600; }
+.offline-state span { color: var(--muted); font-size: 13px; }
+
+.sync-banner {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255,93,115,.35);
+  border-radius: 18px;
+  background: rgba(255,93,115,.10);
+  color: #ffd5dc;
+  font-size: 13px;
+}
+.sync-banner[hidden] { display: none; }
+
+/* Alerts card: opt-in, per phone, one line of state so the button never silently does nothing. */
+.alerts-card {
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: 26px;
+  display: grid;
+  gap: 14px;
+}
+/* .alerts-card sets display: grid, which would beat the UA [hidden] rule — the one state that hides
+   the card has to win outright, or "on" shows the card *and* the pill. */
+.alerts-card[hidden] { display: none; }
+.alerts-head { display: flex; align-items: flex-start; gap: 12px; }
+.alerts-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 13px;
+  background: rgba(94, 242, 176, .12);
+  color: var(--present);
+  border: 1px solid rgba(94, 242, 176, .22);
+}
+.alerts-card.is-on .alerts-icon {
+  background: rgba(94, 242, 176, .18);
+  border-color: rgba(94, 242, 176, .38);
+}
+.alerts-card.is-blocked .alerts-icon {
+  background: rgba(255, 93, 115, .14);
+  border-color: rgba(255, 93, 115, .30);
+  color: var(--live);
+}
+.alerts-copy { min-width: 0; }
+.alerts-copy h2 { margin: 0 0 4px; font-size: 17px; letter-spacing: -.02em; }
+.alerts-text { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; text-align: left; }
+.alerts-btn {
+  width: 100%;
+  min-height: 42px;
+  border-radius: 14px;
+  border: 1px solid rgba(94, 242, 176, .34);
+  background: rgba(94, 242, 176, .14);
+  color: #d8ffef;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+.alerts-btn:active { transform: scale(.99); }
+.alerts-card.is-on .alerts-btn {
+  border-color: rgba(255, 255, 255, .16);
+  background: rgba(255, 255, 255, .07);
+  color: rgba(255, 255, 255, .82);
+}
+.alerts-btn[hidden] { display: none; }
+.alerts-btn:disabled { opacity: .55; }
+
+/* Alerts already on: the card is replaced by one pill in the top bar, beside the name. It is the
+   whole state — tap it to turn alerts off. Turning notifications off is the destructive direction,
+   so the pill carries the same red the app uses for "absent", and its icon is a bell with a slash
+   through it. The name truncates before the pill does, so it never gets pushed off a 360px screen. */
+.alerts-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  /* The top bar puts the identity first on phones (order: 1), so the pill claims 2 and stays right. */
+  order: 2;
+  margin-left: auto;
+  padding: 6px 13px 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 93, 115, .34);
+  background: rgba(255, 93, 115, .13);
+  color: #ffd7dd;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+}
+.alerts-pill-icon { display: inline-flex; color: #ff9aa8; }
+.alerts-pill-label-short { display: none; }
+.alerts-pill:active { transform: scale(.99); background: rgba(255, 93, 115, .20); }
+.alerts-pill[hidden] { display: none; }
+.alerts-pill:disabled { opacity: .55; }
+
+/* Most phones are 360-400px wide and the top bar also carries the brand mark, the name and the
+   batch line: up to 400px the pill shortens to "Turn off" so none of that has to be clipped. */
+@media (max-width: 400px) {
+  .alerts-pill { padding: 6px 11px 6px 9px; }
+  .alerts-pill-label { display: none; }
+  .alerts-pill-label-short { display: inline; }
+}
+
+.materials { margin-top: 30px; }
+.section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
+.count-pill, .subject-pill, .kind-pill, .note-date {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.count-pill { padding: 7px 11px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: var(--muted); }
+
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(130px, .8fr) minmax(130px, .8fr);
+  gap: 10px;
+  padding: 10px;
+  border-radius: 24px;
+}
+.field { position: relative; display: block; min-width: 0; }
+.field input, .field select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 16px;
+  outline: none;
+  background: rgba(0,0,0,.28);
+  color: #fff;
+  font-size: 13px;
+  transition: border-color .2s, background .2s;
+}
+.field input { padding: 0 14px; }
+.field select { padding: 0 34px 0 13px; appearance: none; background-image: linear-gradient(45deg, transparent 50%, rgba(255,255,255,.65) 50%), linear-gradient(135deg, rgba(255,255,255,.65) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+.field input:focus, .field select:focus { border-color: rgba(94,242,176,.55); background-color: rgba(0,0,0,.38); }
+.field input::placeholder { color: rgba(255,255,255,.38); }
+.field select option { background: #171719; color: #fff; }
+.search-field input { padding: 0 38px 0 14px; }
+.search-icon { position: absolute; right: 13px; top: 50%; transform: translateY(-52%); display: flex; color: var(--faint); line-height: 1; pointer-events: none; }
+.search-icon svg { display: block; }
+.search-field input::-webkit-search-cancel-button, .search-field input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+.notes-summary { min-height: 18px; margin: 13px 2px; color: var(--faint); font-size: 12px; }
+.notes-list { display: grid; gap: 12px; }
+.empty-card {
+  padding: 30px 22px;
+  border-radius: 26px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 14px;
+}
+.empty-card .spinner { margin-right: 9px; vertical-align: -3px; }
+
+.note-card {
+  position: relative;
+  padding: 18px;
+  border-radius: 26px;
+  background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.02) 60%, rgba(255,255,255,.05)), var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 10px 30px -16px rgba(0,0,0,.9);
+}
+.note-card > * { position: relative; z-index: 1; }
+.note-top { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 11px; }
+.subject-pill { padding: 5px 9px; background: rgba(94,242,176,.11); border: 1px solid rgba(94,242,176,.22); color: #bfffe2; }
+.kind-pill { padding: 5px 9px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); color: var(--muted); }
+.kind-pill.file { color: #cfe1ff; border-color: rgba(120,165,255,.24); background: rgba(120,165,255,.10); }
+.kind-pill.link { color: #ffe1bd; border-color: rgba(255,190,110,.24); background: rgba(255,190,110,.10); }
+.kind-pill.text { color: #e6d8ff; border-color: rgba(190,150,255,.24); background: rgba(190,150,255,.10); }
+.note-date { margin-left: auto; color: var(--faint); }
+/* Under the title: the pill row above is about what the note is, the line under it is when. */
+.note-card > .note-date {
+  display: block;
+  margin: 5px 0 0;
+  color: var(--faint);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  text-align: left;
+}
+.note-detail { margin: 9px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.note-body {
+  max-height: 180px;
+  margin: 12px 0 0;
+  padding: 13px 14px;
+  overflow: auto;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 18px;
+  background: rgba(0,0,0,.25);
+  color: rgba(255,255,255,.84);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.note-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+.action-btn {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.08);
+  color: #fff;
+  font-size: 12px;
+}
+.action-btn.primary { background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.08)), rgba(60,60,64,.72); border-color: rgba(255,255,255,.24); }
+.action-btn:hover { border-color: rgba(94,242,176,.45); background-color: rgba(94,242,176,.10); }
+.action-btn.copy-btn { cursor: pointer; }
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 26px;
+  padding: 0 4px;
+  color: var(--faint);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.footer-brand { color: var(--muted); font-weight: 600; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(env(safe-area-inset-bottom), 20px);
+  z-index: 20;
+  max-width: min(90vw, 420px);
+  padding: 11px 16px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 999px;
+  background: rgba(24,24,26,.96);
+  box-shadow: 0 14px 40px -12px rgba(0,0,0,.9);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  transform: translate(-50%, 18px);
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 640px) {
+  .shell { width: min(100% - 20px, 760px); padding-top: max(env(safe-area-inset-top), 14px); }
+  .live-card { padding: 19px; border-radius: 28px; }
+  .sync-label { font-size: 10px; padding: 6px 9px; }
+  .toolbar { grid-template-columns: 1fr 1fr; }
+  .search-field { grid-column: 1 / -1; }
+  .footer { flex-direction: column; }
+}
+
+/* -----------------------------------------------------------------------------------------
+   v2: sticky top bar, onboarding, teacher picker, duration badge and folder groups
+   ----------------------------------------------------------------------------------------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 10px 14px;
+  background: rgba(11, 11, 12, .84);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.topbar-inner { width: min(100%, 760px); margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+.brand-mark-sm { width: 36px; height: 36px; flex: 0 0 auto; border-radius: 12px; font-size: 13px; }
+.topbar-identity { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; line-height: 1.2; }
+.topbar-name { font-family: var(--font-display); font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar-batch { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Locked screen: no link, no hub. One card, nothing to fill in and nothing to get wrong.
+   Blocked access is a warning state, so the card carries a red edge and a red rule beside the
+   reason. Every line of copy starts at the same left edge: nothing is centred. */
+.locked {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background:
+    radial-gradient(90% 68% at 50% 14%, rgba(255, 93, 115, .12), transparent 62%),
+    rgba(5, 5, 7, .84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.locked[hidden] { display: none; }
+.locked-card {
+  width: min(100%, 430px);
+  padding: 26px;
+  border-radius: 32px;
+  text-align: left;
+  border: 1px solid rgba(255, 93, 115, .30);
+  background:
+    radial-gradient(120% 92% at 100% 0%, rgba(255, 93, 115, .16), transparent 58%),
+    linear-gradient(145deg, rgba(255,255,255,.08) 0%, rgba(255,255,255,.02) 50%, rgba(255,255,255,.05) 100%),
+    var(--surface);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .16),
+    inset 0 -1.5px 0 rgba(255, 255, 255, .06),
+    0 18px 54px -18px rgba(255, 93, 115, .38),
+    0 14px 44px -10px rgba(0, 0, 0, .9);
+}
+.locked-card > .brand-mark { margin: 0 0 16px; }
+.locked-card .brand-mark {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .45),
+    0 0 0 1px rgba(255, 93, 115, .38),
+    0 10px 26px -12px rgba(255, 93, 115, .70);
+}
+.locked-card .eyebrow { margin: 0 0 6px; color: rgba(255, 168, 178, .88); }
+.locked-card h2 { margin: 0 0 10px; font-size: 27px; }
+.onboarding-sub {
+  margin: 0 0 20px;
+  padding-left: 12px;
+  border-left: 2px solid var(--live);
+  color: rgba(255, 224, 228, .92);
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: left;
+}
+.onboarding-note {
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 93, 115, .16);
+  color: var(--faint);
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+
+.scope-summary { margin: 0 2px 12px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.folder-group { display: grid; gap: 12px; }
+.folder-group + .folder-group { margin-top: 22px; }
+.folder-head { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; padding: 0 4px; }
+.folder-icon { display: grid; width: 28px; height: 28px; flex: none; place-items: center; border-radius: 10px; background: rgba(255,255,255,.08); color: var(--present); }
+.folder-icon svg { display: block; }
+/* One heading size for everything the student reads as a title: the section ("Notes & study
+   materials"), a folder ("Unfiled") and a note all share the h2 scale instead of shrinking away
+   underneath it. A folder heading at 18px next to a 23px section heading read like a mistake. */
+.folder-title,
+.note-title { font-size: clamp(23px, 4vw, 31px); line-height: 1.15; font-weight: 600; letter-spacing: -.03em; }
+.folder-batch { padding: 5px 9px; border-radius: 999px; background: rgba(94,242,176,.10); border: 1px solid rgba(94,242,176,.22); color: #bfffe2; font-size: 10px; font-weight: 700; }
+.folder-count { margin-left: auto; color: var(--faint); font-size: 11px; }
+.folder-notes { display: grid; gap: 12px; }
+.folder-pill { padding: 5px 9px; border-radius: 999px; background: rgba(190,150,255,.10); border: 1px solid rgba(190,150,255,.22); color: #e6d8ff; font-size: 10px; font-weight: 600; }
+
+@media (max-width: 640px) {
+  .topbar { padding: 8px 10px; }
+  .topbar-inner { flex-wrap: wrap; }
+  /* Basis 0 so a long student name truncates instead of wrapping the alerts pill onto a second
+     line — the pill stays on the row even at 360px. */
+  .topbar-identity { order: 1; flex: 1 1 0; }
+  .locked-card { padding: 20px; border-radius: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb, .live-dot, .spinner { animation: none; }
+  .join-btn, .action-btn, .toast { transition: none; }
+}
+
+/* ------------------------------------------------------------------------------------------------
+   v3 — multiple meetings, schedule badges, direct note links and border-safe action rows.
+   Every button group wraps instead of overflowing, and nothing touches a card edge.
+   ------------------------------------------------------------------------------------------------ */
+
+.note-card { border-radius: 12px; }
+.note-card.is-target {
+  border-color: rgba(94,242,176,.55);
+  box-shadow: 0 0 0 1px rgba(94,242,176,.28), 0 12px 30px -18px rgba(94,242,176,.5);
+}
+.note-card.is-flash { animation: note-flash 1.6s ease-out 1; }
+@keyframes note-flash {
+  0% { background-color: rgba(94,242,176,.16); }
+  100% { background-color: transparent; }
+}
+
+.note-actions, .note-top, .folder-head, .toolbar, .topbar-inner {
+  row-gap: 10px;
+  column-gap: 8px;
+}
+.note-actions > * { flex: 0 1 auto; }
+.action-btn, .join-btn { max-width: 100%; }
+.note-card, .folder-group, .live-session, .glass { overflow-wrap: anywhere; }
+
+/* .locked-card sets its own padding: the clamp below is for the dashboard cards. */
+.glass, .live-card, .materials, .folder-group, .note-card, .toolbar { padding: clamp(14px, 2.4vw, 22px); }
+.empty-card { padding: 22px; }
+
+@media (max-width: 640px) {
+  .note-actions { gap: 8px; }
+  .note-actions .action-btn { flex: 1 1 auto; }
+}
+
+.note-card, .folder-group, .toolbar, .materials { border-radius: 24px; }
+.note-card { border-radius: 20px; }
+.toolbar { border-radius: 24px; }
+
+/* ------------------------------------------------------------------------------------------------
+   v5 — one calm class card.
+   The old card was a wrapping flex line carrying three pills (LIVE NOW, Duration, Ends in) and a
+   button that could be pushed to the far edge of a stretched row. That is what made the top of the
+   page look loud and half-empty at once. It is now a fixed grid stack: status line, class name, one
+   line of facts, an optional progress line, then one full-width action. Nothing floats, nothing
+   stretches, so the card is exactly as tall as its content on every screen.
+   ------------------------------------------------------------------------------------------------ */
+.live-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+.live-head-copy { min-width: 0; flex: 1 1 auto; }
+.live-head .eyebrow { margin: 0 0 3px; }
+.live-head h1 { font-size: clamp(23px, 5.6vw, 30px); line-height: 1.05; }
+.sync-label { flex: 0 0 auto; margin-left: 0; font-size: 10px; padding: 6px 10px; }
+
+.live-content { display: grid; align-content: start; gap: 12px; margin-top: 0; }
+
+.live-session {
+  display: grid;
+  align-content: start;
+  padding: 16px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 22px;
+  background: linear-gradient(135deg, rgba(255,255,255,.055), rgba(255,255,255,.02));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.10);
+}
+.live-session.is-live {
+  border-color: rgba(94,242,176,.30);
+  background: linear-gradient(135deg, rgba(94,242,176,.13), rgba(255,255,255,.03));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14);
+}
+
+.meeting-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+  color: var(--faint);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .10em;
+  text-transform: uppercase;
+}
+.meeting-status.is-live { color: #ffd5dc; }
+.status-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--faint); }
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--live);
+  box-shadow: 0 0 0 0 rgba(255,93,115,.65);
+  animation: pulse 1.6s ease-out infinite;
+}
+.meeting-time {
+  margin-left: auto;
+  color: rgba(255,255,255,.62);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+}
+.meeting-status.is-live .meeting-time { color: #b9f7d8; }
+
+.meeting-card .meeting-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+}
+.meeting-sub { margin: 6px 0 0; color: var(--faint); font-size: 12px; line-height: 1.45; }
+
+.meeting-progress {
+  height: 3px;
+  margin: 13px 0 1px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.10);
+  overflow: hidden;
+}
+.meeting-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(94,242,176,.5), var(--present));
+  transition: width .6s ease;
+}
+
+.join-btn.is-live {
+  justify-self: stretch;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 14px;
+  border: 1px solid rgba(94,242,176,.42);
+  border-radius: 999px;
+  background: rgba(94,242,176,.16);
+  box-shadow: none;
+  color: #eafff5;
+  font-size: 14px;
+}
+.join-btn.is-live:hover { border-color: rgba(94,242,176,.62); background: rgba(94,242,176,.24); }
+.join-btn.is-disabled {
+  justify-self: stretch;
+  width: 100%;
+  min-height: 42px;
+  margin-top: 14px;
+  padding: 0 14px;
+  border: 1px dashed rgba(255,255,255,.16);
+  border-radius: 999px;
+  background: rgba(255,255,255,.035);
+  box-shadow: none;
+  color: var(--faint);
+  font-size: 13px;
+  font-weight: 600;
+}
+.join-btn.is-disabled:hover { border-color: rgba(255,255,255,.16); background: rgba(255,255,255,.035); }
+
+@media (max-width: 380px) {
+  .live-session { padding: 14px; border-radius: 20px; }
+  .meeting-card .meeting-title { font-size: 18.5px; }
+}

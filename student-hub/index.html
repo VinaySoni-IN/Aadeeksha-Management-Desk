@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Coaching Sathi — Student Hub</title>
+    <meta name="description" content="Live class preview and teacher-shared notes for Coaching Sathi students, organised by batch." />
+    <meta name="theme-color" content="#0b0b0c" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob:; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../favicon-dark-32-v14.png" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../favicon-light-32-v14.png" media="(prefers-color-scheme: light)" />
+    <link rel="apple-touch-icon" sizes="180x180" href="../student-apple-touch-icon-v15.png" />
+    <!-- An installable manifest is what lets an iPhone add the Hub to the Home Screen, which is
+         also the only way iOS will deliver class alerts. The apple-* tags below are what older iOS
+         reads instead: standalone chrome, the name under the icon, and a transparent status bar. -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Student Hub" />
+    <link rel="manifest" href="./manifest.webmanifest?v=3" />
+    <link rel="stylesheet" href="./styles.css?v=19" />
+  </head>
+  <body>
+    <div class="ambient" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+
+    <!-- Top bar: one-click teacher switching, no tabs and no navigation between pages. -->
+    <header id="topbar" class="topbar">
+      <div class="topbar-inner">
+        <span class="brand-mark brand-mark-sm" aria-hidden="true"><img src="../student-icon-192-v15.png" alt="" /></span>
+        <div class="topbar-identity">
+          <span id="student-greeting" class="topbar-name">Student Hub</span>
+          <span id="batch-pill" class="topbar-batch">Choose a batch</span>
+        </div>
+        <!-- Alerts already on: the card below has nothing left to say, so the state and the way back
+             off live in the top bar as one small pill — same toggle, one tap. -->
+        <button id="alerts-pill" type="button" class="alerts-pill" aria-label="Turn off class and note alerts" hidden>
+          <span class="alerts-pill-icon" aria-hidden="true">
+            <!-- Bell with a slash through it: the icon itself says "notifications are on but you can
+                 turn them off", so the pill reads correctly before the label is read. -->
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5" />
+              <path d="M17 17H3s3-2 3-9a4.7 4.7 0 0 1 .3-1.7" />
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+              <line x1="2" y1="2" x2="22" y2="22" />
+            </svg>
+          </span>
+          <span class="alerts-pill-label">Turn off notifications</span>
+          <span class="alerts-pill-label-short" aria-hidden="true">Turn off</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section id="live-card" class="glass live-card" aria-labelledby="live-title" aria-live="polite">
+        <div class="live-head">
+          <div class="live-head-copy">
+            <p class="eyebrow">Live &amp; upcoming</p>
+            <h1 id="live-title">Your classes</h1>
+          </div>
+          <span id="sync-label" class="sync-label">Checking…</span>
+        </div>
+
+        <div id="live-content" class="live-content">
+          <div class="loading-line"><span class="spinner" aria-hidden="true"></span> Checking for a live class…</div>
+        </div>
+        <div id="sync-banner" class="sync-banner" role="alert" hidden></div>
+      </section>
+
+      <!-- Alerts are opt-in per phone: the browser only asks for notification permission after a
+           tap, and the subscription is scoped by the device token, so a student is only ever told
+           about their own batch. -->
+      <section id="alerts-card" class="glass alerts-card" aria-labelledby="alerts-title" hidden>
+        <div class="alerts-head">
+          <span class="alerts-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+            </svg>
+          </span>
+          <div class="alerts-copy">
+            <h2 id="alerts-title">Class &amp; note alerts</h2>
+            <p id="alerts-text" class="alerts-text">Get a notification on this phone when your teacher goes live or shares a new note.</p>
+          </div>
+        </div>
+        <button id="alerts-btn" type="button" class="alerts-btn" hidden>Turn on alerts</button>
+      </section>
+
+      <section class="materials" aria-labelledby="materials-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Directly from your teacher</p>
+            <h2 id="materials-title">Notes &amp; study materials</h2>
+          </div>
+          <span id="notes-count" class="count-pill">Loading…</span>
+        </div>
+
+        <p id="scope-summary" class="scope-summary" aria-live="polite"></p>
+
+        <div class="glass toolbar" aria-label="Filter study materials">
+          <label class="field search-field">
+            <span class="sr-only">Search notes</span>
+            <span class="search-icon" aria-hidden="true">
+              <!-- Drawn, not typed: U+2315 renders as an empty box on the Android fonts. -->
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.2-3.2" />
+              </svg>
+            </span>
+            <input id="search" type="search" autocomplete="off" placeholder="Search by title or subject" />
+          </label>
+          <label class="field">
+            <span class="sr-only">Filter by subject</span>
+            <select id="subject-filter" aria-label="Filter by subject">
+              <option value="all">All subjects</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="sr-only">Filter by type</span>
+            <select id="kind-filter" aria-label="Filter by type">
+              <option value="all">All types</option>
+              <option value="file">Files / PDFs</option>
+              <option value="link">Links</option>
+              <option value="text">Text notes</option>
+            </select>
+          </label>
+        </div>
+
+        <p id="notes-summary" class="notes-summary" aria-live="polite"></p>
+        <div id="notes-list" class="notes-list" aria-live="polite">
+          <div class="glass empty-card"><span class="spinner" aria-hidden="true"></span> Loading study materials…</div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span class="footer-brand">Read-only Student Hub · Coaching Sathi</span>
+        <span>Live status and class notes shared by your teacher, filtered by your batch.</span>
+      </footer>
+    </main>
+
+    <!-- There is no signup, no name list and no guest mode: one personal single-use link per student.
+         Without a link (or with a device the teacher has unlinked) this is the only thing on screen. -->
+    <section id="locked" class="locked" role="alertdialog" aria-labelledby="locked-title" aria-describedby="locked-text" hidden>
+      <div class="glass locked-card">
+        <span class="brand-mark" aria-hidden="true"><img src="../student-icon-192-v15.png" alt="" /></span>
+        <p class="eyebrow">Coaching Sathi</p>
+        <h2 id="locked-title">Student Hub</h2>
+        <p id="locked-text" class="onboarding-sub">Access Restricted · Please open the personal magic login link shared by your teacher.</p>
+        <p class="onboarding-note">One link per student · it works once, then this device stays signed in</p>
+      </div>
+    </section>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Relative paths only: works from /student-hub/ on GitHub Pages and from dist/student-hub/ on Vercel. -->
+    <script src="./vendor/supabase.js"></script>
+    <script type="module" src="./portal.js?v=16"></script>
+  </body>
+</html>

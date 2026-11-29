@@ -1,0 +1,48 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.vite-source-tags.js
+
+# local preview uploads / artifacts
+uploads
+.vite-source-tags.js
+
+# local design previews
+icons-preview*.png
+
+# Snapshot archives: large and regenerable (one command, see backups/README.md).
+# The docs beside them stay tracked.
+/backups/*.bundle
+/backups/*-tree.tar.gz
+/backups/*-HEAD.txt
+
+# Android signing material — never commit a keystore or its passwords.
+*.jks
+*.keystore
+/android/local.properties
