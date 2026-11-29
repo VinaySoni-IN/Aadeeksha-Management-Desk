@@ -181,7 +181,7 @@ What is in place behind those five rows:
 - **Shortcuts** — long-press the installed icon for **Attendance**, **Fees**, **Students** or **Hub**;
   `web+coachingsathi:` links do the same, opening a `.json` backup goes straight to the restore confirmation,
   and the Android share sheet fills "Add student" from a shared contact.
-- **Offline** — the service worker (`coachsathi-v30`) precaches the 16-file app shell and serves it in
+- **Offline** — the service worker (`coachsathi-v31`) precaches the 16-file app shell and serves it in
   aeroplane mode: navigations network-first, assets stale-while-revalidate, Supabase responses never cached,
   and old caches deleted on activate so nobody is pinned to the first version they loaded.
 - **Updates** — a deploy lands on the next launch with nothing reloading under a half-marked day.

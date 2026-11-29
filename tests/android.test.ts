@@ -142,7 +142,7 @@ describe('Android APK (APK)', () => {
       '**Install sheet**',
       '**Shortcuts**',
       '**Offline**',
-      'coachsathi-v30',
+      'coachsathi-v31',
       '**Android APK**',
       'separate** `localStorage`',
     ]) {
@@ -156,7 +156,7 @@ describe('Android APK (APK)', () => {
   it('APK-08 the release page is generated from the APK, not typed by hand', () => {
     const dir = mkdtempSync(join(tmpdir(), 'apk-notes-'))
     const apk = join(dir, 'Coaching Sathi.apk')
-    copyFileSync('public/icon-192-v15.png', apk)
+    copyFileSync('public/icon-192-v16.png', apk)
 
     const notes = execFileSync('node', ['android/release-notes.mjs', apk], {
       encoding: 'utf8',
