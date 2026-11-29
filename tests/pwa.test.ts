@@ -162,9 +162,9 @@ describe('Install surfaces (PWA)', () => {
   })
 
   it('PWA-09 the new manifests are not served from a stale cache', () => {
-    expect(read('index.html')).toContain('manifest.webmanifest?v=18')
-    expect(read('student-hub/index.html')).toContain('manifest.webmanifest?v=3')
+    expect(read('index.html')).toContain('manifest.webmanifest?v=19')
+    expect(read('student-hub/index.html')).toContain('manifest.webmanifest?v=4')
     expect(read('student-hub/index.html')).toContain('portal.js?v=16')
-    expect(read('public/sw.js')).toContain("const VERSION = 'coachsathi-v30'")
+    expect(read('public/sw.js')).toContain("const VERSION = 'coachsathi-v31'")
   })
 })

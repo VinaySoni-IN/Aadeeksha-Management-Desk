@@ -49,9 +49,11 @@ describe('Brand icons (BI)', () => {
     expect(sizes).toContain('192x192:any')
     expect(sizes).toContain('512x512:any')
     expect(sizes).toContain('512x512:maskable')
-    expect(read('index.html')).toContain('href="./apple-touch-icon-v15.png"')
+    expect(read('index.html')).toContain('href="./apple-touch-icon-v16.png"')
     // The old artwork is gone, not left behind to be picked up by an old manifest.
-    for (const stale of ['favicon-anim-32-v13.png', 'icon-192-v10.png', 'apple-touch-icon-v10.png', 'icon-192-v14.png', 'apple-touch-icon-v14.png']) {
+    for (const stale of ['favicon-anim-32-v13.png', 'icon-192-v10.png', 'apple-touch-icon-v10.png', 'icon-192-v14.png', 'apple-touch-icon-v14.png',
+      'icon-192-v15.png', 'icon-512-v15.png', 'icon-maskable-512-v15.png', 'apple-touch-icon-v15.png',
+      'student-icon-192-v15.png', 'student-icon-512-v15.png', 'student-icon-maskable-512-v15.png', 'student-apple-touch-icon-v15.png']) {
       expect(has(`public/${stale}`), stale).toBe(false)
     }
   })
@@ -60,8 +62,8 @@ describe('Brand icons (BI)', () => {
     const html = read('index.html')
     expect(html).toContain("img-src 'self' data: blob:")
     // Nothing in the icon set asks for a http(s) origin.
-    const files = readdirSync(resolve(process.cwd(), 'public')).filter((f) => /v1[45]\.(png|ico)$/.test(f))
-    expect(files.length).toBe(17) // 8 banner colourways + 1 .ico + 4 teacher icons + 4 student icons
+    const files = readdirSync(resolve(process.cwd(), 'public')).filter((f) => /v1[456]\.(png|ico)$/.test(f))
+    expect(files.length).toBe(17) // 8 favicon colourways (v14) + 1 .ico (v14) + 4 teacher icons (v16) + 4 student icons (v16)
   })
 
   it('BI-06 the sign-in screen shows the new logo instead of the old generic cap glyph', () => {
@@ -73,7 +75,7 @@ describe('Brand icons (BI)', () => {
 
   it('BI-07 the portal brand marks render the logo image, with an empty alt so screen readers skip it', () => {
     const html = read('student-hub/index.html')
-    const marks = html.match(/class="brand-mark[^"]*"[^>]*><img src="\.\.\/student-icon-192-v15\.png" alt="" \/>/g) ?? []
+    const marks = html.match(/class="brand-mark[^"]*"[^>]*><img src="\.\.\/student-icon-192-v16\.png" alt="" \/>/g) ?? []
     expect(marks.length).toBe(2)
     expect(html).not.toContain('aria-hidden="true">CS<')
   })
@@ -82,10 +84,10 @@ describe('Brand icons (BI)', () => {
     const teacher = JSON.parse(read('public/manifest.webmanifest')).icons.map((i: { src: string }) => i.src)
     const portal = read('student-hub/index.html')
     expect(teacher.every((src: string) => /^icon-/.test(src))).toBe(true)
-    expect(portal).toContain('href="../student-apple-touch-icon-v15.png"')
+    expect(portal).toContain('href="../student-apple-touch-icon-v16.png"')
     // Nothing from the teacher set is reused as the student home-screen icon, and vice versa.
     for (const icon of teacher) expect(portal).not.toContain(`/${icon}"`)
-    for (const name of ['student-icon-192-v15.png', 'student-icon-512-v15.png', 'student-icon-maskable-512-v15.png', 'student-apple-touch-icon-v15.png']) {
+    for (const name of ['student-icon-192-v16.png', 'student-icon-512-v16.png', 'student-icon-maskable-512-v16.png', 'student-apple-touch-icon-v16.png']) {
       expect(has(`public/${name}`), name).toBe(true)
     }
   })
