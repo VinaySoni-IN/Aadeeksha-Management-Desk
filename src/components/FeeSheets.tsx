@@ -313,7 +313,7 @@ export function PaySheet(p: PaySheetProps) {
       </p>
       {r.previous > 0 && (
         <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-2xl bg-white/6 p-3 ring-1 ring-white/12">
-          <input type="checkbox" checked={fifo} onChange={(e) => setFifo(e.target.checked)} className="mt-0.5 h-5 w-5 accent-[#5ef2b0]" />
+          <input type="checkbox" checked={fifo} onChange={(e) => setFifo(e.target.checked)} className="mt-0.5 h-5 w-5 accent-[#e8b84a]" />
           <span className="text-[13px] leading-snug text-white/85">Pay older dues first <span className="text-white/65">({inr(r.previous)} brought forward). One receipt covers every month it settles.</span></span>
         </label>
       )}
@@ -336,7 +336,7 @@ export function PaySheet(p: PaySheetProps) {
       <button onClick={() => n > 0 && !dateBad && p.onPay(n, date, fifo && r.previous > 0, ref)} disabled={n <= 0 || dateBad} className="lens glass-btn mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-full text-[16px] font-semibold disabled:opacity-40"><Plus size={19} /> Record payment</button>
 
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => setLedgerOpen((o) => !o)} aria-expanded={ledgerOpen} className="glass glass-btn flex h-11 items-center justify-center gap-2 rounded-full bg-[#131315]/95 text-[13.5px] font-semibold"><BookOpen size={15} className="relative z-10" /><span className="relative z-10">{ledgerOpen ? 'Hide ledger' : 'Ledger'}</span></button>
+        <button type="button" onClick={() => setLedgerOpen((o) => !o)} aria-expanded={ledgerOpen} className="glass glass-btn flex h-11 items-center justify-center gap-2 rounded-full bg-[#0f2450]/95 text-[13.5px] font-semibold"><BookOpen size={15} className="relative z-10" /><span className="relative z-10">{ledgerOpen ? 'Hide ledger' : 'Ledger'}</span></button>
 {parentOk && phoneOk ? (
           <div className="flex gap-1.5" role="group" aria-label="Send fee reminder">
             <button type="button" onClick={() => remind('parent')} disabled={payableNow <= 0} data-who="parent" style={WHO.parent.style} className="glass-btn flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full text-[13px] disabled:opacity-40"><MessageCircle size={15} /><span>Parent</span></button>

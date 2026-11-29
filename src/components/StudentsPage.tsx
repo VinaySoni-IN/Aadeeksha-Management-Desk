@@ -57,10 +57,10 @@ export default function StudentsPage(p: Props) {
           <h1 className="font-display text-[34px] font-semibold leading-[1.05] tracking-tight">Students</h1>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <button onClick={p.onSettings} aria-label="Account and settings" className="glass glass-btn grid h-11 w-11 place-items-center rounded-full bg-[#131315]/95">
+          <button onClick={p.onSettings} aria-label="Account and settings" className="glass glass-btn grid h-11 w-11 place-items-center rounded-full bg-[#0f2450]/95">
             <span className="relative z-10 text-[14px] font-bold">{initials(p.teacherName)}</span>
           </button>
-          <button onClick={p.onBackup} aria-label="Backup and restore" className="glass glass-btn grid h-11 w-11 place-items-center rounded-full bg-[#131315]/95" title="Backup & Cloud">
+          <button onClick={p.onBackup} aria-label="Backup and restore" className="glass glass-btn grid h-11 w-11 place-items-center rounded-full bg-[#0f2450]/95" title="Backup & Cloud">
             <CloudUpload size={20} className="relative z-10" />
           </button>
           <button
@@ -73,7 +73,7 @@ export default function StudentsPage(p: Props) {
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-1 rounded-full bg-[#131315]/95 p-1 ring-1 ring-white/10" role="tablist">
+      <div className="mt-4 grid grid-cols-2 gap-1 rounded-full bg-[#0f2450]/95 p-1 ring-1 ring-white/10" role="tablist">
         {([['students', `Students \u00b7 ${total}`], ['batches', `Batches \u00b7 ${p.batches.length}`]] as const).map(([id, t]) => (
           <button key={id} role="tab" aria-selected={seg === id} onClick={() => setSeg(id)}
             className={`h-10 rounded-full text-[13.5px] font-semibold transition-colors ${seg === id ? 'bg-white/16 text-white ring-1 ring-white/25' : 'text-white/70'}`}>{t}</button>
@@ -82,7 +82,7 @@ export default function StudentsPage(p: Props) {
 
       {seg === 'students' ? (
         <>
-          <label className="glass mt-4 flex h-12 items-center gap-2.5 rounded-full bg-[#131315]/95 px-4">
+          <label className="glass mt-4 flex h-12 items-center gap-2.5 rounded-full bg-[#0f2450]/95 px-4">
             <Search size={18} className="relative z-10 text-white/70" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, parent or phone" aria-label="Search students" className="relative z-10 h-full min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-white/50" />
           </label>
@@ -161,8 +161,8 @@ export default function StudentsPage(p: Props) {
                   </div>
                 </div>
                 <div className="relative z-10 mt-3 flex gap-2">
-                  <button onClick={() => { setFilter(b.id); setSeg('students') }} className="glass glass-btn flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[#131315]/95 text-[13.5px] font-semibold"><Users size={16} className="relative z-10" /><span className="relative z-10">View students</span></button>
-                  <button onClick={() => p.onAddStudent(b.id)} className="glass glass-btn flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[#131315]/95 text-[13.5px] font-semibold"><Plus size={16} className="relative z-10" /><span className="relative z-10">Add student</span></button>
+                  <button onClick={() => { setFilter(b.id); setSeg('students') }} className="glass glass-btn flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[#0f2450]/95 text-[13.5px] font-semibold"><Users size={16} className="relative z-10" /><span className="relative z-10">View students</span></button>
+                  <button onClick={() => p.onAddStudent(b.id)} className="glass glass-btn flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[#0f2450]/95 text-[13.5px] font-semibold"><Plus size={16} className="relative z-10" /><span className="relative z-10">Add student</span></button>
                 </div>
               </li>
             )

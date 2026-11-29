@@ -45,7 +45,7 @@ export default function BackupMenu({ open, busy, status, error, onClose, onUploa
               <div role="menu" aria-label="Cloud backup options" className="flex flex-col gap-2.5">
                 <button
                   role="menuitem" onClick={onUpload} disabled={disabled}
-                  className="glass glass-btn flex w-full items-center gap-3 rounded-[24px] bg-[#131315]/95 p-3.5 text-left disabled:opacity-50"
+                  className="glass glass-btn flex w-full items-center gap-3 rounded-[24px] bg-[#0f2450]/95 p-3.5 text-left disabled:opacity-50"
                 >
                   <span className="relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/12">
                     {busy === 'upload' ? <Loader2 size={20} className="animate-spin" /> : <CloudUpload size={20} />}
@@ -58,7 +58,7 @@ export default function BackupMenu({ open, busy, status, error, onClose, onUploa
 
                 <button
                   role="menuitem" onClick={onRestore} disabled={disabled}
-                  className="glass glass-btn flex w-full items-center gap-3 rounded-[24px] bg-[#131315]/95 p-3.5 text-left disabled:opacity-50"
+                  className="glass glass-btn flex w-full items-center gap-3 rounded-[24px] bg-[#0f2450]/95 p-3.5 text-left disabled:opacity-50"
                 >
                   <span className="relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/12">
                     {busy === 'restore' ? <Loader2 size={20} className="animate-spin" /> : <CloudDownload size={20} />}

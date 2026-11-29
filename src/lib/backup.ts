@@ -3,12 +3,16 @@ import type { State } from './store'
 
 const safeName = (s: string) => s.toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'account'
 
+/** Identifier written into every exported file; the legacy id is still accepted when a file comes back in. */
+export const BACKUP_FILE_APP = 'aadeeksha'
+export const BACKUP_FILE_APPS = new Set(['aadeeksha', 'coaching-sathi'])
+
 export function downloadBackup(teacher: { name: string; email: string }, state: State) {
-  const body = { app: 'coaching-sathi', version: 2, teacher: { name: teacher.name, email: teacher.email }, exportedAt: new Date().toISOString(), data: state }
+  const body = { app: BACKUP_FILE_APP, version: 2, teacher: { name: teacher.name, email: teacher.email }, exportedAt: new Date().toISOString(), data: state }
   const blob = new Blob([JSON.stringify(body, null, 2)], { type: 'application/json' })
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
-  a.download = `coaching-sathi-${safeName(teacher.email.split('@')[0])}-${new Date().toISOString().slice(0, 10)}.json`
+  a.download = `aadeeksha-${safeName(teacher.email.split('@')[0])}-${new Date().toISOString().slice(0, 10)}.json`
   document.body.appendChild(a)
   a.click()
   a.remove()

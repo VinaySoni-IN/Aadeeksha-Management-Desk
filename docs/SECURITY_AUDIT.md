@@ -1,4 +1,4 @@
-# Security audit — Coaching Sathi
+# Security audit — Aadeeksha
 
 Run against `main` at `3a79dc2b` with the manual checklist in `manual-checklist.md`.
 Each item is marked **PASS** (verified), **FIXED** (was open, closed in this change), **ACCEPTED**
@@ -128,9 +128,9 @@ After:
 
 `frame-ancestors` cannot be expressed in a `<meta>` CSP, which is precisely why the header matters.
 
-Note: GitHub Pages cannot set response headers. If the portal is opened from
-`vinaysoni-in.github.io` it keeps the meta CSP (scripts, objects, base, form-action) but not the
-frame/transport headers. Serving students from Vercel avoids that gap.
+Note: GitHub Pages cannot set response headers. The product is served from Vercel only, where
+`vercel.json` applies the full set (meta CSP plus frame/transport headers) to both apps; the meta CSP
+in each page remains as the first line of defence.
 
 ### 9. Wildcard CORS — PASS
 `vercel.json` sets no `Access-Control-Allow-*` header and the app ships no API. Supabase answers

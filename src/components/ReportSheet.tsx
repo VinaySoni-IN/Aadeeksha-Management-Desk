@@ -53,7 +53,7 @@ export default function ReportSheet({ open, state, teacher, batchId, initialYear
     if (!f) return
     if (f.size > 5_000_000) { say('That file is too large to be a backup'); return }
     const r = new FileReader()
-    r.onload = () => { try { onRestore(parseBackup(String(r.result))) } catch { say('That file is not a valid Coaching Sathi backup') } }
+    r.onload = () => { try { onRestore(parseBackup(String(r.result))) } catch { say('That file is not a valid Aadeeksha backup') } }
     r.readAsText(f)
   }
 
@@ -126,8 +126,8 @@ export default function ReportSheet({ open, state, teacher, batchId, initialYear
               <p className="mb-2 flex items-center gap-2 text-[15px] font-semibold"><Database size={17} /> JSON backup</p>
               <p className="mb-3 text-[12.5px] leading-relaxed text-white/70">Saves all batches, students, attendance, fees, payment dates and settings in one file you can restore later or on another device.</p>
               <div className="grid grid-cols-2 gap-2.5">
-                <button onClick={() => { downloadBackup(teacher, state); say('Backup downloaded') }} className="glass glass-btn flex h-12 items-center justify-center gap-2 rounded-full bg-[#131315]/95 text-[14px] font-semibold"><Download size={16} className="relative z-10" /><span className="relative z-10">Download .json</span></button>
-                <button onClick={() => fileRef.current?.click()} className="glass glass-btn flex h-12 items-center justify-center gap-2 rounded-full bg-[#131315]/95 text-[14px] font-semibold"><Upload size={16} className="relative z-10" /><span className="relative z-10">Restore</span></button>
+                <button onClick={() => { downloadBackup(teacher, state); say('Backup downloaded') }} className="glass glass-btn flex h-12 items-center justify-center gap-2 rounded-full bg-[#0f2450]/95 text-[14px] font-semibold"><Download size={16} className="relative z-10" /><span className="relative z-10">Download .json</span></button>
+                <button onClick={() => fileRef.current?.click()} className="glass glass-btn flex h-12 items-center justify-center gap-2 rounded-full bg-[#0f2450]/95 text-[14px] font-semibold"><Upload size={16} className="relative z-10" /><span className="relative z-10">Restore</span></button>
                 <input ref={fileRef} type="file" accept="application/json,.json" onChange={pick} className="hidden" aria-label="Choose backup file" />
               </div>
             </div>

@@ -1,4 +1,4 @@
--- Coaching Sathi — cloud sync schema.
+-- Aadeeksha — cloud sync schema.
 -- One canonical document per teacher (their whole workspace), plus SQL views that shred it into rows.
 -- Safe to run more than once.
 

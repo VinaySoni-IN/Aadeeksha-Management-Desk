@@ -2,7 +2,7 @@
  * Pure (React-free) data layer: validation, sanitising of untrusted data, fee history, rebuild of derived totals,
  * and one-time migrations. Money is integer paise everywhere (see money.ts).
  */
-import { DEFAULT_CENTRE, DEFAULT_TEMPLATES, OLD_DEFAULT_CENTRE } from './wa'
+import { DEFAULT_CENTRE, DEFAULT_TEMPLATES, OLD_DEFAULT_CENTRES } from './wa'
 import { MAX_PAISE, isMoney, isPaise, toPaise } from './money'
 import type { Adjustment, Batch, Charge, State, Status, Student, Txn } from './store'
 
@@ -359,7 +359,7 @@ export function sanitizeState(raw: unknown, today = new Date()): Sanitized | nul
   const state: State = rebuild({
     v: STATE_VERSION, seq: { receipt: maxNo, student: maxStu },
     batches: repairRolls(batches), marks, locked, fees: {}, payLog: {}, payAt: {}, txns, adjustments, charges, feeRates, feeHist,
-    templates, centre: (() => { const c = str(raw.centre, 80, DEFAULT_CENTRE); return c === OLD_DEFAULT_CENTRE ? DEFAULT_CENTRE : c })(), sent, defaultFee: money(raw.defaultFee) ?? 200000,
+    templates, centre: (() => { const c = str(raw.centre, 80, DEFAULT_CENTRE); return OLD_DEFAULT_CENTRES.includes(c) ? DEFAULT_CENTRE : c })(), sent, defaultFee: money(raw.defaultFee) ?? 200000,
   })
   return { state, dropped }
 }

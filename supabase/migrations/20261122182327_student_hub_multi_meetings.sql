@@ -1,5 +1,5 @@
 /* -----------------------------------------------------------------------------------------------
-   Coaching Sathi — Student Hub v3, part 1 of 2: multi-meeting + shareable notes schema.
+   Aadeeksha — Student Hub v3, part 1 of 2: multi-meeting + shareable notes schema.
 
    1. live_meetings holds MANY rows per teacher (id PK instead of teacher_id PK) with
       meeting_title / scheduled_start / duration_minutes / expires_at / status.

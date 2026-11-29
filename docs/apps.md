@@ -1,23 +1,23 @@
 <p align="center">
-  <img src="apps/banner.png" alt="Coaching Sathi banner: attendance management, fees and accounts, student management, hub links and resources, invoices and reports" width="100%">
+  <img src="apps/banner.png" alt="Aadeeksha banner: attendance management, fees and accounts, student management, hub links and resources, invoices and reports" width="100%">
 </p>
 
 # Two apps, one class
 
 This repository installs **two separate Home Screen apps**, and people mix them up constantly:
 
-| <img src="apps/teacher-app-icon.png" width="72" alt="Coaching Sathi teacher app icon"> | <img src="apps/student-hub-icon.png" width="72" alt="Coaching Sathi Student Hub icon"> |
+| <img src="apps/teacher-app-icon.png" width="72" alt="Aadeeksha teacher app icon"> | <img src="apps/student-hub-icon.png" width="72" alt="Aadeeksha Student Hub icon"> |
 | --- | --- |
-| **Coaching Sathi** — the teacher's private app | **Student Hub** — the student's read-only portal |
+| **Aadeeksha** — the teacher's private app | **Student Hub** — the student's read-only portal |
 | Attendance, fees, receipts, invoices, WhatsApp, the Student Hub manager and every note upload | Today's class and the notes shared for that one batch — nothing else |
-| Installed from [the app](https://vinaysoni-in.github.io/Coaching-Sathi/) · teacher only | Installed from a personal magic link · [see the portal](https://vinaysoni-in.github.io/Coaching-Sathi/student-hub/) |
+| Installed from [the app](https://aadeeksha-management-desk-code-with-vinay1.vercel.app/) · teacher only | Installed from a personal magic link · [see the portal](https://aadeeksha-management-desk-code-with-vinay1.vercel.app/student-hub/) |
 
 Different icon, different install, different device. The workspace behind them is one: what the teacher
 publishes is what the student sees, and the teacher's copy always stays the source of truth.
 
 ## What each app is for
 
-| | **Coaching Sathi** (teacher) | **Student Hub** (student) |
+| | **Aadeeksha** (teacher) | **Student Hub** (student) |
 | --- | --- | --- |
 | Who installs it | The teacher, on their own phone | Each student, on their own phone, from a link the teacher sends |
 | Shows | Batches, swipe attendance, fees and part payments, receipts, invoices, reports, Hub links, note uploads | The live class with a countdown, the upcoming class, and notes filtered to that student's batch |
@@ -29,7 +29,7 @@ publishes is what the student sees, and the teacher's copy always stays the sour
 
 ```mermaid
 flowchart LR
-    T(["Teacher's phone<br/>Coaching Sathi"])
+    T(["Teacher's phone<br/>Aadeeksha"])
     H(["Student's phone<br/>Student Hub"])
 
     T -->|"attendance · fees · invoices<br/>live in localStorage"| L[("This device")]
@@ -49,7 +49,7 @@ flowchart LR
 
 | | Steps |
 | --- | --- |
-| **Teacher App** | Open [the app](https://vinaysoni-in.github.io/Coaching-Sathi/) in Chrome → install prompt (with the six screenshots) or ⋮ → *Add to Home screen* |
+| **Teacher App** | Open [the app](https://aadeeksha-management-desk-code-with-vinay1.vercel.app/) in Chrome → install prompt (with the six screenshots) or ⋮ → *Add to Home screen* |
 | **Student Hub** | The teacher copies the student's personal link → the student opens it once → *Add to Home screen*. On iPhone this is required before class alerts can work |
 
 Both are separate installs with their own icon, name, manifest and service worker. Installing one never
@@ -59,9 +59,9 @@ installs the other.
 
 | File | What it is |
 | --- | --- |
-| `banner.png` | The project banner used at the top of this page and of the README: 1600 × 640, quantised to 270 KB so the README still opens on 3G |
+| `banner.png` | The Aadeeksha banner used at the top of this page and of the README: 1600 × 640, quantised to a 160-colour palette (about 380 KB) so the README still opens on 3G |
 | `teacher-app-icon.png` | `public/icon-192-v16.png`, copied unchanged — the icon the Teacher App installs with |
 | `student-hub-icon.png` | `public/student-icon-192-v16.png`, copied unchanged — the icon the Student Hub installs with |
-| `open-app.png` | The green **Open Coaching Sathi** button in the README (white label on the app's own emerald, drawn chevron, not a typed glyph). Rendered at 2× and displayed at 56 px high. |
+| `open-app.png` | The gold **Open Aadeeksha** button in the README (navy label on the brand gold, drawn chevron, not a typed glyph). Rendered at 2× and displayed at 53 px high. |
 
 Neither icon is redrawn or recoloured: they are the same files the two apps use for their Home Screen icons.

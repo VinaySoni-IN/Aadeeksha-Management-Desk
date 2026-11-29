@@ -29,14 +29,14 @@ describe('Android APK (APK)', () => {
     const config = read('capacitor.config.ts')
     // Same app, same bundle: the APK is not a second product with its own code.
     expect(config).toContain("appId: 'com.vinaysoni.coachingsathi'")
-    expect(config).toContain("appName: 'Coaching Sathi'")
+    expect(config).toContain("appName: 'Aadeeksha'")
     expect(config).toContain("webDir: 'dist'")
 
     const gradle = read('android/app/build.gradle')
     expect(gradle, 'the application id matches the Capacitor config').toContain('applicationId "com.vinaysoni.coachingsathi"')
     expect(gradle, 'the version comes from the build, defaulting to the package version').toContain('ANDROID_VERSION_NAME')
     expect(read('android/app/src/main/AndroidManifest.xml')).toContain('android:label="@string/app_name"')
-    expect(read('android/app/src/main/res/values/strings.xml')).toContain('<string name="app_name">Coaching Sathi</string>')
+    expect(read('android/app/src/main/res/values/strings.xml')).toContain('<string name="app_name">Aadeeksha</string>')
   })
 
   it('APK-02 the native app asks for the internet and nothing else', () => {
@@ -67,12 +67,12 @@ describe('Android APK (APK)', () => {
     expect(adaptive).toContain('@color/ic_launcher_background')
   })
 
-  it('APK-04 a release is built and published as "Coaching Sathi.apk"', () => {
+  it('APK-04 a release is built and published as "Aadeeksha.apk"', () => {
     const workflow = read('.github/workflows/android.yml')
     expect(workflow, 'the same web bundle the PWA ships').toContain('npm run build')
     expect(workflow, 'the bundle is copied into the native project').toContain('npx cap sync android')
     expect(workflow).toContain('assembleRelease')
-    expect(workflow, 'the asset keeps the name people share').toContain('"out/Coaching Sathi.apk"')
+    expect(workflow, 'the asset keeps the name people share').toContain('"out/Aadeeksha.apk"')
     expect(workflow, 'tags publish a release').toContain("github.ref_type == 'tag'")
     expect(workflow, 'main refreshes the rolling build').toContain("github.ref == 'refs/heads/main'")
     expect(workflow, 'the artifact survives the run').toContain('actions/upload-artifact')
@@ -103,7 +103,7 @@ describe('Android APK (APK)', () => {
       expect(doc, `docs/android.md covers ${topic}`).toContain(topic)
     }
     // The download link is advertised where a visitor actually looks for it.
-    expect(read('README.md')).toContain('https://github.com/VinaySoni-IN/Coaching-Sathi/releases/latest')
+    expect(read('README.md')).toContain('https://github.com/VinaySoni-IN/Aadeeksha-Management-Desk/releases/latest')
     expect(read('README.md')).toContain('docs/android.md')
   })
 
@@ -130,7 +130,7 @@ describe('Android APK (APK)', () => {
     const apk = rows.find(([platform]) => platform.includes('APK'))
     expect(apk).toBeTruthy()
     expect(apk as string[]).toBeTruthy()
-    expect((apk as string[])[1]).toContain('https://github.com/VinaySoni-IN/Coaching-Sathi/releases/latest')
+    expect((apk as string[])[1]).toContain('https://github.com/VinaySoni-IN/Aadeeksha-Management-Desk/releases/latest')
     expect((apk as string[])[1]).toMatch(/\d+(\.\d+)? MB/)
     expect((apk as string[])[1]).toContain('Android 6.0+')
     expect((apk as string[])[1]).toContain('docs/android.md')
@@ -142,7 +142,7 @@ describe('Android APK (APK)', () => {
       '**Install sheet**',
       '**Shortcuts**',
       '**Offline**',
-      'coachsathi-v31',
+      'aadeeksha-v32',
       '**Android APK**',
       'separate** `localStorage`',
     ]) {
@@ -155,7 +155,7 @@ describe('Android APK (APK)', () => {
 
   it('APK-08 the release page is generated from the APK, not typed by hand', () => {
     const dir = mkdtempSync(join(tmpdir(), 'apk-notes-'))
-    const apk = join(dir, 'Coaching Sathi.apk')
+    const apk = join(dir, 'Aadeeksha.apk')
     copyFileSync('public/icon-192-v16.png', apk)
 
     const notes = execFileSync('node', ['android/release-notes.mjs', apk], {

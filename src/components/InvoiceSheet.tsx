@@ -55,31 +55,31 @@ export function Paper({ d, nodeRef }: { d: InvoiceData; nodeRef: React.RefObject
   const chrono = [...active].sort(byPaidOrder)
   const left = new Map(chrono.map((t, i) => { run += t.amount; return [t.id, { n: i + 1, left: Math.max(0, r.total - run) }] as const }))
   const rows = [...d.txns].sort((x, y) => byPaidOrder(y, x))
-  const lbl: React.CSSProperties = { fontSize: 11, letterSpacing: '0.16em', color: '#77777d', fontWeight: 700 }
+  const lbl: React.CSSProperties = { fontSize: 11, letterSpacing: '0.16em', color: '#5c6a88', fontWeight: 700 }
   const line = (a: string, b: string, o: { strong?: boolean; color?: string; top?: boolean; sub?: string } = {}) => (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, padding: '10px 0', borderBottom: '1px solid #e7e5e0', borderTop: o.top ? '2px solid #141416' : undefined, fontSize: o.strong ? 17 : 15, fontWeight: o.strong ? 700 : 500 }}>
-      <span style={{ color: o.strong ? '#141416' : '#4a4a4f' }}>{a}{o.sub ? <span style={{ display: 'block', fontSize: 12, fontWeight: 500, color: '#77777d', marginTop: 2 }}>{o.sub}</span> : null}</span>
-      <span style={{ color: o.color ?? '#141416', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{b}</span>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, padding: '10px 0', borderBottom: '1px solid #e3e7f0', borderTop: o.top ? '2px solid #141416' : undefined, fontSize: o.strong ? 17 : 15, fontWeight: o.strong ? 700 : 500 }}>
+      <span style={{ color: o.strong ? '#0f1d3f' : '#3f4c6b' }}>{a}{o.sub ? <span style={{ display: 'block', fontSize: 12, fontWeight: 500, color: '#5c6a88', marginTop: 2 }}>{o.sub}</span> : null}</span>
+      <span style={{ color: o.color ?? '#0f1d3f', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{b}</span>
     </div>
   )
   const cell = (k: string, v: string, sub?: string) => (
     <div>
       <div style={lbl}>{k}</div>
-      <div style={{ fontSize: 15, fontWeight: 600, marginTop: 5, color: '#141416' }}>{v}</div>
-      {sub && <div style={{ fontSize: 13, color: '#4a4a4f', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>{sub}</div>}
+      <div style={{ fontSize: 15, fontWeight: 600, marginTop: 5, color: '#0f1d3f' }}>{v}</div>
+      {sub && <div style={{ fontSize: 13, color: '#3f4c6b', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>{sub}</div>}
     </div>
   )
   return (
-    <div ref={nodeRef} style={{ width: W, background: '#ffffff', color: '#141416', fontFamily: SANS, position: 'relative', overflow: 'hidden' }}>
-      <div style={{ background: '#0b0b0c', color: '#fff', padding: '30px 40px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16 }}>
+    <div ref={nodeRef} style={{ width: W, background: '#ffffff', color: '#0f1d3f', fontFamily: SANS, position: 'relative', overflow: 'hidden' }}>
+      <div style={{ background: '#0f2a55', borderBottom: '3px solid #e8b84a', color: '#fff', padding: '30px 40px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16 }}>
         <div>
-          <div style={{ fontFamily: SERIF, fontSize: 28, fontWeight: 700, letterSpacing: '-0.01em' }}>{d.centre || 'Coaching Sathi'}</div>
-          <div style={{ fontSize: 13, color: '#b8b8bd', marginTop: 4 }}>Fee statement &amp; invoice</div>
+          <div style={{ fontFamily: SERIF, fontSize: 28, fontWeight: 700, letterSpacing: '-0.01em' }}>{d.centre || 'Aadeeksha Coaching Classes'}</div>
+          <div style={{ fontSize: 13, color: '#b9c6e2', marginTop: 4 }}>Fee statement &amp; invoice</div>
         </div>
         <div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: 12, letterSpacing: '0.18em', color: '#b8b8bd' }}>INVOICE NO.</div>
+          <div style={{ fontSize: 12, letterSpacing: '0.18em', color: '#b9c6e2' }}>INVOICE NO.</div>
           <div style={{ fontSize: 17, fontWeight: 700, marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>{invoiceNo(d.student, d.mk)}</div>
-          <div style={{ fontSize: 12, color: '#b8b8bd', marginTop: 4 }}>Statement as at {fmtStamp(now)}</div>
+          <div style={{ fontSize: 12, color: '#b9c6e2', marginTop: 4 }}>Statement as at {fmtStamp(now)}</div>
         </div>
       </div>
 
@@ -88,8 +88,8 @@ export function Paper({ d, nodeRef }: { d: InvoiceData; nodeRef: React.RefObject
           <div>
             <div style={lbl}>BILLED TO</div>
             <div style={{ fontFamily: SERIF, fontSize: 25, fontWeight: 700, marginTop: 6 }}>{d.student.name}</div>
-            <div style={{ fontSize: 14, color: '#4a4a4f', marginTop: 4 }}>Roll {d.student.roll} &nbsp;&middot;&nbsp; {d.batch.name}</div>
-            {d.student.phone !== '\u2014' && <div style={{ fontSize: 14, color: '#4a4a4f', marginTop: 2 }}>{d.student.phone}</div>}
+            <div style={{ fontSize: 14, color: '#3f4c6b', marginTop: 4 }}>Roll {d.student.roll} &nbsp;&middot;&nbsp; {d.batch.name}</div>
+            {d.student.phone !== '\u2014' && <div style={{ fontSize: 14, color: '#3f4c6b', marginTop: 2 }}>{d.student.phone}</div>}
           </div>
           <div style={{ textAlign: 'right' }}>
             <div style={lbl}>FEE PERIOD</div>
@@ -99,15 +99,15 @@ export function Paper({ d, nodeRef }: { d: InvoiceData; nodeRef: React.RefObject
         </div>
 
         <div style={{ marginTop: 26 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0 0 9px', ...lbl, borderBottom: '1px solid #e7e5e0' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0 0 9px', ...lbl, borderBottom: '1px solid #e3e7f0' }}>
             <span>DESCRIPTION</span><span>AMOUNT</span>
           </div>
-          {line('Previous Balance', money(r.previous), { color: r.previous > 0 ? '#c53030' : r.previous < 0 ? '#0b8f5f' : '#141416', sub: r.previous > 0 ? 'Unpaid from earlier months' : r.previous < 0 ? 'Credit from earlier payments' : undefined })}
+          {line('Previous Balance', money(r.previous), { color: r.previous > 0 ? '#c53030' : r.previous < 0 ? '#0b8f5f' : '#0f1d3f', sub: r.previous > 0 ? 'Unpaid from earlier months' : r.previous < 0 ? 'Credit from earlier payments' : undefined })}
           {line(`Current Month Charges \u2014 ${d.batch.name} (${d.batch.subject})`, inr(r.charge))}
           {d.charges.map((c) => <div key={c.id}>{line(`Other Charges \u2014 ${c.label}${c.voidedAt ? ' (removed)' : ''}`, c.voidedAt ? `(${inr(c.amount)})` : inr(c.amount), c.voidedAt ? { color: '#9a9aa0' } : {})}</div>)}
           {r.discount > 0 && line(`Discounts${d.adj?.reason ? ` (${d.adj.reason})` : ''}`, `\u2212${inr(r.discount)}`, { color: '#a96a00' })}
           {line('Total Amount', inr(r.total), { strong: true, top: true })}
-          {line(active.length > 1 ? `Payments Received (${active.length} payments)` : 'Payments Received', `\u2212${inr(received)}`, { color: received > 0 ? '#0b8f5f' : '#4a4a4f' })}
+          {line(active.length > 1 ? `Payments Received (${active.length} payments)` : 'Payments Received', `\u2212${inr(received)}`, { color: received > 0 ? '#0b8f5f' : '#3f4c6b' })}
           {line('Outstanding Amount', inr(outstanding), { strong: true, top: true, color: outstanding > 0 ? '#c53030' : '#0b8f5f' })}
           {credit > 0 && line('Credit carried forward', inr(credit), { color: '#0b8f5f' })}
         </div>
@@ -132,10 +132,10 @@ export function Paper({ d, nodeRef }: { d: InvoiceData; nodeRef: React.RefObject
         <div style={{ marginTop: 22, background: '#f6f5f2', borderRadius: 14, padding: '18px 22px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 }}>
             <div style={lbl}>PAYMENT HISTORY</div>
-            <div style={{ fontSize: 12, color: '#77777d' }}>{active.length} payment{active.length === 1 ? '' : 's'} &middot; latest payment date first</div>
+            <div style={{ fontSize: 12, color: '#5c6a88' }}>{active.length} payment{active.length === 1 ? '' : 's'} &middot; latest payment date first</div>
           </div>
           {rows.length === 0 ? (
-            <div style={{ fontSize: 14, color: '#4a4a4f', lineHeight: 1.55 }}>No payment has been recorded for {monthName(d.mk)}. Amount due: <b style={{ color: '#c53030' }}>{inr(outstanding)}</b>.</div>
+            <div style={{ fontSize: 14, color: '#3f4c6b', lineHeight: 1.55 }}>No payment has been recorded for {monthName(d.mk)}. Amount due: <b style={{ color: '#c53030' }}>{inr(outstanding)}</b>.</div>
           ) : (
             <>
               <div style={{ display: 'grid', gridTemplateColumns: '24px 1fr 92px 92px', columnGap: 10, alignItems: 'end', padding: '0 0 8px', borderBottom: '1px solid #dcdad4', ...lbl, fontSize: 10 }}>
@@ -145,27 +145,27 @@ export function Paper({ d, nodeRef }: { d: InvoiceData; nodeRef: React.RefObject
                 const info = left.get(t.id)
                 const rev = !!t.voidedAt
                 return (
-                  <div key={t.id} style={{ display: 'grid', gridTemplateColumns: '24px 1fr 92px 92px', columnGap: 10, alignItems: 'center', padding: '10px 0', borderBottom: i < rows.length - 1 ? '1px solid #e7e5e0' : undefined, opacity: rev ? 0.55 : 1 }}>
-                    <span style={{ fontSize: 13, fontWeight: 700, color: '#77777d' }}>{rev ? '\u2014' : info?.n}</span>
+                  <div key={t.id} style={{ display: 'grid', gridTemplateColumns: '24px 1fr 92px 92px', columnGap: 10, alignItems: 'center', padding: '10px 0', borderBottom: i < rows.length - 1 ? '1px solid #e3e7f0' : undefined, opacity: rev ? 0.55 : 1 }}>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: '#5c6a88' }}>{rev ? '\u2014' : info?.n}</span>
                     <div>
                       <div style={{ fontSize: 14, fontWeight: 600, textDecoration: rev ? 'line-through' : 'none' }}>{longDate(t.date)}</div>
-                      <div style={{ fontSize: 12, color: '#77777d', marginTop: 2 }}>{t.at ? `Recorded ${fmtStamp(t.at)}` : 'Recording time not available'} &middot; {receiptNo(t)}</div>
+                      <div style={{ fontSize: 12, color: '#5c6a88', marginTop: 2 }}>{t.at ? `Recorded ${fmtStamp(t.at)}` : 'Recording time not available'} &middot; {receiptNo(t)}</div>
                       {rev && <div style={{ fontSize: 12, color: '#c53030', marginTop: 2 }}>Reversed {fmtDay(t.voidedAt!)}, {fmtTime(t.voidedAt!)}</div>}
                     </div>
-                    <span style={{ textAlign: 'right', fontSize: 14, fontWeight: 700, color: rev ? '#77777d' : '#0b8f5f', fontVariantNumeric: 'tabular-nums', textDecoration: rev ? 'line-through' : 'none' }}>{inr(t.amount)}</span>
-                    <span style={{ textAlign: 'right', fontSize: 14, fontWeight: 600, color: rev ? '#77777d' : (info?.left ?? 0) > 0 ? '#c53030' : '#0b8f5f', fontVariantNumeric: 'tabular-nums' }}>{rev ? '\u2014' : inr(info?.left ?? 0)}</span>
+                    <span style={{ textAlign: 'right', fontSize: 14, fontWeight: 700, color: rev ? '#5c6a88' : '#0b8f5f', fontVariantNumeric: 'tabular-nums', textDecoration: rev ? 'line-through' : 'none' }}>{inr(t.amount)}</span>
+                    <span style={{ textAlign: 'right', fontSize: 14, fontWeight: 600, color: rev ? '#5c6a88' : (info?.left ?? 0) > 0 ? '#c53030' : '#0b8f5f', fontVariantNumeric: 'tabular-nums' }}>{rev ? '\u2014' : inr(info?.left ?? 0)}</span>
                   </div>
                 )
               })}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 4, paddingTop: 12, borderTop: '2px solid #141416', fontSize: 15, fontWeight: 800 }}>
                 <span>Total Amount Received</span><span style={{ color: '#0b8f5f', fontVariantNumeric: 'tabular-nums' }}>{inr(received)}</span>
               </div>
-              <div style={{ fontSize: 12, color: '#77777d', marginTop: 8 }}>Received by {d.teacher}{d.centre ? `, ${d.centre}` : ''}</div>
+              <div style={{ fontSize: 12, color: '#5c6a88', marginTop: 8 }}>Received by {d.teacher}{d.centre ? `, ${d.centre}` : ''}</div>
             </>
           )}
         </div>
 
-        <div style={{ marginTop: 24, paddingTop: 14, borderTop: '1px dashed #cfcdc7', fontSize: 12, color: '#77777d', textAlign: 'center', lineHeight: 1.6 }}>
+        <div style={{ marginTop: 24, paddingTop: 14, borderTop: '1px dashed #c9d1e3', fontSize: 12, color: '#5c6a88', textAlign: 'center', lineHeight: 1.6 }}>
           Total = Previous Balance + Current Charges + Other Charges &minus; Discounts. Outstanding = Total &minus; Payments Received.<br />
           Thank you for your support. This is a computer-generated statement and does not require a signature.
         </div>
@@ -247,7 +247,7 @@ export default function InvoiceSheet({ data, onClose, say }: { data: InvoiceData
               </div>
               <div className="mt-4 flex gap-2.5">
                 {canShare && (
-                  <button onClick={share} disabled={busy !== null} className="glass glass-btn flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-[#131315]/95 text-[15px] font-semibold disabled:opacity-60">
+                  <button onClick={share} disabled={busy !== null} className="glass glass-btn flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-[#0f2450]/95 text-[15px] font-semibold disabled:opacity-60">
                     {busy === 'share' ? <Loader2 size={18} className="relative z-10 animate-spin" /> : <Share2 size={18} className="relative z-10" />}<span className="relative z-10">Share</span>
                   </button>
                 )}

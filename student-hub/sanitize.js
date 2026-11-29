@@ -1,4 +1,4 @@
-/* Coaching Sathi — shared, dependency-free input hygiene for the static Student Portal.
+/* Aadeeksha — shared, dependency-free input hygiene for the static Student Portal.
    Every value that reaches the DOM is trimmed and stripped of control characters. Text is rendered
    with textContent (which never interprets markup); escapeHtml() is used for the one place where a
    template string is convenient (teacher tiles). All external links are scheme-checked. */

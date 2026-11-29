@@ -104,7 +104,7 @@ export default function FeeCalendarSheet({ open, state, batch, onClose, onInvoic
                       disabled={future}
                       aria-pressed={isSel}
                       aria-label={`${d} ${view.toLocaleDateString(undefined, { month: 'long' })}: ${list ? `${list.length} payment${list.length > 1 ? 's' : ''}, ${inr(total)}` : 'no payments'}`}
-                      className={`flex aspect-square flex-col items-center justify-center rounded-2xl text-[14px] font-semibold tabular-nums transition-colors ${future ? 'cursor-not-allowed bg-white/4 text-white/30' : 'text-white'} ${isSel ? 'bg-[#2c2c30] ring-2 ring-white' : isToday ? 'bg-white/10 ring-1 ring-white/60' : list ? 'bg-present/12 ring-1 ring-present/40' : future ? '' : 'bg-white/6'}`}
+                      className={`flex aspect-square flex-col items-center justify-center rounded-2xl text-[14px] font-semibold tabular-nums transition-colors ${future ? 'cursor-not-allowed bg-white/4 text-white/30' : 'text-white'} ${isSel ? 'bg-[#1c3a72] ring-2 ring-white' : isToday ? 'bg-white/10 ring-1 ring-white/60' : list ? 'bg-present/12 ring-1 ring-present/40' : future ? '' : 'bg-white/6'}`}
                     >
                       {d}
                       {list ? <span className="mt-0.5 text-[10px] font-bold leading-none text-present">{compact(total)}</span> : <span className="mt-0.5 h-[10px]" />}
@@ -144,7 +144,7 @@ export default function FeeCalendarSheet({ open, state, batch, onClose, onInvoic
                           <p className="truncate text-[12px] text-white/70">{r.batch.name} {'\u00b7'} for {monthLabel(r.mk)}{r.at ? ` \u00b7 ${fmtTime(r.at)}` : ''} {'\u00b7'} {receiptNo(r)}</p>
                         </div>
                         <span className="text-[13.5px] font-semibold tabular-nums">{inr(r.amount)}</span>
-                        <button onClick={() => onInvoice(r.student, r.batch, r.mk)} aria-label={`Generate invoice for ${r.student.name}`} className="glass glass-btn flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#131315]/95 px-3 text-[12.5px] font-semibold"><Receipt size={14} className="relative z-10" /><span className="relative z-10">Invoice</span></button>
+                        <button onClick={() => onInvoice(r.student, r.batch, r.mk)} aria-label={`Generate invoice for ${r.student.name}`} className="glass glass-btn flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#0f2450]/95 px-3 text-[12.5px] font-semibold"><Receipt size={14} className="relative z-10" /><span className="relative z-10">Invoice</span></button>
                       </li>
                     ))}
                   </ul>

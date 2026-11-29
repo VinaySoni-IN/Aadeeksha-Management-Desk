@@ -175,7 +175,7 @@ function Workspace({ teacher, onTeacher, onSignOut }: { teacher: Teacher; onTeac
     toastTimer.current = setTimeout(() => setToast(null), 2200)
   }, [])
   useEffect(() => () => clearTimeout(toastTimer.current), [])
-  // Home-screen shortcuts, `web+coachingsathi:` links, an opened .json backup and the share sheet all
+  // Home-screen shortcuts, `web+aadeeksha:` links, an opened .json backup and the share sheet all
   // arrive here, after the workspace exists, so each one can land on a real screen instead of a blank start.
   useEffect(() => {
     let alive = true
@@ -183,7 +183,7 @@ function Workspace({ teacher, onTeacher, onSignOut }: { teacher: Teacher; onTeac
       if (!alive || action.kind === 'none') return
       if (action.kind === 'page') { setPage(action.page); return }
       if (action.kind === 'backup') { openBackup(); return }
-      if (action.kind === 'invalid-file') { setBackupError('That file is not a valid Coaching Sathi backup'); setBackupOpen(true); return }
+      if (action.kind === 'invalid-file') { setBackupError('That file is not a valid Aadeeksha backup'); setBackupOpen(true); return }
       if (action.kind === 'restore') { restore(action.backup); return }
       if (action.kind !== 'share') return
       const first = state.batches[0]
@@ -346,7 +346,7 @@ function Workspace({ teacher, onTeacher, onSignOut }: { teacher: Teacher; onTeac
           </div>
 
           <div className="no-scrollbar -mx-4 mt-3 flex flex-nowrap items-center gap-1.5 overflow-x-auto px-4 py-0.5 min-[400px]:gap-2">
-            <button onClick={() => setCalOpen(true)} aria-label="Open attendance calendar" className="glass glass-btn grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#131315]/95 min-[400px]:h-11 min-[400px]:w-11">
+            <button onClick={() => setCalOpen(true)} aria-label="Open attendance calendar" className="glass glass-btn grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#0f2450]/95 min-[400px]:h-11 min-[400px]:w-11">
               <CalendarDays size={19} className="relative z-10" />
             </button>
             <div className="glass flex shrink-0 items-center rounded-full p-0.5 min-[400px]:p-1">
@@ -764,7 +764,7 @@ export default function App() {
 }
 
 function BootGate() {
-  return <div className="grid min-h-dvh place-items-center px-6 text-center text-[14px] text-white/70" role="status" aria-live="polite">Opening Coaching Sathi…</div>
+  return <div className="grid min-h-dvh place-items-center px-6 text-center text-[14px] text-white/70" role="status" aria-live="polite">Opening Aadeeksha…</div>
 }
 
 function Shell({ children }: { children: React.ReactNode }) {

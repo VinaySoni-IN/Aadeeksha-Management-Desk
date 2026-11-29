@@ -15,7 +15,9 @@ import { MAX_BACKUP_BYTES, isObj, sanitizeState } from './ledger'
 import { seedJson } from './store'
 import type { State } from './store'
 
-export const BACKUP_APP = 'coaching-sathi'
+/** Written into every new cloud backup. Backups saved under the previous product id remain restorable. */
+export const BACKUP_APP = 'aadeeksha'
+export const BACKUP_APPS = new Set([BACKUP_APP, 'coaching-sathi'])
 export const BACKUP_KIND = 'manual-cloud-backup'
 export const BACKUP_VERSION = 1
 export const NO_BACKUP_MESSAGE = 'No cloud backup found for this account. Upload one first.'
@@ -23,7 +25,7 @@ export const NO_BACKUP_MESSAGE = 'No cloud backup found for this account. Upload
 const BAD_KEYS = new Set(['__proto__', 'constructor', 'prototype', 'toString', 'valueOf', 'hasOwnProperty'])
 
 export interface CloudBackupEnvelope {
-  app: typeof BACKUP_APP
+  app: string
   kind: typeof BACKUP_KIND
   version: typeof BACKUP_VERSION
   teacherId: string
@@ -179,7 +181,7 @@ function parseEnvelope(raw: unknown, userId: string, updatedAt: string): CloudBa
     try { value = JSON.parse(raw) } catch { throw new Error('This cloud backup is damaged and cannot be restored.') }
   }
   if (!isObj(value)) throw new Error('This cloud backup is damaged and cannot be restored.')
-  if (value.app !== BACKUP_APP || value.kind !== BACKUP_KIND) {
+  if (typeof value.app !== 'string' || !BACKUP_APPS.has(value.app) || value.kind !== BACKUP_KIND) {
     // A raw app_state document from the retired auto-sync era is not a manual backup.
     throw new Error(NO_BACKUP_MESSAGE)
   }

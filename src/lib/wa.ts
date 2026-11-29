@@ -3,9 +3,9 @@ import { COUNTRIES, waDigits } from './phone'
 
 export interface Template { id: string; title: string; body: string }
 
-export const DEFAULT_CENTRE = 'Coaching Sathi'
-/** The name every account started with before the app was renamed; it is upgraded to the new default on load. */
-export const OLD_DEFAULT_CENTRE = 'Coaching Desk'
+export const DEFAULT_CENTRE = 'Aadeeksha Coaching Classes'
+/** The names every account started with before the product was renamed; they are upgraded to the new default on load. */
+export const OLD_DEFAULT_CENTRES = ['Coaching Desk', 'Coaching Sathi']
 
 export const DEFAULT_TEMPLATES: Template[] = [
   { id: 'td', title: 'Missed important topic', body: "Hi, {student} wasn't in class today and we covered an important topic in {batch}. Please do send them tomorrow \u2014 we'll help them catch up." },

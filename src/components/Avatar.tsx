@@ -25,7 +25,7 @@ function AvatarBase({ student, size = 48 }: { student: Pick<Student, 'name' | 'p
         loading="lazy"
         decoding="async"
         draggable={false}
-        className="relative shrink-0 rounded-full bg-[#1b1b1d] object-cover"
+        className="relative shrink-0 rounded-full bg-[#10244d] object-cover"
         style={{ width: size, height: size, boxShadow: '0 0 0 1.5px rgba(255,255,255,.28), 0 8px 24px -8px rgba(0,0,0,.6)' }}
       />
     )

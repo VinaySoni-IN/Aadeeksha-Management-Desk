@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { CloudUpload, Eye, EyeOff, Loader2, LogIn, ShieldCheck, UserPlus } from 'lucide-react'
-import logo from '../assets/logo-v15.png'
+import logo from '../assets/logo-v16.png'
 import { requestPasswordReset, signIn, signUp } from '../lib/auth'
 import type { Teacher } from '../lib/auth'
 import { seedJson } from '../lib/store'
@@ -65,7 +65,7 @@ export default function AuthScreen({ onAuth, note }: { onAuth: (t: Teacher, seed
           <div className="mb-5 flex items-center gap-3">
             <img src={logo} alt="" className="h-12 w-12 shrink-0 rounded-2xl object-cover shadow-[0_6px_20px_-8px_rgba(0,0,0,.9)]" />
             <div>
-              <h1 className="font-display text-[26px] font-semibold leading-none">Coaching Sathi</h1>
+              <h1 className="font-display text-[26px] font-semibold leading-none">Aadeeksha</h1>
               <p className="mt-1 text-[13px] text-white/70">{mode === 'up' ? 'Create your teacher account' : mode === 'reset' ? 'Reset your password' : 'Teacher sign in'}</p>
             </div>
           </div>
@@ -109,7 +109,7 @@ export default function AuthScreen({ onAuth, note }: { onAuth: (t: Teacher, seed
 
           {mode === 'up' && (
             <label className="mb-4 flex cursor-pointer items-center gap-3 rounded-2xl bg-white/6 p-3.5 ring-1 ring-white/12">
-              <input type="checkbox" checked={sample} onChange={(e) => setSample(e.target.checked)} className="h-5 w-5 accent-[#5ef2b0]" />
+              <input type="checkbox" checked={sample} onChange={(e) => setSample(e.target.checked)} className="h-5 w-5 accent-[#e8b84a]" />
               <span className="text-[13.5px] leading-snug text-white/85">Start with sample batches and students <span className="text-white/60">(you can delete them)</span></span>
             </label>
           )}

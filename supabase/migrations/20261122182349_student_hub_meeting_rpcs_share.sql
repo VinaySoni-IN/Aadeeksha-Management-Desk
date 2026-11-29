@@ -1,5 +1,5 @@
 /* -----------------------------------------------------------------------------------------------
-   Coaching Sathi — Student Hub v3, part 2 of 2: teacher RPCs, storage-safe deletes and RLS.
+   Aadeeksha — Student Hub v3, part 2 of 2: teacher RPCs, storage-safe deletes and RLS.
 
    1. save_my_meeting / delete_my_meeting let a teacher own many meetings (scheduled or live).
    2. delete_my_student_note and delete_me only touch database rows. Storage objects are removed

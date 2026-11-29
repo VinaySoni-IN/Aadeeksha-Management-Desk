@@ -13,7 +13,7 @@ const items: { id: Page; label: string; ariaLabel?: string; icon: typeof Users }
 export default function BottomNav({ page, onPage }: { page: Page; onPage: (p: Page) => void }) {
   return (
     <footer data-bottom-nav className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(env(safe-area-inset-bottom),12px)]">
-      <nav className="glass mx-auto flex h-[66px] bg-[#131315]/95 max-w-md items-center rounded-full p-[5px]" aria-label="Main">
+      <nav className="glass mx-auto flex h-[66px] bg-[#0f2450]/95 max-w-md items-center rounded-full p-[5px]" aria-label="Main">
         {items.map((it) => {
           const active = page === it.id
           const Icon = it.icon

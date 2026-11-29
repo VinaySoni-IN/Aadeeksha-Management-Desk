@@ -1,4 +1,5 @@
 import { dateKey, feeKey, sessionKey } from './store'
+import { DEFAULT_CENTRE } from './wa'
 import { MONTHS, addMonths, byPaidOrder, feeAt, feeInfo, inBatch, mkOf, monthDiff, monthKey, monthName } from './ledger'
 import { creditOf, joinMonth, monthTotals, payable, statement, studentRows, yearTotals } from './accounts'
 import { inr, toRupees } from './money'
@@ -119,7 +120,7 @@ export async function buildFeeWorkbook(state: State, who: { name: string }, batc
     return ws
   }
   const head: (string | number)[][] = [
-    [state.centre || 'Coaching Sathi'],
+    [state.centre || DEFAULT_CENTRE],
     ['Fee report', periodLabel(period)],
     ['Batch', scopeName],
     ['Prepared by', who.name],

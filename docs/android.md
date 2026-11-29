@@ -1,6 +1,6 @@
 # The Android app
 
-`Coaching Sathi.apk` is the teacher's app wrapped in a WebView — the same `vite build` output the PWA
+`Aadeeksha.apk` is the teacher's app wrapped in a WebView — the same `vite build` output the PWA
 serves, copied into a native shell, so there is one codebase and one set of fixes.
 
 ## What is inside
@@ -10,7 +10,7 @@ serves, copied into a native shell, so there is one codebase and one set of fixe
 | Native shell | `android/` (Capacitor 7, package `com.vinaysoni.coachingsathi`) |
 | Capacitor settings | `capacitor.config.ts` (`webDir: dist`, `androidScheme: https`) |
 | Web bundle | `dist/`, copied in by `npx cap sync android` — never committed |
-| Launcher icons and splash | `android/app/src/main/res/mipmap-*` and `drawable-*`, rendered by hand from the Teacher App icon (`public/icon-512-*.png`); re-render them whenever the icon changes |
+| Launcher icons and splash | `android/app/src/main/res/mipmap-*` and `drawable-*`, rendered from the Teacher App badge (`public/icon-512-v16.png`): legacy launcher, round and adaptive foreground at every density, splash on the navy field; re-render them whenever the icon changes |
 | Build recipe | `.github/workflows/android.yml` |
 
 The APK is **not** a separate app with its own features: attendance, fees, invoices, reports, Hub links and
@@ -38,7 +38,7 @@ cd android && ./gradlew assembleRelease
 ```
 
 `.github/workflows/android.yml` runs exactly that on every push to `main`, on every pull request (so a broken
-native build fails review, not release day) and on `workflow_dispatch`. Each run keeps `Coaching Sathi.apk` as
+native build fails review, not release day) and on `workflow_dispatch`. Each run keeps `Aadeeksha.apk` as
 a workflow artifact for 90 days. Local builds, once you have Android Studio installed, are the same three
 commands with `npm install` instead of `npm ci`.
 
@@ -75,7 +75,7 @@ older one in place.
 just built:
 
 ```
-node android/release-notes.mjs "out/Coaching Sathi.apk" > notes.md
+node android/release-notes.mjs "out/Aadeeksha.apk" > notes.md
 ```
 
 Size, SHA-256 and the signer certificate are read off the file rather than typed, minSdk/targetSdk come from
@@ -86,22 +86,22 @@ disagree with the APK it advertises. `gh release create … --notes-file` publis
 
 | Trigger | Result |
 | --- | --- |
-| Push a tag like `v1.0.0` | Release `v1.0.0` with `Coaching Sathi.apk` attached |
+| Push a tag like `v1.0.0` | Release `v1.0.0` with `Aadeeksha.apk` attached |
 | Push to `main` | The rolling **Latest build** pre-release is refreshed with the newest APK |
 | Pull request / manual run | Artifact only — nothing is published |
 
 The stable download link is:
 
 ```
-https://github.com/VinaySoni-IN/Coaching-Sathi/releases/latest
+https://github.com/VinaySoni-IN/Aadeeksha-Management-Desk/releases/latest
 ```
 
 ## Installing on a phone
 
-1. Open the release page on the phone and download `Coaching Sathi.apk`.
+1. Open the release page on the phone and download `Aadeeksha.apk`.
 2. Android asks once to allow installs from that app (Chrome, Files, WhatsApp) — allow it, then install.
 3. A Play Protect warning may appear for a sideloaded app; "Install anyway" is the normal path here.
-4. Open **Coaching Sathi**, allow it to add the shortcut, and the workspace starts empty on that device.
+4. Open **Aadeeksha**, allow it to add the shortcut, and the workspace starts empty on that device.
 
 The APK and the PWA keep **separate** data: the browser's `localStorage` does not migrate into the app. Move a
 class across with the app's own Backup & Restore (JSON export → import), not by re-typing it.

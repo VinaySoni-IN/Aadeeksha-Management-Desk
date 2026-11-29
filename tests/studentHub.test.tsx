@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent, cleanup, waitFor, within } from '@testing-library/react'
@@ -630,16 +630,10 @@ describe('Student Portal and RLS (SP)', () => {
     expect(deny).toMatch(/create policy student_hub_notes_anon_no_delete/)
 
     expect(read('vite.config.ts')).toContain('copy-student-hub')
-    // Pages actions must stay on the node24 generation: v3/v4 fail with "No artifacts named
-    // github-pages were found", which silently leaves the live site on an old build.
-    const pages = read('.github/workflows/pages.yml')
-    expect(pages).toContain('actions/configure-pages@v6')
-    expect(pages).toContain('actions/upload-pages-artifact@v5')
-    expect(pages).toContain('actions/deploy-pages@v5')
-    expect(pages).toContain('include-hidden-files: true')
-    expect(read('.github/workflows/pages.yml')).not.toContain('enablement: true')
+    // The product is proprietary and served from Vercel only: there is no public GitHub Pages mirror.
+    expect(existsSync('.github/workflows/pages.yml'), 'no public Pages deploy of the portal').toBe(false)
     expect(read('vercel.json')).toContain('/student-hub')
-    expect(read('public/sw.js')).toContain('coachsathi-v31')
+    expect(read('public/sw.js')).toContain('aadeeksha-v32')
     expect(read('public/sw.js')).toContain("url.pathname.includes('/student-hub/')")
   })
 
