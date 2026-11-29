@@ -115,7 +115,7 @@ export default function CalendarSheet({ open, batch, date, marks, locked, onPick
                       onClick={() => { onPick(isToday ? new Date() : new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12)); onClose() }}
                       aria-label={`${d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}: ${kind === 'done' ? 'attendance complete' : kind === 'partial' ? 'partly marked' : kind === 'missing' ? 'not recorded' : kind === 'off' ? 'no record' : 'upcoming'}`}
                       aria-pressed={isSel}
-                      className={`relative flex aspect-square flex-col items-center justify-center rounded-2xl text-[14.5px] font-semibold tabular-nums transition-colors ${disabled ? 'cursor-not-allowed bg-white/4 text-white/30' : 'text-white'} ${isSel ? 'bg-[#2c2c30] ring-2 ring-white shadow-[inset_0_1px_0_rgba(255,255,255,.25),0_6px_18px_-6px_rgba(0,0,0,.9)]' : isToday ? 'bg-white/10 ring-1 ring-white/60' : kind === 'missing' ? 'bg-absent/12 ring-1 ring-absent/45' : disabled ? '' : 'bg-white/6 active:bg-white/12'}`}
+                      className={`relative flex aspect-square flex-col items-center justify-center rounded-2xl text-[14.5px] font-semibold tabular-nums transition-colors ${disabled ? 'cursor-not-allowed bg-white/4 text-white/30' : 'text-white'} ${isSel ? 'bg-[#1c3a72] ring-2 ring-white shadow-[inset_0_1px_0_rgba(255,255,255,.25),0_6px_18px_-6px_rgba(0,0,0,.9)]' : isToday ? 'bg-white/10 ring-1 ring-white/60' : kind === 'missing' ? 'bg-absent/12 ring-1 ring-absent/45' : disabled ? '' : 'bg-white/6 active:bg-white/12'}`}
                     >
                       {d.getDate()}
                       <span className={`mt-0.5 h-1.5 w-1.5 rounded-full ${dot[kind]}`} />

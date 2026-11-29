@@ -1,4 +1,4 @@
-/* Coaching Sathi Student Hub — push-only service worker.
+/* Aadeeksha Student Hub — push-only service worker.
  *
  * It caches nothing. The portal already fetches its data live and the teacher app owns a separate
  * worker at the site root; this one exists so a phone that installed the Student Hub can receive
@@ -55,7 +55,7 @@ self.addEventListener('push', (event) => {
     payload = {}
   }
 
-  const title = clean(payload.title, 90) || 'Coaching Sathi'
+  const title = clean(payload.title, 90) || 'Aadeeksha'
   const body = clean(payload.body, 200) || 'Something new from your teacher.'
   const tag = clean(payload.tag, 60) || 'student-hub'
   const url = safeUrl(payload.url)

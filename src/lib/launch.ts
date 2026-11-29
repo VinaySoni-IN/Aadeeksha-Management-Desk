@@ -1,7 +1,7 @@
 /* Every outside way into the app lands on a real screen.
 
    The manifest advertises four of them, so all four have to work rather than be decorative:
-   - shortcuts and the `web+coachingsathi:` protocol handler arrive as `?go=` / `?p=` in the URL,
+   - shortcuts and the `web+aadeeksha:` protocol handler arrive as `?go=` / `?p=` in the URL,
    - opening a `.json` file with the installed app arrives through the Launch Queue (file_handlers),
    - the Android share sheet POSTs to ./share-target and the service worker parks the payload in a cache.
 

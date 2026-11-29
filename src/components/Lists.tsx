@@ -41,7 +41,7 @@ export function MarkList({ students, marks, locked, onSet, onLockedTap }: BasePr
                 onClick={() => tap('present')}
                 aria-label={`Mark ${s.name} present`}
                 aria-pressed={st === 'present'}
-                className={`glass-btn grid h-10 w-10 place-items-center rounded-full ring-1 transition-colors ${st === 'present' ? 'bg-present text-black ring-white/60 shadow-[0_0_18px_rgba(94,242,176,.55)]' : 'bg-white/8 text-present/80 ring-white/15'} ${locked ? 'opacity-60' : ''}`}
+                className={`glass-btn grid h-10 w-10 place-items-center rounded-full ring-1 transition-colors ${st === 'present' ? 'bg-present text-black ring-white/60 shadow-[0_0_18px_rgba(232,184,74,.55)]' : 'bg-white/8 text-present/80 ring-white/15'} ${locked ? 'opacity-60' : ''}`}
               >
                 <Check size={19} strokeWidth={2.8} />
               </button>

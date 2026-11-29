@@ -10,7 +10,7 @@ export async function fileToAvatar(file: File, size = 192): Promise<string> {
   canvas.width = size; canvas.height = size
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Your browser cannot process pictures.')
-  ctx.fillStyle = '#1b1b1d'; ctx.fillRect(0, 0, size, size)
+  ctx.fillStyle = '#10244d'; ctx.fillRect(0, 0, size, size)
   ctx.drawImage(bmp.src, (bmp.w - side) / 2, (bmp.h - side) / 2, side, side, 0, 0, size, size)
   bmp.close()
   for (const q of [0.78, 0.66, 0.52, 0.4]) {

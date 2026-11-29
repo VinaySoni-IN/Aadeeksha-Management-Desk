@@ -1,48 +1,55 @@
-# Coaching Sathi — text to share on WhatsApp
+# Aadeeksha Coaching Classes — text to share on WhatsApp
 
-Professional English copy for WhatsApp groups, DMs and status updates. Nothing here is part of the
-app; it is just text you can forward.
+Ready-to-send English copy for parents, students and class groups. Nothing here is part of the app;
+it is just text the office can forward or adapt.
 
 ---
 
-## Main message (paste as-is)
+## Student Hub launch (send to every parent)
 
-> Introducing *Coaching Sathi* — a lightweight app built for small coaching centres.
+> *Aadeeksha Coaching Classes* is introducing a **Student Hub** for every student — a private page
+> with the live class link, class schedule and the notes shared for your batch.
 >
-> Mark attendance with a swipe, track monthly fees and receipts, send fee and attendance reminders to
-> parents on WhatsApp, and export reports to Excel — all from a single phone. Students get their own
-> *Student Hub* to check fee status, notes and class updates without asking.
+> Each student gets **one personal link** from the class. Open it once, add it to your Home Screen,
+> and it becomes a small app on the phone. It shows only your child's batch, nothing else, and the
+> link can be turned off by the class at any time.
 >
-> It works without an internet connection, installs to the Home Screen like any regular app, and is
-> free and open source.
->
-> Teacher app: https://vinaysoni-in.github.io/Coaching-Sathi/
-> Student Hub: https://vinaysoni-in.github.io/Coaching-Sathi/student-hub/
->
-> I would value your feedback — trying it takes about two minutes.
+> Please save the link when you receive it. For any help, message the class directly.
+
+---
+
+## Fee reminder (send with a statement)
+
+> Dear parent, this is *Aadeeksha Coaching Classes*. The fee statement for {student} ({batch}) for
+> {month} is attached. Kindly clear the outstanding amount by {date}. Receipts are issued on payment.
+> Thank you.
+
+---
+
+## Absence follow-up (send to a parent after a missed class)
+
+> Dear parent, this is *Aadeeksha Coaching Classes*. {student} was absent for {batch} on {date}.
+> Today's notes have been shared on the Student Hub. Please let us know if we can help with anything.
 
 ---
 
 ## Short version (for a busy group)
 
-> *Coaching Sathi* is a free app for small coaching centres: swipe attendance, fees and receipts,
-> WhatsApp reminders to parents, Excel reports, and a read-only Student Hub for students. It works
-> offline and installs to the Home Screen.
-> https://vinaysoni-in.github.io/Coaching-Sathi/
+> *Aadeeksha Coaching Classes* — attendance, fee statements and class notes now in one place. Students:
+> install your Student Hub from the personal link the class sent you.
 
 ---
 
-## One line (for WhatsApp status or bio)
+## One line (for a WhatsApp status or bio)
 
-> Coaching Sathi — attendance, fees and reports from one phone. Free, offline, installable:
-> https://vinaysoni-in.github.io/Coaching-Sathi/
+> Aadeeksha Coaching Classes — attendance, fees, notes and live classes, on your phone.
 
 ---
 
 ## Sending notes
 
 - Send plain `https://…` links. WhatsApp does not render `[text](url)` and will show the brackets.
-- Use `*single asterisks*` for bold, and keep them only on the product name if the group is formal.
-- Share the Teacher App link first; the Student Hub link becomes useful once a class exists.
-- Ask for one specific action ("try marking today's attendance") rather than general feedback — it
-  gets a far higher response rate.
+- Use `*single asterisks*` for bold, and keep them only on the class name if the group is formal.
+- Send each Student Hub link to **one family only** — it is personal to that student and single-use.
+- Ask for one specific action ("install the Hub link today") rather than general feedback — it gets a
+  far higher response rate.

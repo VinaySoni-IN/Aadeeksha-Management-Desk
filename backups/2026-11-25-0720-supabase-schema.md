@@ -1,6 +1,6 @@
 # Supabase schema snapshot — 2026-11-25 07:20 UTC
 
-Project `urbywuwtcjarwmjsfmem` (Coaching Sathi), captured read-only.
+Project `urbywuwtcjarwmjsfmem` (Aadeeksha), captured read-only.
 
 This records the **shape** of the database — tables, columns, functions, policies, row counts — so the
 schema can be inspected or compared without the project being reachable. It contains no row data: no

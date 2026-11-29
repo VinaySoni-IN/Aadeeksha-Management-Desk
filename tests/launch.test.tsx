@@ -62,7 +62,7 @@ describe('Launch surfaces (L)', () => {
     sessionStorage.setItem(LAUNCH, 'restore')
     sessionStorage.setItem(FILE, '{"not":"a backup"}')
     render(<App />)
-    expect(await screen.findByText(/not a valid Coaching Sathi backup/i)).toBeTruthy()
+    expect(await screen.findByText(/not a valid Aadeeksha backup/i)).toBeTruthy()
   })
 
   it('L-05 an unknown shortcut target leaves the app on its normal screen', async () => {

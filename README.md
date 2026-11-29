@@ -1,48 +1,49 @@
-# Coaching Sathi — Aadeeksha Management Desk
+# Aadeeksha Coaching Classes — Institution Management Desk
 
-This repository is the **Aadeeksha Management Desk** deployment of Coaching Sathi: the complete app
-(teacher PWA + Student Hub + Supabase schema + edge function) on its own Vercel project and its own
-Supabase database, with the same row-level-security model as the upstream project. The live URLs and
-how the pieces are wired are listed under *Deployment (this repo)*, below the project layout.
+**Proprietary Institution Management System** of **Aadeeksha Coaching Classes**: the teacher's
+attendance, fees & accounts, student management, Hub links & resources and invoices & reports — on one
+phone — plus the read-only **Student Hub** the class installs from a personal link.
 
-An offline-first, installable PWA for small coaching centres in India: swipe to mark attendance, track
-monthly fees, take payments, send WhatsApp messages to parents, export reports to Excel, and publish a
-read-only **Student Hub** for the class.
-It is built for a phone, not a dashboard. One teacher, one hand, 40 students, a 3G connection and a
-laptop that is never opened. Everything a class needs works with the screen locked in a pocket: the data
-lives on the device, and nothing uploads itself.
+An offline-first, installable PWA built for a phone, not a dashboard. One teacher, one hand, 40 students,
+a 3G connection and a laptop that is never opened. Everything a class needs works with the screen locked
+in a pocket: the data lives on the device, and nothing uploads itself.
+
+This is proprietary software written for Aadeeksha Coaching Classes. It is **not open source**: the
+source is not licensed for copying, redistribution or reuse — see [LICENSE](LICENSE) and the
+*Licence* section below.
 
 [![CI](https://github.com/VinaySoni-IN/Aadeeksha-Management-Desk/actions/workflows/ci.yml/badge.svg)](https://github.com/VinaySoni-IN/Aadeeksha-Management-Desk/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-00a884.svg)](LICENSE)
-[![Installable PWA](https://img.shields.io/badge/PWA-installable-5a4ff3.svg)](public/manifest.webmanifest)
-<div><a href="https://aadeeksha-management-desk-code-with-vinay1.vercel.app/"><img src="docs/apps/open-app.png" alt="Open Coaching Sathi" height="53"></a></div>
+[![Installable PWA](https://img.shields.io/badge/PWA-installable-e8b84a.svg)](public/manifest.webmanifest)
+[![Licence: proprietary](https://img.shields.io/badge/licence-proprietary-0f2a55.svg)](LICENSE)
+<div><a href="https://aadeeksha-management-desk-code-with-vinay1.vercel.app/"><img src="docs/apps/open-app.png" alt="Open Aadeeksha" height="53"></a></div>
 
 ## Two apps, one class
 
-<img src="docs/apps/banner.png" alt="Coaching Sathi banner: attendance management, fees and accounts, student management, hub links and resources, invoices and reports" width="100%">
+<img src="docs/apps/banner.png" alt="Aadeeksha Coaching Classes banner: attendance management, fees and accounts, student management, hub links and resources, invoices and reports" width="100%">
 
-This repository installs **two separate Home Screen apps** — the teacher's private app and the student's
+This product installs **two separate Home Screen apps** — the teacher's private app and the student's
 read-only **Student Hub**. Different icon, different install, one workspace behind them.
 
-| <img src="docs/apps/teacher-app-icon.png" width="24" alt="Coaching Sathi teacher app icon"> **Coaching Sathi** | <img src="docs/apps/student-hub-icon.png" width="24" alt="Coaching Sathi Student Hub icon"> **Student Hub** |
+| <img src="docs/apps/teacher-app-icon.png" width="24" alt="Aadeeksha teacher app icon"> **Aadeeksha** (teacher) | <img src="docs/apps/student-hub-icon.png" width="24" alt="Aadeeksha Student Hub icon"> **Student Hub** |
 | --- | --- |
-| The teacher's app: batches, swipe attendance, fees, receipts, invoices, reports, Hub links and note uploads. Installed from [the app](https://vinaysoni-in.github.io/Coaching-Sathi/) | The student's portal: today's class with a countdown, the upcoming class, and the notes shared for that one batch. Installed from a personal magic link — [see it live](https://vinaysoni-in.github.io/Coaching-Sathi/student-hub/) |
+| The teacher's app: batches, swipe attendance, fees, receipts, invoices, reports, Hub links and note uploads. Installed from [the app](https://aadeeksha-management-desk-code-with-vinay1.vercel.app/) | The student's portal: today's class with a countdown, the upcoming class, and the notes shared for that one batch. Installed from a personal magic link — [see it live](https://aadeeksha-management-desk-code-with-vinay1.vercel.app/student-hub/) |
 
 ```mermaid
 flowchart LR
-    T(["Teacher's phone<br/>Coaching Sathi"])
+    T(["Teacher's phone<br/>Aadeeksha"])
     H(["Student's phone<br/>Student Hub"])
 
     T -->|"attendance · fees · invoices<br/>live in localStorage"| L[("This device")]
-    T -->|"publishes class + notes"| DB[("Supabase<br/>optional")]
+    T -->|"publishes class + notes"| DB[("Supabase")]
     T -->|"one magic link per student"| H
     DB -->|"read-only, that batch only"| H
     T -->|"invoice or reminder"| WA(["WhatsApp to parent"])
 ```
 
-The teacher's phone is the database; the cloud exists only because the teacher asked for it, and a student
-only ever sees the batch their own link was issued for. Icons, the flow and the install steps for both apps
-are in [`docs/apps.md`](docs/apps.md) and its [`docs/apps/`](docs/apps/) folder.
+The teacher's phone is the database; the cloud exists only to publish a class, share notes and keep a
+backup, and a student only ever sees the batch their own link was issued for. Icons, the flow and the
+install steps for both apps are in [`docs/apps.md`](docs/apps.md) and its [`docs/apps/`](docs/apps/)
+folder.
 
 ## Project layout
 
@@ -67,30 +68,32 @@ src/
 public/              manifest, app icons + favicon, install screenshots, service worker
 student-hub/         standalone Student Portal: index.html, styles.css, portal.js, sanitize.js,
                      config.json, vendor/supabase.js
-supabase/            SQL migrations: tables, the notes view, storage policies, RLS
+supabase/            SQL migrations: tables, the notes view, storage policies, RLS; the push edge function
 tests/               Vitest suites (unit + component + E2E-style flows)
 docs/                screenshots, security audit, manifest audit notes (pwa.md), apps.md, Student Hub notes
+android/             Capacitor shell that packages the same dist/ build as an APK
 ```
 
-## Deployment (this repo)
+## Deployment
 
 | Piece | Where | Notes |
 | --- | --- | --- |
-| Teacher app | <https://aadeeksha-management-desk-code-with-vinay1.vercel.app/> | Vercel project `aadeeksha-management-desk` (team *Code With Vinay*), framework `vite`, `npm ci` + `npm run build` → `dist/`, headers/rewrites from `vercel.json` |
+| Teacher app | <https://aadeeksha-management-desk-code-with-vinay1.vercel.app/> | Vercel project `aadeeksha-management-desk` (team *Code With Vinay*), framework `vite`, `npm ci` + `npm run build` → `dist/`, headers/rewrites from `vercel.json`; every push to `main` is production |
 | Student Hub | <https://aadeeksha-management-desk-code-with-vinay1.vercel.app/student-hub/> | Copied into `dist/student-hub/` by `vite.config.ts`; its own CSP in `vercel.json` |
 | Database + Auth + Storage | Supabase project `aadeeksha-management-desk` (`yzbheoweheumtovnnmju`, `ap-south-1`) | Schema = every file in `supabase/migrations/` applied in order; `student_notes` storage bucket is private with a MIME allowlist |
 | Web Push fan-out | Edge function `notify-students` on the same project | Own VAPID key pair (public half in `student-hub/config.json`, private half + subject as function secrets) |
 | Build-time env | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` on the Vercel project | Both **public** values; identical to `student-hub/config.json`, which stays the fallback so any static host works |
+| Android APK | GitHub Releases of this repository (`.github/workflows/android.yml`) | Built from `main` / `v*` tags; see [docs/android.md](docs/android.md) |
 
-Security parity with the upstream project was checked by diffing `pg_policies`, `pg_proc` grants,
-triggers and bucket settings between the two databases: same 11 RLS-enabled tables, same 44 policies,
-same 7 triggers, `anon` holds no table privileges, and every portal read goes through a
-device-token-checked `security definer` RPC.
+Security model: 11 RLS-enabled tables, 44 policies, 7 triggers, `anon` holds no table privileges, and
+every portal read goes through a device-token-checked `security definer` RPC. The full threat model is
+in [`docs/SECURITY_AUDIT.md`](docs/SECURITY_AUDIT.md).
 
 ## Screenshots
 
 Every shot is the real app at phone width (390 × 844 @2x), signed in with the app's own **sample
-workspace** — 21 students across **NEET Biology**, **JEE Maths** and **Class 10 Science**.
+workspace** — 21 students across **NEET Biology**, **JEE Maths** and **Class 10 Science**. They were
+captured before the Aadeeksha re-theme (the UI is now navy and gold); the screens are the same.
 
 |  |  |  |
 | --- | --- | --- |
@@ -150,38 +153,38 @@ Supabase, and **no demo login is published here** — creating an account takes 
   Apple touch icons, an offline-first service worker and an install sheet that shows the six screens above
   (`public/screenshots/`, `sw.js`).
   The install surfaces are wired, not decorative: **shortcuts** open Attendance / Fees / Students / Hub,
-  a `web+coachingsathi:` link does the same, opening a `.json` backup with the app goes straight to the
+  a `web+aadeeksha:` link does the same, opening a `.json` backup with the app goes straight to the
   restore confirmation, and the Android **share sheet** fills "Add student" from a shared contact.
   Every manifest member, including the four we deliberately leave out, is explained in
   [`docs/pwa.md`](docs/pwa.md) and pinned by `tests/pwa.test.ts`.
 
 ## Install as an app
 
-Coaching Sathi installs two ways: from the browser as a PWA, or as an Android APK for a phone where
+Aadeeksha installs two ways: from the browser as a PWA, or as an Android APK for a phone where
 "Install app" is buried three menus deep. Same bundle, same promise — own icon, own splash, no address
 bar, and it opens with no connection at all.
 
 | Platform | How |
 | --- | --- |
-| **Android — APK** | **[Download `Coaching Sathi.apk`](https://github.com/VinaySoni-IN/Coaching-Sathi/releases/latest)** — 8.8 MB, Android 6.0+ · build notes in [`docs/android.md`](docs/android.md) |
-| **Android (Chrome / Edge / Samsung Internet)** | Open [the app](https://vinaysoni-in.github.io/Coaching-Sathi/) → ⋮ → **Install app** / **Add to Home screen** |
-| **iPhone / iPad (Safari)** | Open [the app](https://vinaysoni-in.github.io/Coaching-Sathi/) → **Share** → **Add to Home Screen** |
-| **Desktop (Chrome / Edge)** | Open [the app](https://vinaysoni-in.github.io/Coaching-Sathi/) → install icon in the address bar → **Install** |
+| **Android — APK** | **[Download `Aadeeksha.apk`](https://github.com/VinaySoni-IN/Aadeeksha-Management-Desk/releases/latest)** — about 9 MB, Android 6.0+ · build notes in [`docs/android.md`](docs/android.md) |
+| **Android (Chrome / Edge / Samsung Internet)** | Open [the app](https://aadeeksha-management-desk-code-with-vinay1.vercel.app/) → ⋮ → **Install app** / **Add to Home screen** |
+| **iPhone / iPad (Safari)** | Open [the app](https://aadeeksha-management-desk-code-with-vinay1.vercel.app/) → **Share** → **Add to Home Screen** |
+| **Desktop (Chrome / Edge)** | Open [the app](https://aadeeksha-management-desk-code-with-vinay1.vercel.app/) → install icon in the address bar → **Install** |
 | **Student Hub** | A student installs their own portal from the personal link their teacher sends — [how the links work](docs/apps.md) |
 
 What is in place behind those five rows:
 
 - **Manifest** — name and short name, a stable `id`, `start_url` + `scope`, standalone display with a
-  `minimal-ui` fallback, portrait orientation, `en-IN`, theme and background `#0b0b0c`, and three icons
-  (192, 512, maskable 512).
+  `minimal-ui` fallback, portrait orientation, `en-IN`, theme and background `#071533` (the Aadeeksha
+  navy), and three icons (192, 512, maskable 512).
 - **Icons** — 192 px and 512 px for every surface, plus a **maskable** 512 so Android can crop the mark to
   a circle or squircle without clipping the artwork, and Apple touch icons for iOS.
 - **Install sheet** — six labelled phone screenshots (`public/screenshots/install-*.png`), so Android and
   Chrome show a real preview of the app instead of an empty card.
 - **Shortcuts** — long-press the installed icon for **Attendance**, **Fees**, **Students** or **Hub**;
-  `web+coachingsathi:` links do the same, opening a `.json` backup goes straight to the restore confirmation,
+  `web+aadeeksha:` links do the same, opening a `.json` backup goes straight to the restore confirmation,
   and the Android share sheet fills "Add student" from a shared contact.
-- **Offline** — the service worker (`coachsathi-v31`) precaches the 16-file app shell and serves it in
+- **Offline** — the service worker (`aadeeksha-v32`) precaches the app shell and serves it in
   aeroplane mode: navigations network-first, assets stale-while-revalidate, Supabase responses never cached,
   and old caches deleted on activate so nobody is pinned to the first version they loaded.
 - **Updates** — a deploy lands on the next launch with nothing reloading under a half-marked day.
@@ -193,6 +196,8 @@ What is in place behind those five rows:
 
 ## Getting started
 
+For the owner's own machine (the deployed product needs nothing from here):
+
 ```bash
 npm ci             # exact, reproducible install
 npm run dev        # http://localhost:5173
@@ -200,33 +205,29 @@ npm run dev        # http://localhost:5173
 
 | Script | What it does |
 | --- | --- |
-| `npm run dev` | Vite dev server (binds to all interfaces, accepts proxied preview hosts) |
+| `npm run dev` | Vite dev server |
 | `npm run build` | Type-check (`tsc -b`) and build to `dist/` |
 | `npm run preview` | Serve the production build |
 | `npm test` | Vitest suite (happy-dom) |
 | `npm run lint` | ESLint (0 errors; React Compiler advisories surface as warnings) |
 
-No keys are required to run it. Without a Supabase project, everything works except accounts, cloud
-backup and the Student Hub — those say so plainly instead of failing silently.
+No keys are required to run it locally. Without the Supabase project's URL and anon key, everything
+works except accounts, cloud backup and the Student Hub — those say so plainly instead of failing silently.
 
-## Self-hosting
+## Operations (owner only)
 
-The app is static: any host that serves `dist/` works, including a sub-path. Two are wired up already:
-
-- **Vercel** — `vercel.json` serves the same build; this repo is connected to the Vercel project
-  `aadeeksha-management-desk`, which builds `npm run build` → `dist/` with the two `VITE_*` variables
-  above.
-- **GitHub Pages** — `.github/workflows/pages.yml` builds and deploys on every push to `main` (optional;
-  Vercel is the primary host for this deployment).
-
-Cloud features need a Supabase project:
-
-1. Create a project, then run the SQL in `supabase/migrations/` in order (they create the tables,
-   the `notes` view, the storage buckets and every row-level-security policy).
-2. Put the **public** project URL and anon key in `student-hub/config.json` — both apps read that one
-   file — or set `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` at build time to override it.
-3. Nothing else. Writes are authorised by RLS, never by the anon key, so publishing the key is safe and
-   is the intended design.
+- **Web** — the Vercel project `aadeeksha-management-desk` builds `npm run build` → `dist/` on every
+  push to `main`, with `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` set on the project. `vercel.json`
+  carries the CSP, the icon cache rules and the `/student-hub` rewrite.
+- **Cloud** — Supabase project `aadeeksha-management-desk`. Schema changes are new files in
+  `supabase/migrations/` applied in order (they create the tables, the `notes` view, the storage buckets
+  and every row-level-security policy); the edge function lives in `supabase/functions/notify-students/`.
+- **Keys** — the **public** project URL and anon key sit in `student-hub/config.json` (both apps read that
+  one file) and are overridden at build time by the two `VITE_*` variables. Writes are authorised by RLS,
+  never by the anon key, so that key stays public by design. The service-role key is a function secret
+  and never ships.
+- **Android** — `.github/workflows/android.yml` builds the APK on every pull request and refreshes the
+  rolling *latest* release from `main`; a `v*` tag publishes a versioned release.
 
 ## Privacy and security
 
@@ -235,33 +236,25 @@ Cloud features need a Supabase project:
 - Student access is decided by **row-level security** in Supabase, not by a hidden button. The Student
   Portal reads only the batch its own link belongs to.
 - Magic links are single-use, revocable, and removing a student revokes their links and device access.
-- `docs/SECURITY_AUDIT.md` holds the threat model, the checklist the project is verified against, and
-  the history of findings — including the incident where a demo login was published in this README.
-  A test (`tests/security.test.ts`) now fails the build if a login reappears in the docs.
-- Found something? Please report it privately — see [`SECURITY.md`](SECURITY.md). Never open a public
-  issue containing a login, a magic link or a student's data.
+- `docs/SECURITY_AUDIT.md` holds the threat model and the checklist the project is verified against.
+  A test (`tests/security.test.ts`) fails the build if a login ever appears in the docs.
+- Found something? Report it privately — see [`SECURITY.md`](SECURITY.md). Never paste a login, a magic
+  link or a student's data anywhere public.
 
 ## Notes
 
 - Money is handled in **paise** (integers) everywhere; `src/lib/money.ts` formats to ₹.
-- Storage keys are prefixed `coachdesk:` — accounts, session, and one data blob per teacher.
+- Storage keys are prefixed `coachdesk:` — accounts, session, and one data blob per teacher. The prefix
+  is an internal identifier and deliberately unchanged, so existing installs keep their data.
 - `xlsx` is installed from the npm registry (`^0.18.5`) rather than the SheetJS CDN tarball so
   `npm ci` works in environments that can't reach `cdn.sheetjs.com`.
 - All asset URLs are relative (`base: './'`) and the service worker caches with relative paths, so the
   build works from a domain root *or* a sub-path without changes. The Student Portal uses only relative
   paths too, and the service worker deliberately leaves `/student-hub/` to the network.
-- CI (`.github/workflows/ci.yml`) runs lint + tests + build on every push to `main` and every PR;
-  `pages.yml` deploys the build.
+- CI (`.github/workflows/ci.yml`) runs lint + tests + build on every push to `main` and every PR.
 - Dependabot proposes dependency updates weekly and GitHub Actions updates monthly.
-
-## Contributing
-
-Issues and pull requests are welcome — start with [`CONTRIBUTING.md`](CONTRIBUTING.md). The short
-version: `npm test` and `npm run lint` green, a test that protects the behaviour, phone-width
-screenshots for UI changes, and no credentials or real student data in any commit.
-
-Participation is covered by the [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 
 ## License
 
-[MIT](LICENSE) © 2026 Vinay Soni. Use it, fork it, run your own coaching centre on it.
+**Proprietary.** © 2026 Aadeeksha Coaching Classes (Vinay Sanjay Soni). All rights reserved — see
+[LICENSE](LICENSE). Third-party libraries keep their own licences.

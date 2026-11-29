@@ -1,6 +1,6 @@
-## Coaching Sathi {{VERSION}} — Android APK
+## Aadeeksha {{VERSION}} — Android APK
 
-The Android build of **Coaching Sathi**: the teacher's app, packaged from the same bundle the browser
+The Android build of **Aadeeksha**: the teacher's app, packaged from the same bundle the browser
 version ships. Attendance, fees, invoices, reports and Hub links behave exactly as they do on the site —
 the difference is that the whole app travels inside the package, so it opens with no connection from the
 very first launch.
@@ -19,7 +19,7 @@ very first launch.
 
 ### ⬇️ Download
 
-**[Coaching Sathi.apk](https://github.com/VinaySoni-IN/Coaching-Sathi/releases/download/{{TAG}}/Coaching.Sathi.apk)**
+**[Aadeeksha.apk](https://github.com/VinaySoni-IN/Aadeeksha-Management-Desk/releases/download/{{TAG}}/Coaching.Sathi.apk)**
 · attached to this release. GitHub stores the space in the file name as a dot, so the download arrives as
 `Coaching.Sathi.apk` — it is the same file either way.
 
@@ -34,16 +34,16 @@ Cert SHA-256  {{SIGNER_SHA256}}
 ```
 
 ```bash
-sha256sum "Coaching Sathi.apk"                          # Linux / Termux
-shasum -a 256 "Coaching Sathi.apk"                      # macOS
-Get-FileHash ".\Coaching Sathi.apk" -Algorithm SHA256   # Windows PowerShell
+sha256sum "Aadeeksha.apk"                          # Linux / Termux
+shasum -a 256 "Aadeeksha.apk"                      # macOS
+Get-FileHash ".\Aadeeksha.apk" -Algorithm SHA256   # Windows PowerShell
 ```
 
 ### 📲 Install
 
 1. Download the APK on the phone.
 2. Allow **Install unknown apps** for the browser or file manager you used.
-3. Open the file → **Install** → launch **Coaching Sathi**.
+3. Open the file → **Install** → launch **Aadeeksha**.
 4. Play Protect may warn about a sideloaded app; "Install anyway" is the expected path here.
 
 ### 📦 What is inside
@@ -57,8 +57,8 @@ Get-FileHash ".\Coaching Sathi.apk" -Algorithm SHA256   # Windows PowerShell
 
 - The APK and the browser keep **separate storage**; move a class across with the app's own Backup & Restore.
 - A **newer build upgrades an older one in place**, because the build number only ever grows.
-- Built by [`.github/workflows/android.yml`](https://github.com/VinaySoni-IN/Coaching-Sathi/blob/main/.github/workflows/android.yml);
+- Built by [`.github/workflows/android.yml`](https://github.com/VinaySoni-IN/Aadeeksha-Management-Desk/blob/main/.github/workflows/android.yml);
   build recipe, signing and Play Store caveats are in
-  [`docs/android.md`](https://github.com/VinaySoni-IN/Coaching-Sathi/blob/main/docs/android.md).
+  [`docs/android.md`](https://github.com/VinaySoni-IN/Aadeeksha-Management-Desk/blob/main/docs/android.md).
 
 <sub>{{BUILD_FOOTER}}</sub>

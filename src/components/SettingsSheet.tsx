@@ -53,7 +53,7 @@ export default function SettingsSheet(p: Props) {
     if (file.size > 5_000_000) { p.say('That file is too large to be a backup'); return }
     const r = new FileReader()
     r.onload = () => {
-      try { p.onImport(parseBackup(String(r.result))) } catch { p.say('That file is not a valid Coaching Sathi backup') }
+      try { p.onImport(parseBackup(String(r.result))) } catch { p.say('That file is not a valid Aadeeksha backup') }
     }
     r.readAsText(file)
   }
@@ -100,8 +100,8 @@ export default function SettingsSheet(p: Props) {
               <p className="mb-1 text-[15px] font-semibold">Backup &amp; move devices</p>
               <p className="mb-3 text-[12.5px] leading-relaxed text-white/70">Your students, batches, attendance, fees, messages and settings live on this device. Use the cloud button next to the plus button for a manual Upload Backup or Download &amp; Overwrite. Download a JSON file below for a copy you keep yourself.</p>
               <div className="grid grid-cols-2 gap-2.5">
-                <button onClick={backup} className="glass glass-btn flex h-12 items-center justify-center gap-2 rounded-full bg-[#131315]/95 text-[14px] font-semibold"><Download size={17} className="relative z-10" /><span className="relative z-10">Download</span></button>
-                <button onClick={() => fileRef.current?.click()} className="glass glass-btn flex h-12 items-center justify-center gap-2 rounded-full bg-[#131315]/95 text-[14px] font-semibold"><Upload size={17} className="relative z-10" /><span className="relative z-10">Restore</span></button>
+                <button onClick={backup} className="glass glass-btn flex h-12 items-center justify-center gap-2 rounded-full bg-[#0f2450]/95 text-[14px] font-semibold"><Download size={17} className="relative z-10" /><span className="relative z-10">Download</span></button>
+                <button onClick={() => fileRef.current?.click()} className="glass glass-btn flex h-12 items-center justify-center gap-2 rounded-full bg-[#0f2450]/95 text-[14px] font-semibold"><Upload size={17} className="relative z-10" /><span className="relative z-10">Restore</span></button>
                 <input ref={fileRef} type="file" accept="application/json,.json" onChange={pickFile} className="hidden" aria-label="Choose backup file" />
               </div>
 
@@ -110,7 +110,7 @@ export default function SettingsSheet(p: Props) {
               <input type="password" value={cur} onChange={(e) => setCur(e.target.value)} autoComplete="current-password" placeholder="Current password" aria-label="Current password" className={`${field} mb-3`} />
               <input type="password" value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" placeholder="New password (6+ characters)" aria-label="New password" className={field} />
               {pwMsg && <p role="status" className={`mt-2 text-[13px] ${pwMsg.ok ? 'text-present' : 'text-[#ff9aa8]'}`}>{pwMsg.t}</p>}
-              <button onClick={savePw} disabled={busy || !cur || next.length < 6} className="glass glass-btn mt-3 flex h-12 w-full items-center justify-center rounded-full bg-[#131315]/95 text-[14px] font-semibold disabled:opacity-40"><span className="relative z-10">Update password</span></button>
+              <button onClick={savePw} disabled={busy || !cur || next.length < 6} className="glass glass-btn mt-3 flex h-12 w-full items-center justify-center rounded-full bg-[#0f2450]/95 text-[14px] font-semibold disabled:opacity-40"><span className="relative z-10">Update password</span></button>
 
               <div className="my-6 h-px bg-white/12" />
               <button onClick={p.onSignOut} className="glass glass-btn flex h-13 w-full items-center justify-center gap-2 rounded-full py-3.5 text-[15px] font-semibold"><LogOut size={18} className="relative z-10" /><span className="relative z-10">Sign out</span></button>

@@ -1,4 +1,4 @@
-/* Coaching Sathi Student Hub — read-only, single-page portal.
+/* Aadeeksha Student Hub — read-only, single-page portal.
    Access is a single-use magic link: the teacher taps "Generate link" for one student, and that
    student opens .../student-hub/?token=<64 hex>. The link is redeemed by a security-definer RPC, which
    mints a device token; the device keeps it, the URL is cleaned, and every later visit re-verifies the
@@ -1220,7 +1220,7 @@ async function start() {
       storageKey: 'coachdesk:student-hub-session',
     },
     realtime: { params: { eventsPerSecond: 2 } },
-    global: { headers: { 'X-Client-Info': 'coaching-sathi-student-hub' } },
+    global: { headers: { 'X-Client-Info': 'aadeeksha-student-hub' } },
   })
   bindControls()
 

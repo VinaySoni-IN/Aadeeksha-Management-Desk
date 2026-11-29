@@ -81,18 +81,18 @@ jobs:
       - name: Name the APK for sharing
         run: |
           mkdir -p out
-          cp android/app/build/outputs/apk/release/app-release.apk "out/Coaching Sathi.apk"
-          ls -lh "out/Coaching Sathi.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "out/Aadeeksha.apk"
+          ls -lh "out/Aadeeksha.apk"
 
       # The release page states facts about this exact file — size, checksum, signer — so they are read off
       # the APK that was just built rather than typed by hand.
       - name: Write the release notes
-        run: node android/release-notes.mjs "out/Coaching Sathi.apk" > "$RUNNER_TEMP/notes.md"
+        run: node android/release-notes.mjs "out/Aadeeksha.apk" > "$RUNNER_TEMP/notes.md"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Coaching-Sathi-apk
-          path: out/Coaching Sathi.apk
+          name: Aadeeksha-apk
+          path: out/Aadeeksha.apk
           retention-days: 90
 
       # A tag is a deliberate release: the APK becomes a permanent asset of that version.
@@ -102,10 +102,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-            gh release upload "${GITHUB_REF_NAME}" "out/Coaching Sathi.apk" --clobber
+            gh release upload "${GITHUB_REF_NAME}" "out/Aadeeksha.apk" --clobber
           else
-            gh release create "${GITHUB_REF_NAME}" "out/Coaching Sathi.apk" \
-              --title "Coaching Sathi ${ANDROID_VERSION_NAME} — Android APK" \
+            gh release create "${GITHUB_REF_NAME}" "out/Aadeeksha.apk" \
+              --title "Aadeeksha ${ANDROID_VERSION_NAME} — Android APK" \
               --notes-file "$RUNNER_TEMP/notes.md"
           fi
 
@@ -118,5 +118,5 @@ jobs:
           gh release view latest >/dev/null 2>&1 || gh release create latest \
             --title "Latest build" \
             --prerelease \
-            --notes "The most recent APK built from \`main\`. Install it on the phone, or use the browser version at https://vinaysoni-in.github.io/Coaching-Sathi/."
-          gh release upload latest "out/Coaching Sathi.apk" --clobber
+            --notes "The most recent APK built from \`main\`. Install it on the phone, or use the browser version at https://aadeeksha-management-desk-code-with-vinay1.vercel.app/."
+          gh release upload latest "out/Aadeeksha.apk" --clobber

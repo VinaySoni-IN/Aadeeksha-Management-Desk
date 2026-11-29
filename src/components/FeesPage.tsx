@@ -81,13 +81,13 @@ export default function FeesPage(p: Props) {
   const chips = <BatchBar className="mt-4" batches={state.batches} value={batch.id} onChange={p.onBatch} />
 
   const calBtn = (
-    <button onClick={() => setCalOpen(true)} aria-label="Open fee payment calendar" className="glass glass-btn grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#131315]/95 min-[400px]:h-[42px] min-[400px]:w-[42px]"><CalendarDays size={19} className="relative z-10" /></button>
+    <button onClick={() => setCalOpen(true)} aria-label="Open fee payment calendar" className="glass glass-btn grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#0f2450]/95 min-[400px]:h-[42px] min-[400px]:w-[42px]"><CalendarDays size={19} className="relative z-10" /></button>
   )
 
   const monthNav = (
     <div className="flex shrink-0 items-center gap-1.5 min-[400px]:gap-2">
     {calBtn}
-    <div className="glass flex shrink-0 items-center rounded-full bg-[#131315]/95 p-0.5 min-[400px]:p-1">
+    <div className="glass flex shrink-0 items-center rounded-full bg-[#0f2450]/95 p-0.5 min-[400px]:p-1">
       <button onClick={() => p.onMonth(-1)} aria-label="Previous month" className="glass-btn relative z-10 grid h-8 w-8 place-items-center rounded-full"><ChevronLeft size={18} /></button>
       <span className="relative z-10 min-w-[100px] whitespace-nowrap px-0.5 text-center text-[13px] font-semibold min-[400px]:min-w-[116px] min-[400px]:px-1 min-[400px]:text-[13.5px]">{monthLabel}</span>
       <button onClick={() => p.onMonth(1)} disabled={!p.canNext} aria-label="Next month" className="glass-btn relative z-10 grid h-8 w-8 place-items-center rounded-full disabled:opacity-30"><ChevronRight size={18} /></button>
@@ -126,7 +126,7 @@ export default function FeesPage(p: Props) {
           const allClear = dues.length === 0
           return (
             <section aria-label="Fee overview" className="glass glass-deep no-blur relative mt-4 overflow-hidden rounded-[32px] p-5">
-              <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full opacity-60" style={{ background: allClear ? 'radial-gradient(circle, rgba(94,242,176,.30), transparent 68%)' : 'radial-gradient(circle, rgba(255,93,115,.30), transparent 68%)' }} />
+              <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full opacity-60" style={{ background: allClear ? 'radial-gradient(circle, rgba(232,184,74,.30), transparent 68%)' : 'radial-gradient(circle, rgba(255,93,115,.30), transparent 68%)' }} />
               <div className="relative z-10 flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-[11px] font-semibold uppercase tracking-[.14em] text-white/70">{allClear ? 'All settled' : 'Pending fees'} {'\u00b7'} {monthLabel}</p>
@@ -186,7 +186,7 @@ export default function FeesPage(p: Props) {
                   </div>
                 </div>
                 <div className="relative z-10 mt-2.5 grid grid-cols-2 gap-2">
-                  <button onClick={() => openInvoice(s, batch, mk)} aria-label={`Generate invoice for ${s.name}`} className="glass glass-btn flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#131315]/95 text-[13px] font-semibold">
+                  <button onClick={() => openInvoice(s, batch, mk)} aria-label={`Generate invoice for ${s.name}`} className="glass glass-btn flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#0f2450]/95 text-[13px] font-semibold">
                     <Receipt size={15} className="relative z-10" /><span className="relative z-10">Invoice</span>
                   </button>
                   <button
@@ -241,7 +241,7 @@ export default function FeesPage(p: Props) {
       <>
         <div className="no-scrollbar -mx-4 mt-3 flex flex-nowrap items-center gap-1.5 overflow-x-auto px-4 py-0.5 min-[400px]:gap-2">
           {calBtn}
-          <div className="glass flex shrink-0 items-center rounded-full bg-[#131315]/95 p-0.5 min-[400px]:p-1">
+          <div className="glass flex shrink-0 items-center rounded-full bg-[#0f2450]/95 p-0.5 min-[400px]:p-1">
             <button onClick={() => { setYear((v) => v - 1); setYmonth('all') }} aria-label="Previous year" className="glass-btn relative z-10 grid h-8 w-8 place-items-center rounded-full"><ChevronLeft size={18} /></button>
             <span className="relative z-10 min-w-[72px] px-1 text-center text-[13.5px] font-semibold tabular-nums">{year}</span>
             <button onClick={() => { setYear((v) => v + 1); setYmonth('all') }} disabled={year >= nowYear} aria-label="Next year" className="glass-btn relative z-10 grid h-8 w-8 place-items-center rounded-full disabled:opacity-30"><ChevronRight size={18} /></button>
@@ -276,7 +276,7 @@ export default function FeesPage(p: Props) {
               : expected === 0 && opening === 0 ? 'Not a fee month for this batch' : `Charged ${inr(expected)}${opening ? ` \u00b7 ${opening > 0 ? `${inr(opening)} brought forward` : `${inr(-opening)} credit brought forward`}` : ''}`}
           </p>
           {ymonth !== 'all' && (
-            <button onClick={() => { p.onSetMonth(new Date(year, ymonth, 1)); setMode('monthly') }} className="glass glass-btn relative z-10 mt-3 flex h-10 items-center gap-1.5 rounded-full bg-[#131315]/95 px-4 text-[13px] font-semibold">
+            <button onClick={() => { p.onSetMonth(new Date(year, ymonth, 1)); setMode('monthly') }} className="glass glass-btn relative z-10 mt-3 flex h-10 items-center gap-1.5 rounded-full bg-[#0f2450]/95 px-4 text-[13px] font-semibold">
               <span className="relative z-10">Open {MONTHS[ymonth]} in Monthly</span><ChevronRight size={15} className="relative z-10" />
             </button>
           )}
@@ -306,7 +306,7 @@ export default function FeesPage(p: Props) {
                     const on = ymonth === m
                     return (
                       <button key={l} onClick={() => !isFuture(m) && setYmonth(m)} aria-label={`${l}: ${chip[st].t}`} className="flex min-w-0 flex-col items-center gap-1">
-                        <span className={`h-3 w-full rounded-full ${bar[st]} ${on ? 'ring-2 ring-white ring-offset-1 ring-offset-[#18181a]' : ''}`} />
+                        <span className={`h-3 w-full rounded-full ${bar[st]} ${on ? 'ring-2 ring-white ring-offset-1 ring-offset-[#122a57]' : ''}`} />
                         <span className={`text-[9.5px] font-semibold leading-none ${on ? 'text-white' : 'text-white/65'}`}>{l}</span>
                       </button>
                     )
@@ -363,7 +363,7 @@ export default function FeesPage(p: Props) {
                   <div className="rounded-xl bg-white/8 py-2 ring-1 ring-white/10"><p className="text-[10.5px] uppercase tracking-wider text-white/65">Paid</p><p className="text-[14px] font-semibold tabular-nums">{m.full}/{m.billed}</p></div>
                 </div>
                 <div className="mt-3">{progress(pc)}</div>
-                <button onClick={() => { p.onBatch(b.id); setMode('monthly') }} className="glass glass-btn relative z-10 mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#131315]/95 text-[13.5px] font-semibold">
+                <button onClick={() => { p.onBatch(b.id); setMode('monthly') }} className="glass glass-btn relative z-10 mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#0f2450]/95 text-[13.5px] font-semibold">
                   <span className="relative z-10">Open {b.name}</span><ChevronRight size={16} className="relative z-10" />
                 </button>
               </li>
@@ -386,7 +386,7 @@ export default function FeesPage(p: Props) {
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-3 gap-1 rounded-full bg-[#131315]/95 p-1 ring-1 ring-white/10" role="tablist" aria-label="Fee view">
+      <div className="mt-4 grid grid-cols-3 gap-1 rounded-full bg-[#0f2450]/95 p-1 ring-1 ring-white/10" role="tablist" aria-label="Fee view">
         {modes.map((m) => (
           <button key={m.id} role="tab" aria-selected={mode === m.id} onClick={() => setMode(m.id)} className="relative h-10 rounded-full text-[13.5px] font-semibold">
             {mode === m.id && <motion.span layoutId="fee-mode" className="absolute inset-0 rounded-full bg-white/16 ring-1 ring-white/25" transition={{ type: 'spring', stiffness: 420, damping: 32 }} />}

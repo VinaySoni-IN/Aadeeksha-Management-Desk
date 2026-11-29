@@ -43,7 +43,7 @@ describe('Install surfaces (PWA)', () => {
     expect(m.display_override).toEqual(['standalone', 'minimal-ui'])
     expect(m.launch_handler).toEqual({ client_mode: 'navigate-existing' })
     expect(m.edge_side_panel.preferred_width).toBeGreaterThanOrEqual(320)
-    expect(m.protocol_handlers).toEqual([{ protocol: 'web+coachingsathi', url: './?p=%s' }])
+    expect(m.protocol_handlers).toEqual([{ protocol: 'web+aadeeksha', url: './?p=%s' }])
     // A .json backup can be opened with the installed app; the app restores it through the launch queue.
     const handler = m.file_handlers[0]
     expect(handler.action).toBe('./?go=restore')
@@ -165,6 +165,6 @@ describe('Install surfaces (PWA)', () => {
     expect(read('index.html')).toContain('manifest.webmanifest?v=19')
     expect(read('student-hub/index.html')).toContain('manifest.webmanifest?v=4')
     expect(read('student-hub/index.html')).toContain('portal.js?v=16')
-    expect(read('public/sw.js')).toContain("const VERSION = 'coachsathi-v31'")
+    expect(read('public/sw.js')).toContain("const VERSION = 'aadeeksha-v32'")
   })
 })

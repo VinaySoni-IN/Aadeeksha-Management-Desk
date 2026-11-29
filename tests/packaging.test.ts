@@ -25,110 +25,102 @@ const ICONS = [
   'public/student-apple-touch-icon-v16.png',
 ]
 
-describe('Open source packaging (OS)', () => {
-  it('OS-01 the repository has a licence, and it is the one the README advertises', () => {
-    expect(has('LICENSE')).toBe(true)
+describe('Product packaging (PP)', () => {
+  const APP = 'https://aadeeksha-management-desk-code-with-vinay1.vercel.app/'
+
+  it('PP-01 the licence is proprietary, and the README advertises exactly that', () => {
     const licence = read('LICENSE')
-    expect(licence).toMatch(/^MIT License/m)
-    expect(licence).toContain('Permission is hereby granted, free of charge')
-    expect(licence).toMatch(/Copyright \(c\) \d{4} Vinay Soni/)
-    expect(read('README.md')).toContain('[MIT](LICENSE)')
-  })
-
-  it('OS-02 the community files exist and the README points at every one of them', () => {
+    expect(licence).toMatch(/Proprietary Software Notice/)
+    expect(licence).toContain('All rights reserved')
+    expect(licence).toContain('Aadeeksha Coaching Classes')
+    expect(licence).not.toMatch(/^MIT License/m)
+    expect(licence).not.toContain('Permission is hereby granted, free of charge')
     const readme = read('README.md')
-    for (const file of ['CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'SECURITY.md']) {
-      expect(has(file), file).toBe(true)
-      expect(readme, `README links ${file}`).toContain(`(${file})`)
-    }
-    // A contribution guide that cannot be followed is worse than none: the scripts it names must exist.
-    const contributing = read('CONTRIBUTING.md')
-    const scripts = JSON.parse(read('package.json')) as { scripts: Record<string, string> }
-    for (const name of ['test', 'lint', 'build', 'dev']) {
-      const command = name === 'test' ? 'npm test' : `npm run ${name}`
-      expect(contributing, `CONTRIBUTING names ${command}`).toContain(command)
-      expect(scripts.scripts[name], `package.json has ${name}`).toBeTruthy()
-    }
+    expect(readme).toContain('## License')
+    expect(readme).toContain('[LICENSE](LICENSE)')
+    expect(readme).not.toContain('[MIT](LICENSE)')
+    expect(readme).not.toContain('license-MIT')
+    expect(readme).not.toMatch(/use it, fork it/i)
   })
 
-  it('OS-03 GitHub shows issue forms, a pull-request checklist and Dependabot, not an empty template folder', () => {
-    for (const file of [
-      '.github/ISSUE_TEMPLATE/bug_report.yml',
-      '.github/ISSUE_TEMPLATE/feature_request.yml',
-      '.github/ISSUE_TEMPLATE/config.yml',
-      '.github/PULL_REQUEST_TEMPLATE.md',
-      '.github/dependabot.yml',
-    ]) {
-      expect(has(file), file).toBe(true)
+  it('PP-02 no open-source community scaffolding is left behind', () => {
+    for (const gone of ['CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', '.github/ISSUE_TEMPLATE', '.github/PULL_REQUEST_TEMPLATE.md', '.github/workflows/pages.yml']) {
+      expect(has(gone), `${gone} has been removed`).toBe(false)
     }
-    const pr = read('.github/PULL_REQUEST_TEMPLATE.md')
-    expect(pr).toContain('npm test')
-    expect(pr).toContain('360 px')
-    // The checklist must keep naming the rule that has already been broken once.
-    expect(pr.toLowerCase()).toContain('credentials')
-
-    const bugs = read('.github/ISSUE_TEMPLATE/bug_report.yml')
-    expect(bugs).toMatch(/^name: Bug report$/m)
-    expect(bugs.toLowerCase()).toContain('never paste a working login')
-
-    const dependabot = read('.github/dependabot.yml')
-    expect(dependabot).toContain('package-ecosystem: npm')
-    expect(dependabot).toContain('package-ecosystem: github-actions')
+    expect(read('README.md')).not.toMatch(/\n## Contributing/)
+    // Maintenance automation is not community scaffolding: Dependabot and CI stay.
+    expect(has('.github/dependabot.yml')).toBe(true)
+    expect(has('.github/workflows/ci.yml')).toBe(true)
+    expect(has('.github/workflows/android.yml')).toBe(true)
   })
 
-  it('OS-04 the security policy sends reports to a private advisory, never a public issue', () => {
+  it('PP-03 the security policy routes reports to the owner privately, never to a public issue', () => {
     const policy = read('SECURITY.md')
-    expect(policy).toContain('security/advisories/new')
-    expect(policy).toMatch(/do not open a public issue/i)
+    expect(policy).toContain('vinay.sanjaysoni@gmail.com')
+    expect(policy).toMatch(/not\*{0,2} open a public issue/i)
     expect(policy).toContain('docs/SECURITY_AUDIT.md')
     // It may name the public anon key, but no password, token or working login.
     expect(policy).not.toMatch(/password\s*[:=]\s*\S+/i)
     expect(policy).not.toMatch(/eyJhbGciOi[\w-]{10,}/)
   })
 
-  it('OS-05 the README shows a 3 x 3 screenshot grid — nine real shots, three per row', () => {
-    const readme = read('README.md')
-    const grid = readme.slice(readme.indexOf('|  |  |  |'), readme.indexOf('### About the sample data'))
-    expect(grid.length).toBeGreaterThan(500)
-
-    const rows = grid.split('\n').filter((line) => line.trim().startsWith('|'))
-    // One header row, one separator row, then three pairs of (images, captions).
-    expect(rows.length).toBe(8)
-    const imageRows = rows.filter((line) => line.includes('<img'))
-    expect(imageRows.length).toBe(3)
-    for (const row of imageRows) {
-      expect(row.match(/<img/g)?.length, `three shots per row: ${row.slice(0, 40)}`).toBe(3)
+  it('PP-04 the docs speak only of this product: no former name, no public demo, no upstream project', () => {
+    const markdown = ['README.md', 'SECURITY.md', 'docs/apps.md', 'docs/pwa.md', 'docs/android.md', 'docs/SECURITY_AUDIT.md',
+      'docs/STUDENT_HUB_BATCH_UPDATE.md', 'docs/whatsapp-blurb.md', 'android/release-notes.md']
+    for (const file of markdown) {
+      const text = read(file)
+      expect(text, `${file} carries no former name`).not.toMatch(/coaching[- ]sathi/i)
+      expect(text, `${file} links no public demo`).not.toContain('github.io')
+      expect(text, `${file} names no upstream`).not.toMatch(/upstream/i)
     }
-
-    const refs = Array.from(grid.matchAll(/src="(docs\/screenshots\/[\w.-]+\.png)"/g)).map((m) => m[1])
-    expect(refs.length).toBe(9)
-    expect(new Set(refs).size, 'no screenshot is used twice').toBe(9)
-    for (const ref of refs) {
-      expect(has(ref), ref).toBe(true)
-      const { width, height } = pngColourType(ref)
-      // One phone, one width: a stray desktop capture would break the grid.
-      expect(`${width}x${height}`, ref).toBe('780x1688')
+    for (const file of readdirSync('docs/apps')) {
+      if (!file.endsWith('.png')) continue
+      const allowed = ['banner.png', 'teacher-app-icon.png', 'student-hub-icon.png', 'open-app.png']
+      expect(allowed, `docs/apps/${file} is one of this product's own assets`).toContain(file)
     }
   })
 
-  it('OS-06 the README and docs/apps.md describe this repo\'s two apps, with their real icons', () => {
+  it('PP-05 the README reads as the product page: badge row, one gold call to action, then the two apps', () => {
+    const readme = read('README.md')
+    expect(readme).toMatch(/^# Aadeeksha Coaching Classes — Institution Management Desk/m)
+    expect(readme).toContain('Proprietary')
+    expect(readme).toContain('nothing uploads itself.')
+    // One call to action, between the badges and the first section, pointing at the production app.
+    expect(readme, 'an "Open Aadeeksha" button').toMatch(
+      new RegExp(`<a href="${APP.replace(/[./]/g, '\\$&')}"><img src="docs/apps/open-app\\.png" alt="Open Aadeeksha" height="\\d+"></a>`),
+    )
+    const cta = readme.indexOf('docs/apps/open-app.png')
+    expect(cta, 'the call to action comes after the intro').toBeGreaterThan(readme.indexOf('nothing uploads itself.'))
+    expect(cta, 'just below the last badge').toBeGreaterThan(readme.indexOf('[![Licence: proprietary]'))
+    expect(cta, 'and above the first section').toBeLessThan(readme.indexOf('## Two apps, one class'))
+
+    // Read order: the two apps come first, the repo map second, then deployment, screenshots, features, install.
+    const order = ['## Two apps, one class', '## Project layout', '## Deployment', '## Screenshots', '## Features', '## Install as an app', '## Privacy and security', '## License']
+    const positions = order.map((heading) => readme.indexOf(heading))
+    expect(positions.every((at) => at >= 0), 'every top-level section is present').toBe(true)
+    for (let i = 1; i < positions.length; i += 1) {
+      expect(positions[i - 1], `${order[i - 1]} comes before ${order[i]}`).toBeLessThan(positions[i])
+    }
+    // Nothing but the title and the intro sits above the two apps.
+    expect(readme.slice(0, positions[0])).not.toMatch(/\n## /)
+
+    // The diagram is a real mermaid block about the two apps this product ships.
+    const block = readme.match(/```mermaid\n([\s\S]*?)```/)
+    expect(block, 'README has a mermaid flowchart').toBeTruthy()
+    const diagram = (block as RegExpMatchArray)[1]
+    expect(diagram).toContain('flowchart LR')
+    expect(diagram).toContain('Aadeeksha')
+    expect(diagram).toContain('Student Hub')
+    expect(diagram).toContain('magic link')
+  })
+
+  it('PP-06 the README and docs/apps.md describe the two apps with their real icons and the real banner', () => {
     const readme = read('README.md')
     expect(readme).toContain('## Two apps, one class')
     expect(readme).toContain('docs/apps/banner.png')
     expect(readme).toContain('docs/apps/teacher-app-icon.png')
     expect(readme).toContain('docs/apps/student-hub-icon.png')
     expect(readme).toContain('(docs/apps.md)')
-
-    // The diagram is a real mermaid block, and it is about the two apps this repo actually ships.
-    const block = readme.match(/```mermaid\n([\s\S]*?)```/)
-    expect(block, 'README has a mermaid flowchart').toBeTruthy()
-    const diagram = (block as RegExpMatchArray)[1]
-    expect(diagram).toContain('flowchart LR')
-    expect(diagram).toContain('Coaching Sathi')
-    expect(diagram).toContain('Student Hub')
-    expect(diagram).toContain('magic link')
-
-    // The long-form page ships, carries the same diagram, and every relative link in it resolves.
     const doc = read('docs/apps.md')
     expect(doc).toContain('```mermaid')
     expect(doc).toContain('flowchart LR')
@@ -142,13 +134,13 @@ describe('Open source packaging (OS)', () => {
       ['docs/apps/student-hub-icon.png', 'public/student-icon-192-v16.png'],
     ]
     for (const [shown, shipped] of icons) {
-      expect(has(shown), shown).toBe(true)
+      expect(has(shipped), shown).toBe(true)
       expect(pngColourType(shown).colourType, `${shown} keeps its transparent corners`).toBe(6)
       expect(readFileSync(shown).equals(readFileSync(shipped)), `${shown} is ${shipped}`).toBe(true)
       expect(doc, `${shown} is shown in the page`).toContain(`src="apps/${shown.split('/').pop()}"`)
     }
 
-    // The banner is the project's artwork, wide, and light enough to open a README on 3G.
+    // The banner is the product's artwork: wide, and light enough to open a README on 3G.
     const banner = 'docs/apps/banner.png'
     expect(has(banner), banner).toBe(true)
     const size = pngColourType(banner)
@@ -158,55 +150,30 @@ describe('Open source packaging (OS)', () => {
     expect(doc).toContain('src="apps/banner.png"')
     expect(doc).toContain('## Artwork in `docs/apps/`')
 
-    // One green call to action, between the intro and the build badges, pointing at the live app.
-    // This repo's production deployment is the Vercel project `aadeeksha-management-desk`
-    // (see "Deployment (this repo)" in the README), not the upstream GitHub Pages demo.
-    expect(readme, 'a green "Open Coaching Sathi" button').toMatch(
-      /<a href="https:\/\/aadeeksha-management-desk-code-with-vinay1\.vercel\.app\/"><img src="docs\/apps\/open-app\.png" alt="Open Coaching Sathi" height="\d+">/,
-    )
     const button = 'docs/apps/open-app.png'
-    expect(has(button), button).toBe(true)
     expect(pngColourType(button).colourType, `${button} is a transparent PNG`).toBe(6)
-    const cta = readme.indexOf(button)
-    expect(cta, 'the call to action comes after the intro').toBeGreaterThan(readme.indexOf('nothing uploads itself.'))
-    // It sits under the build badges, so the status row stays the first thing after the pitch.
-    expect(cta, 'just below the last build badge').toBeGreaterThan(readme.indexOf('[![Installable PWA]'))
-    expect(cta, 'and above the first section').toBeLessThan(readme.indexOf('## Two apps, one class'))
-
-    // Read order: the two apps come first, the repo map second, then the screenshots prove it.
-    const order = ['## Two apps, one class', '## Project layout', '## Screenshots', '## Features', '## Privacy and security', '## License']
-    const positions = order.map((heading) => readme.indexOf(heading))
-    expect(positions.every((at) => at >= 0), 'every top-level section is present').toBe(true)
-    for (let i = 1; i < positions.length; i += 1) {
-      expect(positions[i - 1], `${order[i - 1]} comes before ${order[i]}`).toBeLessThan(positions[i])
-    }
-    // Nothing but the title and the intro sits above the two apps.
-    expect(readme.slice(0, positions[0])).not.toMatch(/\n## /)
   })
 
-  it('OS-07 this repo advertises its own two apps and nobody else\'s', () => {
-    // The two installable apps here are the Teacher App and the Student Hub. A README that also markets a
-    // different project confuses a visitor about what they are installing, so the branding stays scoped.
-    const markdown = [
-      'README.md',
-      'CONTRIBUTING.md',
-      'CODE_OF_CONDUCT.md',
-      'SECURITY.md',
-      '.github/PULL_REQUEST_TEMPLATE.md',
-      ...readdirSync('docs').filter((n) => n.endsWith('.md')).map((n) => `docs/${n}`),
-    ]
-    for (const file of markdown) {
-      const text = read(file)
-      expect(text, file).not.toMatch(/collection[- ]sathi/i)
+  it('PP-07 the README shows a 3 x 3 screenshot grid — nine real shots, three per row', () => {
+    const readme = read('README.md')
+    const grid = readme.slice(readme.indexOf('|  |  |  |'), readme.indexOf('### About the sample data'))
+    expect(grid.length).toBeGreaterThan(500)
+    const rows = grid.split('\n').filter((line) => line.trim().startsWith('|'))
+    expect(rows.length).toBe(8)
+    const imageRows = rows.filter((line) => line.includes('<img'))
+    expect(imageRows.length).toBe(3)
+    for (const row of imageRows) {
+      expect(row.match(/<img/g)?.length, `three shots per row: ${row.slice(0, 40)}`).toBe(3)
     }
-    // Nothing else's icon is left lying around in the docs either.
-    for (const file of readdirSync('docs/apps')) {
-      if (!file.endsWith('.png')) continue
-      const allowed = ['banner.png', 'teacher-app-icon.png', 'student-hub-icon.png', 'open-app.png']
-      expect(allowed, `docs/apps/${file} is one of this project's own assets`).toContain(file)
+    const refs = Array.from(grid.matchAll(/src="(docs\/screenshots\/[\w.-]+\.png)"/g)).map((m) => m[1])
+    expect(refs.length).toBe(9)
+    expect(new Set(refs).size, 'no screenshot is used twice').toBe(9)
+    for (const ref of refs) {
+      expect(has(ref), ref).toBe(true)
+      const { width, height } = pngColourType(ref)
+      expect(`${width}x${height}`, ref).toBe('780x1688')
     }
   })
-
 })
 
 describe('Installable PWA (PWA)', () => {

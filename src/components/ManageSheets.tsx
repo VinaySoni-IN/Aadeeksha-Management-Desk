@@ -136,7 +136,7 @@ export function StudentForm({ target, batches, feeOf, inCourse, error, onClose, 
       <div className="mb-4 flex items-center gap-3">
         <button type="button" onClick={() => fileRef.current?.click()} aria-label={photo ? 'Change profile photo' : 'Add profile photo'} className="relative shrink-0 rounded-full">
           <Avatar student={{ name: name || 'New student', photo: photo || undefined }} size={64} />
-          <span className="absolute -bottom-0.5 -right-0.5 grid h-7 w-7 place-items-center rounded-full bg-white text-black ring-2 ring-[#18181a]"><Camera size={14} /></span>
+          <span className="absolute -bottom-0.5 -right-0.5 grid h-7 w-7 place-items-center rounded-full bg-white text-black ring-2 ring-[#122a57]"><Camera size={14} /></span>
         </button>
         <div className="min-w-0 flex-1">
           <p className="text-[14px] font-semibold">Profile photo <span className="font-normal text-white/60">(optional)</span></p>
@@ -159,7 +159,7 @@ export function StudentForm({ target, batches, feeOf, inCourse, error, onClose, 
         <div>
           <label htmlFor="sf-batch" className={lbl}>Batch</label>
           <select id="sf-batch" value={batchId} onChange={(e) => setBatchId(e.target.value)} className={`${field} appearance-none`}>
-            {batches.map((b) => <option key={b.id} value={b.id} className="bg-[#18181a]">{b.name}</option>)}
+            {batches.map((b) => <option key={b.id} value={b.id} className="bg-[#122a57]">{b.name}</option>)}
           </select>
         </div>
       </div>

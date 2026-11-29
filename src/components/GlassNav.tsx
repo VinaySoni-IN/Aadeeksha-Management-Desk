@@ -23,7 +23,7 @@ export default function GlassNav({ tab, onTab, view, onToggleView, present, abse
   return (
     <header className="fixed inset-x-0 top-0 z-40 px-4 pt-[max(env(safe-area-inset-top),12px)]">
       <div className="mx-auto flex max-w-md items-center gap-2.5">
-        <nav className="glass flex h-[60px] flex-1 bg-[#131315]/95 items-center rounded-full p-[5px]" aria-label="Attendance sections (top bar)">
+        <nav className="glass flex h-[60px] flex-1 bg-[#0f2450]/95 items-center rounded-full p-[5px]" aria-label="Attendance sections (top bar)">
           {items.map((it) => {
             const active = tab === it.id
             const Icon = it.icon

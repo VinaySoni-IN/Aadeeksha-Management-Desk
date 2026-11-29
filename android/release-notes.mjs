@@ -3,7 +3,7 @@
 // from the APK on disk — size, checksum, signer certificate — so a release page cannot drift from the file
 // it advertises. Only what genuinely comes from CI lives in the environment.
 //
-//   node android/release-notes.mjs "out/Coaching Sathi.apk" > notes.md
+//   node android/release-notes.mjs "out/Aadeeksha.apk" > notes.md
 //
 // Environment (all optional outside CI): ANDROID_VERSION_NAME, ANDROID_VERSION_CODE, GITHUB_REF_NAME,
 // GITHUB_SHA, BUILD_DATE, ANDROID_KEYSTORE_PATH, ANDROID_HOME.

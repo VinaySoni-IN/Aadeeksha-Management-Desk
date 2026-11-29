@@ -4,7 +4,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 // `webDir` is what `vite build` produces; `npx cap sync android` copies it into the native project.
 const config: CapacitorConfig = {
   appId: 'com.vinaysoni.coachingsathi',
-  appName: 'Coaching Sathi',
+  appName: 'Aadeeksha',
   webDir: 'dist',
   // The app is a single page with hash-free routes; the WebView must not intercept them as server paths.
   server: {

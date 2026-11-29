@@ -29,7 +29,7 @@ export default function PhoneField({ id, value, onChange, className = '' }: Prop
             onChange={(e) => onChange({ cc: e.target.value, digits: value.digits })}
             className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
           >
-            {COUNTRIES.map((k) => <option key={k.cc} value={k.cc} className="bg-[#18181a]">{k.name} (+{k.cc})</option>)}
+            {COUNTRIES.map((k) => <option key={k.cc} value={k.cc} className="bg-[#122a57]">{k.name} (+{k.cc})</option>)}
           </select>
         </div>
         <input

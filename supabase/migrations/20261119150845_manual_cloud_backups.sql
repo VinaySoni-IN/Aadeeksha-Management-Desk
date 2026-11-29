@@ -1,4 +1,4 @@
--- Coaching Sathi: replace automatic two-way sync with one manual, replaceable cloud backup per teacher.
+-- Aadeeksha: replace automatic two-way sync with one manual, replaceable cloud backup per teacher.
 -- The device remains the source of truth; nothing writes to the cloud unless the teacher taps Upload Backup.
 -- Applied to the live project as migration 20261119150845 (manual_cloud_backups).
 

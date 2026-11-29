@@ -25,7 +25,7 @@ Run in filename order on a fresh project.
 
 ```sql
 -- ============ 20261115120000_init_cloud_sync.sql ============
--- Coaching Sathi — cloud sync schema.
+-- Aadeeksha — cloud sync schema.
 -- One canonical document per teacher (their whole workspace), plus SQL views that shred it into rows.
 -- Safe to run more than once.
 
@@ -265,7 +265,7 @@ revoke all on function public.email_taken(text) from public;
 grant execute on function public.email_taken(text) to anon, authenticated;
 
 -- ============ 20261119150845_manual_cloud_backups.sql ============
--- Coaching Sathi: replace automatic two-way sync with one manual, replaceable cloud backup per teacher.
+-- Aadeeksha: replace automatic two-way sync with one manual, replaceable cloud backup per teacher.
 -- The device remains the source of truth; nothing writes to the cloud unless the teacher taps Upload Backup.
 -- Applied to the live project as migration 20261119150845 (manual_cloud_backups).
 
@@ -1311,7 +1311,7 @@ grant execute on function public.student_hub_snapshot(text, uuid) to anon, authe
 
 -- ============ 20261122182327_student_hub_multi_meetings.sql ============
 /* -----------------------------------------------------------------------------------------------
-   Coaching Sathi — Student Hub v3, part 1 of 2: multi-meeting + shareable notes schema.
+   Aadeeksha — Student Hub v3, part 1 of 2: multi-meeting + shareable notes schema.
 
    1. live_meetings holds MANY rows per teacher (id PK instead of teacher_id PK) with
       meeting_title / scheduled_start / duration_minutes / expires_at / status.
@@ -1459,7 +1459,7 @@ commit;
 
 -- ============ 20261122182349_student_hub_meeting_rpcs_share.sql ============
 /* -----------------------------------------------------------------------------------------------
-   Coaching Sathi — Student Hub v3, part 2 of 2: teacher RPCs, storage-safe deletes and RLS.
+   Aadeeksha — Student Hub v3, part 2 of 2: teacher RPCs, storage-safe deletes and RLS.
 
    1. save_my_meeting / delete_my_meeting let a teacher own many meetings (scheduled or live).
    2. delete_my_student_note and delete_me only touch database rows. Storage objects are removed
@@ -3212,8 +3212,8 @@ export async function deleteAccount(teacherId: string): Promise<void> {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Coaching Sathi — Student Hub</title>
-    <meta name="description" content="Live class preview and teacher-shared notes for Coaching Sathi students, organised by batch." />
+    <title>Aadeeksha — Student Hub</title>
+    <meta name="description" content="Live class preview and teacher-shared notes for Aadeeksha students, organised by batch." />
     <meta name="theme-color" content="#0b0b0c" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob:; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'" />
     <meta name="referrer" content="no-referrer" />
@@ -3256,7 +3256,7 @@ export async function deleteAccount(teacherId: string): Promise<void> {
         <div class="brand-row">
           <span class="brand-mark" aria-hidden="true">CS</span>
           <div class="brand-copy">
-            <span class="brand-name">Coaching Sathi</span>
+            <span class="brand-name">Aadeeksha</span>
             <span class="brand-sub">Student Hub</span>
           </div>
           <span id="sync-label" class="sync-label">Checking for updates…</span>
@@ -3311,7 +3311,7 @@ export async function deleteAccount(teacherId: string): Promise<void> {
       </section>
 
       <footer class="footer">
-        <span>Read-only Student Hub · Coaching Sathi</span>
+        <span>Read-only Student Hub · Aadeeksha</span>
         <span>Live status and notes come directly from Supabase, filtered by your batch and teacher.</span>
       </footer>
     </main>
@@ -3321,7 +3321,7 @@ export async function deleteAccount(teacherId: string): Promise<void> {
     <div id="onboarding" class="onboarding" role="dialog" aria-modal="true" aria-labelledby="onboarding-title" hidden>
       <div class="glass onboarding-card">
         <span class="brand-mark" aria-hidden="true">CS</span>
-        <p class="eyebrow">Welcome to Coaching Sathi</p>
+        <p class="eyebrow">Welcome to Aadeeksha</p>
         <h2 id="onboarding-title">Let's set up your hub</h2>
         <p class="onboarding-sub">Tell us who you are and which batch you attend. Saved on this device only — no account or password.</p>
         <form id="onboarding-form" novalidate>
@@ -3355,7 +3355,7 @@ export async function deleteAccount(teacherId: string): Promise<void> {
 ### `student-hub/sanitize.js`
 
 ```js
-/* Coaching Sathi — shared, dependency-free input hygiene for the static Student Portal.
+/* Aadeeksha — shared, dependency-free input hygiene for the static Student Portal.
    Every value that reaches the DOM is trimmed and stripped of control characters. Text is rendered
    with textContent (which never interprets markup); escapeHtml() is used for the one place where a
    template string is convenient (teacher tiles). All external links are scheme-checked. */
@@ -3458,7 +3458,7 @@ export function initials(name) {
 ### `student-hub/portal.js`
 
 ```js
-/* Coaching Sathi Student Hub — read-only, single-page portal (v2: batches, folders, durations).
+/* Aadeeksha Student Hub — read-only, single-page portal (v2: batches, folders, durations).
    The Teacher App owns every write. This page uses an anonymous Supabase client, SELECTs and one
    read-only snapshot RPC. It never calls INSERT/UPDATE/DELETE/RPC-write and only ever uses the
    public anon key — no privileged key is present in this static bundle.
@@ -4352,7 +4352,7 @@ async function start() {
       storageKey: 'coachdesk:student-hub-session',
     },
     realtime: { params: { eventsPerSecond: 2 } },
-    global: { headers: { 'X-Client-Info': 'coaching-sathi-student-hub' } },
+    global: { headers: { 'X-Client-Info': 'aadeeksha-student-hub' } },
   })
   bindControls()
   subscribe()

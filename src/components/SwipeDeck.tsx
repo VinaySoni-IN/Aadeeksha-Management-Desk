@@ -73,7 +73,7 @@ function EndCard({ batch, marks, locked, onLock, onModify, onRestart }: EndProps
           className="grid h-20 w-20 shrink-0 place-items-center rounded-full"
           style={{
             background: locked
-              ? 'radial-gradient(circle at 30% 20%, rgba(255,255,255,.55), rgba(94,242,176,.55) 65%)'
+              ? 'radial-gradient(circle at 30% 20%, rgba(255,255,255,.55), rgba(232,184,74,.55) 65%)'
               : 'radial-gradient(circle at 30% 20%, rgba(255,255,255,.55), rgba(255,255,255,.18) 65%)',
             boxShadow: 'inset 0 2px 0 rgba(255,255,255,.6), 0 14px 40px -8px rgba(0,0,0,.9)',
           }}
@@ -267,7 +267,7 @@ export default function SwipeDeck({ batch, marks, locked, onMark, onUndo, onLock
               onClick={() => topRef.current?.fly(-1)}
               disabled={total === 0}
               aria-label="Mark present (swipe left)"
-              className="glass glass-btn grid h-16 w-16 place-items-center rounded-full bg-[#131315]/95 text-present disabled:opacity-40 sm:h-[68px] sm:w-[68px]"
+              className="glass glass-btn grid h-16 w-16 place-items-center rounded-full bg-[#0f2450]/95 text-present disabled:opacity-40 sm:h-[68px] sm:w-[68px]"
             >
               <Check size={30} strokeWidth={2.8} className="relative z-10" />
             </button>
@@ -278,7 +278,7 @@ export default function SwipeDeck({ batch, marks, locked, onMark, onUndo, onLock
               onClick={undo}
               disabled={!canUndo}
               aria-label="Undo last"
-              className="glass glass-btn grid h-11 w-11 place-items-center rounded-full bg-[#131315]/95 text-white/90 disabled:opacity-35"
+              className="glass glass-btn grid h-11 w-11 place-items-center rounded-full bg-[#0f2450]/95 text-white/90 disabled:opacity-35"
             >
               <Undo2 size={19} className="relative z-10" />
             </button>
@@ -289,7 +289,7 @@ export default function SwipeDeck({ batch, marks, locked, onMark, onUndo, onLock
               onClick={() => topRef.current?.fly(1)}
               disabled={total === 0}
               aria-label="Mark absent (swipe right)"
-              className="glass glass-btn grid h-16 w-16 place-items-center rounded-full bg-[#131315]/95 text-absent disabled:opacity-40 sm:h-[68px] sm:w-[68px]"
+              className="glass glass-btn grid h-16 w-16 place-items-center rounded-full bg-[#0f2450]/95 text-absent disabled:opacity-40 sm:h-[68px] sm:w-[68px]"
             >
               <X size={30} strokeWidth={2.8} className="relative z-10" />
             </button>

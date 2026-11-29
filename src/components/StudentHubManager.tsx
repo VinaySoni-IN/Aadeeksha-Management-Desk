@@ -120,7 +120,7 @@ const primaryCta = 'lens glass-btn relative z-10 flex h-[56px] w-full items-cent
 // Gradient shortcuts: 48px beside the date field, 36px inside a section header.
 // One gradient pill, one size. It marks the single live action in the composer; the date
 // shortcut below the field is a ghost button so the two can never be confused.
-const liveAction = 'gradient-live relative z-10 inline-flex h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-[13px] font-bold text-[#07100c] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-45'
+const liveAction = 'gradient-live relative z-10 inline-flex h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-[13px] font-bold text-[#0a1533] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-45'
 // Ghost family: one size per use — row (44px tap target), form row (48px), block (48px full width).
 const smallAction = 'glass-btn inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-white/6 px-4 text-[12.5px] font-semibold text-white/60 transition-colors hover:bg-white/12 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/35 disabled:opacity-40'
 const formAction = 'glass-btn inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-full bg-white/6 px-4 text-[13px] font-semibold text-white/60 transition-colors hover:bg-white/12 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/35 disabled:opacity-40'
@@ -881,7 +881,7 @@ export default function StudentHubManager({ teacher, batches, roster, initialBat
               type="button"
               aria-pressed={active}
               onClick={() => setSelectedBatch(name)}
-              className={`glass-btn h-11 shrink-0 rounded-full px-4 text-[12.5px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/35 ${active ? 'bg-white text-[#0b0b0c]' : 'bg-white/6 text-white/55 ring-1 ring-white/10 hover:text-white/85'}`}
+              className={`glass-btn h-11 shrink-0 rounded-full px-4 text-[12.5px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/35 ${active ? 'bg-white text-[#071533]' : 'bg-white/6 text-white/55 ring-1 ring-white/10 hover:text-white/85'}`}
             >
               <span className="relative z-10">{name}</span>
             </button>
@@ -1440,7 +1440,7 @@ export default function StudentHubManager({ teacher, batches, roster, initialBat
             role="dialog"
             aria-modal="true"
             aria-label={`Activity for ${activityFor.name}`}
-            className="flex max-h-[min(78vh,620px)] w-full max-w-md flex-col overflow-hidden rounded-[24px] border border-white/10 bg-[#141416] p-5"
+            className="flex max-h-[min(78vh,620px)] w-full max-w-md flex-col overflow-hidden rounded-[24px] border border-white/10 bg-[#0f1f45] p-5"
           >
             <div className="flex items-start gap-3">
               <span className={iconTile}><Clock3 size={16} /></span>

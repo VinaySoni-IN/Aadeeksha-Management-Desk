@@ -68,7 +68,7 @@ describe('Brand icons (BI)', () => {
 
   it('BI-06 the sign-in screen shows the new logo instead of the old generic cap glyph', () => {
     const src = read('src/components/AuthScreen.tsx')
-    expect(src).toContain("import logo from '../assets/logo-v15.png'")
+    expect(src).toContain("import logo from '../assets/logo-v16.png'")
     expect(src).toContain('<img src={logo}')
     expect(src).not.toContain('<GraduationCap size={24} />')
   })

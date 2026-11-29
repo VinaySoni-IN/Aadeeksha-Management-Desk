@@ -1,6 +1,6 @@
 {
-  "name": "Coaching Sathi \u2014 Attendance Manager",
-  "short_name": "Coaching Sathi",
+  "name": "Aadeeksha \u2014 Attendance Manager",
+  "short_name": "Aadeeksha",
   "description": "Swipe-to-mark attendance for coaching centres. Swipe left for present, right for absent.",
   "id": "./",
   "start_url": "./",
@@ -13,8 +13,8 @@
   "orientation": "portrait",
   "lang": "en-IN",
   "dir": "ltr",
-  "background_color": "#0b0b0c",
-  "theme_color": "#0b0b0c",
+  "background_color": "#071533",
+  "theme_color": "#071533",
   "categories": [
     "education",
     "productivity"
@@ -82,7 +82,7 @@
   ],
   "protocol_handlers": [
     {
-      "protocol": "web+coachingsathi",
+      "protocol": "web+aadeeksha",
       "url": "./?p=%s"
     }
   ],
