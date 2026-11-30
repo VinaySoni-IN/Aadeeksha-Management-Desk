@@ -165,6 +165,6 @@ describe('Install surfaces (PWA)', () => {
     expect(read('index.html')).toContain('manifest.webmanifest?v=19')
     expect(read('student-hub/index.html')).toContain('manifest.webmanifest?v=4')
     expect(read('student-hub/index.html')).toContain('portal.js?v=16')
-    expect(read('public/sw.js')).toContain("const VERSION = 'aadeeksha-v32'")
+    expect(read('public/sw.js')).toContain("const VERSION = 'aadeeksha-v33'")
   })
 })

@@ -167,8 +167,8 @@ describe('Student Hub push alerts (PA)', () => {
     expect(m.scope).toBe('./')
     expect(m.display).toBe('standalone')
     const sources = m.icons.map((i: { src: string }) => i.src)
-    expect(sources).toContain('../student-icon-192-v16.png')
-    expect(sources).toContain('../student-icon-512-v16.png')
+    expect(sources).toContain('../student-icon-192-v17.png')
+    expect(sources).toContain('../student-icon-512-v17.png')
     expect(sources.every((src: string) => src.includes('student-icon'))).toBe(true)
     // The teacher app's install identity is untouched by this.
     expect(JSON.parse(read('public/manifest.webmanifest')).id).toBe('./')
@@ -187,7 +187,7 @@ describe('Student Hub push alerts (PA)', () => {
     expect(sw).toContain("const BADGE = '../student-notify-badge-96-v1.png'")
     expect(sw).toContain('badge: BADGE')
     // The body of the notification still shows the real icon.
-    expect(sw).toContain("const ICON = '../student-icon-192-v16.png'")
+    expect(sw).toContain("const ICON = '../student-icon-192-v17.png'")
     expect(sw).toContain('icon: ICON')
     // Files are pre-cached so a notification raised offline still has its artwork.
     expect(read('public/sw.js')).toContain("'./student-notify-badge-96-v1.png'")
@@ -293,7 +293,7 @@ describe('Student Hub push alerts (PA)', () => {
     expect(html).toContain('<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />')
     expect(html).toContain('<meta name="mobile-web-app-capable" content="yes" />')
     // The icon iOS uses on the Home Screen must exist and be linked from the page.
-    expect(html).toContain('<link rel="apple-touch-icon" sizes="180x180" href="../student-apple-touch-icon-v16.png" />')
+    expect(html).toContain('<link rel="apple-touch-icon" sizes="180x180" href="../student-apple-touch-icon-v17.png" />')
     const manifest = JSON.parse(read('student-hub/manifest.webmanifest'))
     expect(manifest.display).toBe('standalone')
     expect(manifest.start_url).toBe('./')

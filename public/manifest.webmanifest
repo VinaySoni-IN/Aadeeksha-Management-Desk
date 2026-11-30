@@ -34,7 +34,7 @@
       "url": "./?go=attendance",
       "icons": [
         {
-          "src": "icon-192-v16.png",
+          "src": "icon-192-v17.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -47,7 +47,7 @@
       "url": "./?go=fees",
       "icons": [
         {
-          "src": "icon-192-v16.png",
+          "src": "icon-192-v17.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -60,7 +60,7 @@
       "url": "./?go=students",
       "icons": [
         {
-          "src": "icon-192-v16.png",
+          "src": "icon-192-v17.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -73,7 +73,7 @@
       "url": "./?go=hub",
       "icons": [
         {
-          "src": "icon-192-v16.png",
+          "src": "icon-192-v17.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -97,7 +97,7 @@
       },
       "icons": [
         {
-          "src": "icon-192-v16.png",
+          "src": "icon-192-v17.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -160,19 +160,19 @@
   ],
   "icons": [
     {
-      "src": "icon-192-v16.png",
+      "src": "icon-192-v17.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512-v16.png",
+      "src": "icon-512-v17.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-maskable-512-v16.png",
+      "src": "icon-maskable-512-v17.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

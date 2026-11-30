@@ -91,9 +91,8 @@ in [`docs/SECURITY_AUDIT.md`](docs/SECURITY_AUDIT.md).
 
 ## Screenshots
 
-Every shot is the real app at phone width (390 × 844 @2x), signed in with the app's own **sample
-workspace** — 21 students across **NEET Biology**, **JEE Maths** and **Class 10 Science**. They were
-captured before the Aadeeksha re-theme (the UI is now navy and gold); the screens are the same.
+Every shot is the real app at phone width (390 × 844 @2x) in the Aadeeksha theme, signed in with the
+app's own **sample workspace** — 21 students across **NEET Biology**, **JEE Maths** and **Class 10 Science**.
 
 |  |  |  |
 | --- | --- | --- |
@@ -184,7 +183,7 @@ What is in place behind those five rows:
 - **Shortcuts** — long-press the installed icon for **Attendance**, **Fees**, **Students** or **Hub**;
   `web+aadeeksha:` links do the same, opening a `.json` backup goes straight to the restore confirmation,
   and the Android share sheet fills "Add student" from a shared contact.
-- **Offline** — the service worker (`aadeeksha-v32`) precaches the app shell and serves it in
+- **Offline** — the service worker (`aadeeksha-v33`) precaches the app shell and serves it in
   aeroplane mode: navigations network-first, assets stale-while-revalidate, Supabase responses never cached,
   and old caches deleted on activate so nobody is pinned to the first version they loaded.
 - **Updates** — a deploy lands on the next launch with nothing reloading under a half-marked day.

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { CloudUpload, Eye, EyeOff, Loader2, LogIn, ShieldCheck, UserPlus } from 'lucide-react'
-import logo from '../assets/logo-v16.png'
+import logo from '../assets/logo-v17.png'
 import { requestPasswordReset, signIn, signUp } from '../lib/auth'
 import type { Teacher } from '../lib/auth'
 import { seedJson } from '../lib/store'
@@ -64,7 +64,7 @@ export default function AuthScreen({ onAuth, note }: { onAuth: (t: Teacher, seed
         <div className="relative z-10">
           <div className="mb-5 flex items-center gap-4">
             <img src={logo} alt="" width={512} height={512}
-              className="h-[72px] w-[72px] shrink-0 rounded-[16%] object-cover shadow-[0_12px_30px_-12px_rgba(0,0,0,.95)]"
+              className="h-[72px] w-[72px] shrink-0 object-cover shadow-[0_12px_30px_-12px_rgba(0,0,0,.95)]"
             />
             <div className="min-w-0">
               <h1 className="font-display text-[26px] font-semibold leading-none tracking-tight">Aadeeksha</h1>
