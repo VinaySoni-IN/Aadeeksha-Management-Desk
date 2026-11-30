@@ -62,11 +62,13 @@ export default function AuthScreen({ onAuth, note }: { onAuth: (t: Teacher, seed
         aria-label={mode === 'up' ? 'Create teacher account' : 'Teacher sign in'}
       >
         <div className="relative z-10">
-          <div className="mb-5 flex items-center gap-3">
-            <img src={logo} alt="" className="h-12 w-12 shrink-0 rounded-2xl object-cover shadow-[0_6px_20px_-8px_rgba(0,0,0,.9)]" />
-            <div>
-              <h1 className="font-display text-[26px] font-semibold leading-none">Aadeeksha</h1>
-              <p className="mt-1 text-[13px] text-white/70">{mode === 'up' ? 'Create your teacher account' : mode === 'reset' ? 'Reset your password' : 'Teacher sign in'}</p>
+          <div className="mb-5 flex items-center gap-4">
+            <img src={logo} alt="" width={512} height={512}
+              className="h-[72px] w-[72px] shrink-0 rounded-[16%] object-cover shadow-[0_12px_30px_-12px_rgba(0,0,0,.95)]"
+            />
+            <div className="min-w-0">
+              <h1 className="font-display text-[26px] font-semibold leading-none tracking-tight">Aadeeksha</h1>
+              <p className="mt-1.5 text-[13px] leading-snug text-white/70">{mode === 'up' ? 'Create your teacher account' : mode === 'reset' ? 'Reset your password' : 'Teacher sign in'}</p>
             </div>
           </div>
 
