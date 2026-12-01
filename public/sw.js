@@ -1,6 +1,6 @@
 /* Aadeeksha service worker — offline-first app shell, works under any GitHub Pages sub-path */
-const VERSION = 'aadeeksha-v32' // Student Hub is a separate read-only page; cross-origin Supabase responses are never cached
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192-v16.png', './icon-512-v16.png', './icon-maskable-512-v16.png', './apple-touch-icon-v16.png', './student-icon-192-v16.png', './student-icon-512-v16.png', './student-apple-touch-icon-v16.png', './student-notify-badge-96-v1.png', './favicon-dark-32-v14.png', './favicon-dark-128-v14.png', './favicon-light-32-v14.png', './favicon-light-128-v14.png', './favicon-v14.ico']
+const VERSION = 'aadeeksha-v34' // Student Hub is a separate read-only page; cross-origin Supabase responses are never cached
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192-v18.png', './icon-512-v18.png', './icon-maskable-512-v18.png', './apple-touch-icon-v18.png', './student-icon-192-v18.png', './student-icon-512-v18.png', './student-apple-touch-icon-v18.png', './student-notify-badge-96-v2.png', './favicon-dark-32-v18.png', './favicon-dark-128-v18.png', './favicon-light-32-v18.png', './favicon-light-128-v18.png', './favicon-v18.ico']
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()))

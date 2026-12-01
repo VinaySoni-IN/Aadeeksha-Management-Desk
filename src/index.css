@@ -6,8 +6,8 @@
   /* Aadeeksha palette, taken from the badge: deep navy field, royal-blue depth, brand gold accent, cool white ink. */
   --color-ink: #071533;
   --color-navy: #0f2a55;
-  --color-royal: #4f8fe6;
-  --color-gold: #e8b84a;
+  --color-royal: #71aaff;
+  --color-gold: #f6c65c;
   --color-plum: #8d96b3;
   --color-ember: #f4f6fb;
   --color-present: #e8b84a; /* gold is the accent: primary actions and the positive state share it */
@@ -32,8 +32,8 @@ button:disabled { cursor: not-allowed; }
 .glass {
   position: relative;
   background:
-    linear-gradient(145deg, rgba(255,255,255,.09) 0%, rgba(255,255,255,.03) 50%, rgba(255,255,255,.06) 100%), rgba(17, 38, 79, .92);
-  border: 1px solid rgba(255,255,255,.09);
+    linear-gradient(145deg, rgba(85,150,255,.19) 0%, rgba(139,107,226,.08) 50%, rgba(245,190,80,.08) 100%), rgba(17, 38, 79, .94);
+  border: 1px solid rgba(156,187,255,.22);
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.22),
     inset 0 -1.5px 0 rgba(255,255,255,.07),
@@ -71,10 +71,10 @@ button:disabled { cursor: not-allowed; }
 .glass-btn:active:not(:disabled) { transform: scale(.92); }
 
 /* ---------- Ambient background ---------- */
-.orb { display: none; position: absolute; border-radius: 9999px; filter: blur(70px); opacity: .75; will-change: transform; }
+.orb { display: block; position: absolute; border-radius: 9999px; filter: blur(70px); opacity: .48; will-change: transform; }
 .orb-a { width: 340px; height: 340px; background: #1d4fb8; top: -90px; left: -80px; animation: drift-a 22s ease-in-out infinite alternate; }
 .orb-b { width: 300px; height: 300px; background: #b8862b; top: 38%; right: -120px; opacity: .4; animation: drift-b 26s ease-in-out infinite alternate; }
-.orb-c { width: 360px; height: 360px; background: #0b2a6b; bottom: -140px; left: -60px; opacity: .55; animation: drift-c 30s ease-in-out infinite alternate; }
+.orb-c { width: 360px; height: 360px; background: #633ca4; bottom: -140px; left: -60px; opacity: .45; animation: drift-c 30s ease-in-out infinite alternate; }
 @keyframes drift-a { to { transform: translate(120px, 160px) scale(1.15); } }
 @keyframes drift-b { to { transform: translate(-140px, -120px) scale(.9); } }
 @keyframes drift-c { to { transform: translate(160px, -140px) scale(1.2); } }
@@ -97,7 +97,7 @@ body:has([data-modal]) [data-bottom-nav],
 body:has([data-modal]) [data-lockbar] { opacity: 0; transform: translateY(28px); pointer-events: none; visibility: hidden; transition: opacity .2s ease, transform .25s ease, visibility 0s .25s; }
 
 /* ---------- Performance ----------
-   The page background is solid matte black, so per-element backdrop blur adds nothing visible but costs a GPU layer each.
+   The page has a dark navy background with ambient colour; per-element backdrop blur costs a GPU layer each.
    It is kept only where content actually scrolls underneath (the fixed top and bottom bars) and on pop-up sheets. */
 header .glass, footer .glass {
   -webkit-backdrop-filter: blur(18px) saturate(160%);
@@ -139,8 +139,8 @@ html { scroll-padding-bottom: 112px; }
    One calm, hairline-defined surface for every block in the Hub view: no stacked glass on glass,
    just a soft top-to-bottom gradient, a 1px border and a quiet lift. */
 .hub-card {
-  background: linear-gradient(180deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .018));
-  border: 1px solid rgba(255, 255, 255, .075);
+  background: linear-gradient(135deg, rgba(88, 146, 255, .14), rgba(137, 105, 224, .08) 58%, rgba(246, 198, 92, .07));
+  border: 1px solid rgba(156, 187, 255, .20);
   border-radius: 24px;
   box-shadow: 0 22px 48px -34px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .055);
 }
