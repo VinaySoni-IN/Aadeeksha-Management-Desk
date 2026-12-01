@@ -15,14 +15,14 @@ function pngColourType(path: string) {
 }
 
 const ICONS = [
-  'public/icon-192-v17.png',
-  'public/icon-512-v17.png',
-  'public/icon-maskable-512-v17.png',
-  'public/apple-touch-icon-v17.png',
-  'public/student-icon-192-v17.png',
-  'public/student-icon-512-v17.png',
-  'public/student-icon-maskable-512-v17.png',
-  'public/student-apple-touch-icon-v17.png',
+  'public/icon-192-v18.png',
+  'public/icon-512-v18.png',
+  'public/icon-maskable-512-v18.png',
+  'public/apple-touch-icon-v18.png',
+  'public/student-icon-192-v18.png',
+  'public/student-icon-512-v18.png',
+  'public/student-icon-maskable-512-v18.png',
+  'public/student-apple-touch-icon-v18.png',
 ]
 
 describe('Product packaging (PP)', () => {
@@ -130,8 +130,8 @@ describe('Product packaging (PP)', () => {
 
     // Both Home Screen icons are the files the two apps install with, copied unchanged.
     const icons: [string, string][] = [
-      ['docs/apps/teacher-app-icon.png', 'public/icon-192-v17.png'],
-      ['docs/apps/student-hub-icon.png', 'public/student-icon-192-v17.png'],
+      ['docs/apps/teacher-app-icon.png', 'public/icon-192-v18.png'],
+      ['docs/apps/student-hub-icon.png', 'public/student-icon-192-v18.png'],
     ]
     for (const [shown, shipped] of icons) {
       expect(has(shipped), shown).toBe(true)
@@ -187,8 +187,8 @@ describe('Installable PWA (PWA)', () => {
   it('PWA-02 the icons are transparent at the corner and opaque in the middle', () => {
     // Decoding a 512px PNG in a unit test is not worth it: assert the alpha byte of the corner
     // and centre pixels through the same IDAT the browser reads. See tests/helpers below.
-    const { alphaAt } = decodePng('public/icon-192-v17.png')
-    const { width, height } = pngColourType('public/icon-192-v17.png')
+    const { alphaAt } = decodePng('public/icon-192-v18.png')
+    const { width, height } = pngColourType('public/icon-192-v18.png')
     expect(alphaAt(0, 0)).toBe(0)
     expect(alphaAt(width - 1, 0)).toBe(0)
     expect(alphaAt(0, height - 1)).toBe(0)
@@ -227,8 +227,8 @@ describe('Installable PWA (PWA)', () => {
   })
 
   it('PWA-05 both pages bust the manifest cache when the manifest changes', () => {
-    expect(read('index.html')).toContain('manifest.webmanifest?v=19')
-    expect(read('student-hub/index.html')).toContain('manifest.webmanifest?v=4')
+    expect(read('index.html')).toContain('manifest.webmanifest?v=20')
+    expect(read('student-hub/index.html')).toContain('manifest.webmanifest?v=5')
   })
 })
 

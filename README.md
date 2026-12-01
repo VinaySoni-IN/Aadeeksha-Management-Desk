@@ -22,7 +22,7 @@ source is not licensed for copying, redistribution or reuse — see [LICENSE](LI
 <img src="docs/apps/banner.png" alt="Aadeeksha Coaching Classes banner: attendance management, fees and accounts, student management, hub links and resources, invoices and reports" width="100%">
 
 This product installs **two separate Home Screen apps** — the teacher's private app and the student's
-read-only **Student Hub**. Different icon, different install, one workspace behind them.
+read-only **Student Hub**. Separate installs, the same Aadeeksha icon, and one workspace behind them.
 
 | <img src="docs/apps/teacher-app-icon.png" width="24" alt="Aadeeksha teacher app icon"> **Aadeeksha** (teacher) | <img src="docs/apps/student-hub-icon.png" width="24" alt="Aadeeksha Student Hub icon"> **Student Hub** |
 | --- | --- |
@@ -91,8 +91,8 @@ in [`docs/SECURITY_AUDIT.md`](docs/SECURITY_AUDIT.md).
 
 ## Screenshots
 
-Every shot is the real app at phone width (390 × 844 @2x) in the Aadeeksha theme, signed in with the
-app's own **sample workspace** — 21 students across **NEET Biology**, **JEE Maths** and **Class 10 Science**.
+Every shot is the real app at phone width (390 × 844 @2x) in the Aadeeksha theme, signed in with
+a **sample workspace** — 21 students across **NEET Biology**, **JEE Maths** and **Class 10 Science**. The teacher screenshots show the previous navy-and-gold styling; the current app has brighter blue and violet accents. The Student Hub screenshot shows the refreshed styling.
 
 |  |  |  |
 | --- | --- | --- |
@@ -100,7 +100,7 @@ app's own **sample workspace** — 21 students across **NEET Biology**, **JEE Ma
 | **Swipe attendance** | **Day marked, ready to lock** | **Fees ledger** |
 | <img src="docs/screenshots/04-students.png" width="200" alt="Student list with batch filter, search and WhatsApp actions"> | <img src="docs/screenshots/07-student-profile.png" width="200" alt="Student profile: attendance percentage, fee due, call and WhatsApp actions"> | <img src="docs/screenshots/05-hub.png" width="200" alt="Student Hub Manager: one magic link per student, device linked, unused link, no link yet"> |
 | **Students** | **Student profile** | **Hub links, one per student** |
-| <img src="docs/screenshots/06-student-hub.png" width="200" alt="Student Portal: live class countdown, upcoming class, alerts pill in the top bar, and notes"> | <img src="docs/screenshots/09-invoice.png" width="200" alt="Invoice preview for one student for one month, with balances and a download button"> | <img src="docs/screenshots/08-settings.png" width="200" alt="Account and settings: teacher name, centre, default fee, backup and restore, change password"> |
+| <img src="docs/screenshots/06-student-hub.png" width="200" alt="Student Portal: live class countdown, upcoming class and class alerts"> | <img src="docs/screenshots/09-invoice.png" width="200" alt="Invoice preview for one student for one month, with balances and a download button"> | <img src="docs/screenshots/08-settings.png" width="200" alt="Account and settings: teacher name, centre, default fee, backup and restore, change password"> |
 | **Student Portal** | **Invoice** | **Account &amp; settings** |
 
 ### About the sample data
@@ -183,7 +183,7 @@ What is in place behind those five rows:
 - **Shortcuts** — long-press the installed icon for **Attendance**, **Fees**, **Students** or **Hub**;
   `web+aadeeksha:` links do the same, opening a `.json` backup goes straight to the restore confirmation,
   and the Android share sheet fills "Add student" from a shared contact.
-- **Offline** — the service worker (`aadeeksha-v33`) precaches the app shell and serves it in
+- **Offline** — the service worker (`aadeeksha-v34`) precaches the app shell and serves it in
   aeroplane mode: navigations network-first, assets stale-while-revalidate, Supabase responses never cached,
   and old caches deleted on activate so nobody is pinned to the first version they loaded.
 - **Updates** — a deploy lands on the next launch with nothing reloading under a half-marked day.

@@ -14,7 +14,7 @@ import { checkIntegrity } from '../src/lib/payments'
 import { makeState, batch, stu, tx, R } from './helpers'
 
 beforeEach(() => { localStorage.clear() })
-afterEach(() => { cleanup(); vi.restoreAllMocks() })
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks() })
 
 const KEY = dataKeyFor('t1')
 const NOW_MK = monthKey(new Date())
@@ -157,6 +157,9 @@ describe('Payment sheet (UI)', () => {
   })
 
   it('UI-08 the customer ledger lists every month with a running balance', () => {
+    // This fixture and its expectations are anchored in November 2026.
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-11-20T12:00:00Z'))
     render(<PaySheet {...sheetProps(rebuild({ ...st(), txns: [tx('s1', '2026-09', R(2500))] }))} />)
     fireEvent.click(screen.getByRole('button', { name: /^ledger$/i }))
     const led = screen.getByLabelText('Customer ledger')

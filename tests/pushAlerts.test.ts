@@ -160,15 +160,15 @@ describe('Student Hub push alerts (PA)', () => {
 
   it('PA-11 the portal is installable, because an iPhone only delivers alerts to a Home Screen app', () => {
     const html = read('student-hub/index.html')
-    expect(html).toContain('href="./manifest.webmanifest?v=4"')
+    expect(html).toContain('href="./manifest.webmanifest?v=5"')
     const m = JSON.parse(read('student-hub/manifest.webmanifest'))
     expect(m.id).toBe('./')
     expect(m.start_url).toBe('./')
     expect(m.scope).toBe('./')
     expect(m.display).toBe('standalone')
     const sources = m.icons.map((i: { src: string }) => i.src)
-    expect(sources).toContain('../student-icon-192-v17.png')
-    expect(sources).toContain('../student-icon-512-v17.png')
+    expect(sources).toContain('../student-icon-192-v18.png')
+    expect(sources).toContain('../student-icon-512-v18.png')
     expect(sources.every((src: string) => src.includes('student-icon'))).toBe(true)
     // The teacher app's install identity is untouched by this.
     expect(JSON.parse(read('public/manifest.webmanifest')).id).toBe('./')
@@ -176,7 +176,7 @@ describe('Student Hub push alerts (PA)', () => {
 
   it('PA-12 the status-bar icon is a white silhouette on transparent, not the coloured tile', () => {
     // Android paints `badge` as a monochrome mask: a colour PNG collapses to a solid square there.
-    for (const name of ['student-notify-badge-96-v1.png', 'student-notify-badge-192-v1.png']) {
+    for (const name of ['student-notify-badge-96-v2.png', 'student-notify-badge-192-v2.png']) {
       const buf = readBuffer(`public/${name}`)
       expect(buf.subarray(1, 4).toString(), name).toBe('PNG')
       // IHDR: bit depth at 24, colour type at 25 — 6 means truecolour with alpha.
@@ -184,13 +184,13 @@ describe('Student Hub push alerts (PA)', () => {
     }
 
     const sw = read(SW)
-    expect(sw).toContain("const BADGE = '../student-notify-badge-96-v1.png'")
+    expect(sw).toContain("const BADGE = '../student-notify-badge-96-v2.png'")
     expect(sw).toContain('badge: BADGE')
     // The body of the notification still shows the real icon.
-    expect(sw).toContain("const ICON = '../student-icon-192-v17.png'")
+    expect(sw).toContain("const ICON = '../student-icon-192-v18.png'")
     expect(sw).toContain('icon: ICON')
     // Files are pre-cached so a notification raised offline still has its artwork.
-    expect(read('public/sw.js')).toContain("'./student-notify-badge-96-v1.png'")
+    expect(read('public/sw.js')).toContain("'./student-notify-badge-96-v2.png'")
   })
 
   it('PA-10 the alerts card exists in the portal and is left-aligned like the rest of the page', () => {
@@ -293,7 +293,7 @@ describe('Student Hub push alerts (PA)', () => {
     expect(html).toContain('<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />')
     expect(html).toContain('<meta name="mobile-web-app-capable" content="yes" />')
     // The icon iOS uses on the Home Screen must exist and be linked from the page.
-    expect(html).toContain('<link rel="apple-touch-icon" sizes="180x180" href="../student-apple-touch-icon-v17.png" />')
+    expect(html).toContain('<link rel="apple-touch-icon" sizes="180x180" href="../student-apple-touch-icon-v18.png" />')
     const manifest = JSON.parse(read('student-hub/manifest.webmanifest'))
     expect(manifest.display).toBe('standalone')
     expect(manifest.start_url).toBe('./')
@@ -365,7 +365,7 @@ describe('Student Hub push alerts (PA)', () => {
     expect(css).not.toContain('.folder-title { font-size: 18px; }')
     expect(css).toMatch(/h2 \{ margin: 0; font-size: clamp\(23px, 4vw, 31px\);/)
     // The folder tile is a fixed 28px badge: the heading beside it must not push the row out of shape.
-    expect(read('student-hub/index.html')).toContain('styles.css?v=19')
+    expect(read('student-hub/index.html')).toContain('styles.css?v=20')
   })
 
   it('PA-14 a note shows when it was shared under its title, not at the end of the pill row', () => {

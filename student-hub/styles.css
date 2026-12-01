@@ -1,11 +1,11 @@
 :root {
   /* Aadeeksha palette: deep navy field, brand gold accent, cool white ink (mirrors the Teacher App tokens). */
   --ink: #071533;
-  --surface: rgba(17, 38, 79, 0.92);
+  --surface: rgba(20, 43, 86, 0.94);
   --surface-deep: rgba(9, 21, 50, 0.96);
-  --gold: #e8b84a;
-  --royal: #4f8fe6;
-  --line: rgba(255, 255, 255, 0.10);
+  --gold: #f6c65c;
+  --royal: #71aaff;
+  --line: rgba(156, 187, 255, 0.22);
   --muted: rgba(255, 255, 255, 0.68);
   --faint: rgba(255, 255, 255, 0.45);
   --white: #fff;
@@ -57,7 +57,7 @@ a { color: inherit; }
 }
 .orb-a { width: 360px; height: 360px; background: #1d4fb8; top: -130px; left: -110px; animation: drift-a 24s ease-in-out infinite alternate; }
 .orb-b { width: 320px; height: 320px; background: #b8862b; top: 34%; right: -150px; opacity: 0.24; animation: drift-b 28s ease-in-out infinite alternate; }
-.orb-c { width: 390px; height: 390px; background: #0b2a6b; bottom: -180px; left: -70px; opacity: 0.26; animation: drift-c 32s ease-in-out infinite alternate; }
+.orb-c { width: 390px; height: 390px; background: #633ca4; bottom: -180px; left: -70px; opacity: 0.32; animation: drift-c 32s ease-in-out infinite alternate; }
 @keyframes drift-a { to { transform: translate(130px, 170px) scale(1.14); } }
 @keyframes drift-b { to { transform: translate(-150px, -120px) scale(0.9); } }
 @keyframes drift-c { to { transform: translate(170px, -150px) scale(1.2); } }
@@ -73,7 +73,7 @@ a { color: inherit; }
 .glass {
   position: relative;
   background:
-    linear-gradient(145deg, rgba(255,255,255,.09) 0%, rgba(255,255,255,.03) 50%, rgba(255,255,255,.06) 100%),
+    linear-gradient(145deg, rgba(85,150,255,.19) 0%, rgba(139,107,226,.08) 50%, rgba(245,190,80,.08) 100%),
     var(--surface);
   border: 1px solid var(--line);
   box-shadow:
