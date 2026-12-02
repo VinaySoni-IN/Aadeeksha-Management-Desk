@@ -126,7 +126,7 @@ export default function FeesPage(p: Props) {
           const allClear = dues.length === 0
           return (
             <section aria-label="Fee overview" className="glass glass-deep no-blur relative mt-4 overflow-hidden rounded-[32px] p-5">
-              <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full opacity-60" style={{ background: allClear ? 'radial-gradient(circle, rgba(232,184,74,.30), transparent 68%)' : 'radial-gradient(circle, rgba(255,93,115,.30), transparent 68%)' }} />
+              <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full opacity-60" style={{ background: allClear ? 'radial-gradient(circle, rgba(94,242,176,.30), transparent 68%)' : 'radial-gradient(circle, rgba(255,93,115,.30), transparent 68%)' }} />
               <div className="relative z-10 flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-[11px] font-semibold uppercase tracking-[.14em] text-white/70">{allClear ? 'All settled' : 'Pending fees'} {'\u00b7'} {monthLabel}</p>

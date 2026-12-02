@@ -313,7 +313,7 @@ export function PaySheet(p: PaySheetProps) {
       </p>
       {r.previous > 0 && (
         <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-2xl bg-white/6 p-3 ring-1 ring-white/12">
-          <input type="checkbox" checked={fifo} onChange={(e) => setFifo(e.target.checked)} className="mt-0.5 h-5 w-5 accent-[#e8b84a]" />
+          <input type="checkbox" checked={fifo} onChange={(e) => setFifo(e.target.checked)} className="mt-0.5 h-5 w-5 accent-[#5ef2b0]" />
           <span className="text-[13px] leading-snug text-white/85">Pay older dues first <span className="text-white/65">({inr(r.previous)} brought forward). One receipt covers every month it settles.</span></span>
         </label>
       )}
