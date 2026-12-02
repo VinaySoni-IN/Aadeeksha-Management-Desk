@@ -73,7 +73,7 @@ function EndCard({ batch, marks, locked, onLock, onModify, onRestart }: EndProps
           className="grid h-20 w-20 shrink-0 place-items-center rounded-full"
           style={{
             background: locked
-              ? 'radial-gradient(circle at 30% 20%, rgba(255,255,255,.55), rgba(232,184,74,.55) 65%)'
+              ? 'radial-gradient(circle at 30% 20%, rgba(255,255,255,.55), rgba(94,242,176,.55) 65%)'
               : 'radial-gradient(circle at 30% 20%, rgba(255,255,255,.55), rgba(255,255,255,.18) 65%)',
             boxShadow: 'inset 0 2px 0 rgba(255,255,255,.6), 0 14px 40px -8px rgba(0,0,0,.9)',
           }}

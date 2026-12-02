@@ -10,7 +10,7 @@
   --color-gold: #f6c65c;
   --color-plum: #8d96b3;
   --color-ember: #f4f6fb;
-  --color-present: #e8b84a; /* gold is the accent: primary actions and the positive state share it */
+  --color-present: #5ef2b0; /* green means present, paid, linked or otherwise successful */
   --color-absent: #ff5d73;
 }
 
@@ -137,12 +137,12 @@ body { text-rendering: optimizeSpeed; }
   to { background-position: 200% 50%; }
 }
 .gradient-live {
-  background-image: linear-gradient(100deg, #f3c653 0%, #e2ab33 26%, #f7d27a 52%, #d9a02c 78%, #f3c653 100%);
+  background-image: linear-gradient(100deg, #5ef2b0 0%, #98f5b9 12%, #67e8c4 23%, #8ed4ff 35%, #d5baff 43%, #ffc8d6 51%, #ffdfab 60%, #83efb0 75%, #5ef2b0 100%);
   background-size: 200% 100%;
   background-position: 0% 50%;
-  border: 1px solid rgba(255, 240, 200, .38);
+  border: 1px solid rgba(197, 255, 225, .5);
   color: #071533;
-  box-shadow: 0 10px 26px -14px rgba(232, 184, 74, .85), inset 0 1px 0 rgba(255, 255, 255, .5);
+  box-shadow: 0 10px 26px -14px rgba(56, 220, 141, .7), inset 0 1px 0 rgba(255, 255, 255, .5);
   animation: gradient-drift 7s linear infinite;
 }
 .gradient-live:hover { filter: brightness(1.05); }
