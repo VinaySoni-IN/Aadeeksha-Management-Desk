@@ -117,7 +117,7 @@
       ]
     },
     {
-      "source": "/(icon-192-v19.png|icon-512-v19.png|icon-maskable-512-v19.png|apple-touch-icon-v19.png|student-icon-192-v19.png|student-icon-512-v19.png|student-icon-maskable-512-v19.png|student-apple-touch-icon-v19.png|icon-192-v18.png|icon-512-v18.png|icon-maskable-512-v18.png|apple-touch-icon-v18.png|student-icon-192-v18.png|student-icon-512-v18.png|student-icon-maskable-512-v18.png|student-apple-touch-icon-v18.png|student-notify-badge-96-v2.png|student-notify-badge-192-v2.png|favicon-v18.ico|favicon-dark-32-v18.png|favicon-dark-48-v18.png|favicon-dark-128-v18.png|favicon-dark-180-v18.png|favicon-light-32-v18.png|favicon-light-48-v18.png|favicon-light-128-v18.png|favicon-light-180-v18.png)",
+      "source": "/(icon-192-v19.png|icon-512-v19.png|icon-maskable-512-v19.png|apple-touch-icon-v19.png|student-icon-192-v19.png|student-icon-512-v19.png|student-icon-maskable-512-v19.png|student-apple-touch-icon-v19.png|icon-192-v18.png|icon-512-v18.png|icon-maskable-512-v18.png|apple-touch-icon-v18.png|student-icon-192-v18.png|student-icon-512-v18.png|student-icon-maskable-512-v18.png|student-apple-touch-icon-v18.png|student-notify-badge-96-v2.png|student-notify-badge-192-v2.png|favicon-cap-32-v1.png|favicon-cap-128-v1.png|favicon-cap-v1.svg|favicon-cap-v1.ico|favicon-v18.ico|favicon-dark-32-v18.png|favicon-dark-48-v18.png|favicon-dark-128-v18.png|favicon-dark-180-v18.png|favicon-light-32-v18.png|favicon-light-48-v18.png|favicon-light-128-v18.png|favicon-light-180-v18.png)",
       "headers": [
         {
           "key": "Cache-Control",

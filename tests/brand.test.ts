@@ -7,24 +7,23 @@ const has = (p: string) => existsSync(resolve(process.cwd(), p))
 
 /** Every icon file a page or manifest points at, so a rename can never ship a 404. */
 function iconRefs(html: string): string[] {
-  return Array.from(html.matchAll(/href="\.\.?\/?([^"?]+\.(?:png|ico))"/g)).map((m) => m[1])
+  return Array.from(html.matchAll(/href="\.\.?\/?([^"?]+\.(?:png|ico|svg))"/g)).map((m) => m[1])
 }
 
 describe('Brand icons (BI)', () => {
-  it('BI-01 the browser tab icon follows the OS colour scheme: a white mark for dark, a black mark for light', () => {
+  it('BI-01 the teacher browser tab uses the graduation cap with SVG, PNG and ICO fallbacks', () => {
     const html = read('index.html')
-    expect(html).toMatch(/href="\.\/favicon-dark-32-v18\.png" media="\(prefers-color-scheme: dark\)"/)
-    expect(html).toMatch(/href="\.\/favicon-light-32-v18\.png" media="\(prefers-color-scheme: light\)"/)
-    expect(html).toMatch(/href="\.\/favicon-dark-128-v18\.png" media="\(prefers-color-scheme: dark\)"/)
-    expect(html).toMatch(/href="\.\/favicon-light-128-v18\.png" media="\(prefers-color-scheme: light\)"/)
-    // A plain .ico stays for browsers that ignore `media` on link rel=icon.
-    expect(html).toContain('href="./favicon-v18.ico"')
+    for (const name of ['favicon-cap-32-v1.png', 'favicon-cap-128-v1.png', 'favicon-cap-v1.ico', 'favicon-cap-v1.svg']) {
+      expect(html).toContain(`href="./${name}"`)
+    }
+    expect(html).not.toContain('href="./favicon-dark-32-v18.png"')
   })
 
-  it('BI-02 the student portal carries the same dynamic tab icon, resolved one level up from /student-hub/', () => {
+  it('BI-02 the student portal uses the same cap, resolved one level up from /student-hub/', () => {
     const html = read('student-hub/index.html')
-    expect(html).toMatch(/href="\.\.\/favicon-dark-32-v18\.png" media="\(prefers-color-scheme: dark\)"/)
-    expect(html).toMatch(/href="\.\.\/favicon-light-32-v18\.png" media="\(prefers-color-scheme: light\)"/)
+    for (const name of ['favicon-cap-32-v1.png', 'favicon-cap-128-v1.png', 'favicon-cap-v1.ico', 'favicon-cap-v1.svg']) {
+      expect(html).toContain(`href="../${name}"`)
+    }
   })
 
   it('BI-03 every icon a page, manifest or service worker names actually exists on disk', () => {
@@ -38,7 +37,7 @@ describe('Brand icons (BI)', () => {
     for (const icon of m.icons) expect(has(`public/${icon.src}`), icon.src).toBe(true)
 
     const shell = read('public/sw.js').match(/const SHELL = \[([^\]]+)\]/)?.[1] ?? ''
-    for (const ref of shell.match(/\.\/[\w.:-]+\.(?:png|ico|webmanifest)/g) ?? []) {
+    for (const ref of shell.match(/\.\/[\w.:-]+\.(?:png|ico|svg|webmanifest)/g) ?? []) {
       expect(has(`public/${ref.slice(2)}`), ref).toBe(true)
     }
   })
@@ -114,16 +113,15 @@ describe('Brand icons (BI)', () => {
     expect(readFileSync(resolve('public/student-notify-badge-96-v2.png')).equals(readFileSync(resolve('public/student-notify-badge-96-v1.png')))).toBe(false)
   })
 
-  it('BI-09 the browser tab icons were not touched by the app-icon swap: both colourways still ship', () => {
-    for (const name of ['favicon-dark-32-v18.png', 'favicon-dark-48-v18.png', 'favicon-dark-128-v18.png', 'favicon-dark-180-v18.png',
-      'favicon-light-32-v18.png', 'favicon-light-48-v18.png', 'favicon-light-128-v18.png', 'favicon-light-180-v18.png', 'favicon-v18.ico']) {
+  it('BI-09 the cap favicon ships in accessible fallback formats without changing installed icons', () => {
+    for (const name of ['favicon-cap-32-v1.png', 'favicon-cap-128-v1.png', 'favicon-cap-v1.ico', 'favicon-cap-v1.svg']) {
       expect(has(`public/${name}`), name).toBe(true)
     }
-    const html = read('index.html')
-    expect(html).toContain('href="./favicon-dark-32-v18.png" media="(prefers-color-scheme: dark)"')
-    expect(html).toContain('href="./favicon-light-32-v18.png" media="(prefers-color-scheme: light)"')
-    const portal = read('student-hub/index.html')
-    expect(portal).toContain('href="../favicon-dark-32-v18.png" media="(prefers-color-scheme: dark)"')
-    expect(portal).toContain('href="../favicon-light-32-v18.png" media="(prefers-color-scheme: light)"')
+    expect(read('public/favicon-cap-v1.svg')).toContain('viewBox="0 0 128 128"')
+    for (const path of ['public/manifest.webmanifest', 'student-hub/manifest.webmanifest']) {
+      const manifest = JSON.parse(read(path))
+      expect(manifest.icons.every((icon: {src: string}) => icon.src.includes('v19'))).toBe(true)
+      expect(manifest.icons.some((icon: {src: string}) => icon.src.includes('favicon'))).toBe(false)
+    }
   })
 })

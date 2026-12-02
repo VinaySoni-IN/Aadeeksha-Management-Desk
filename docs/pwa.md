@@ -18,7 +18,7 @@ anything that would be a false claim is deliberately absent. `tests/pwa.test.ts`
 | `screenshots` | Android's richer install sheet: a six-shot carousel for the teacher app, so the install card never shows just two tiles. The shots are the README's own grid (deck, marked day, fees, students, hub, invoice) copied byte for byte into `public/screenshots/`; `tests/pwa.test.ts` fails if the two sets drift. The Student Hub ships its own single `780x1688` shot | `public/screenshots/*`, `student-hub/screenshots/portal-hub.png` |
 | `lang`, `dir`, `id`, `start_url`, `scope`, `display` | Base install identity for both apps | both manifests |
 | `prefer_related_applications: false` | No store app is being advertised | both manifests |
-| Service worker | Offline shell, and the share POST handler | `public/sw.js` (`aadeeksha-v35`), registered in `src/main.tsx`; the portal registers `student-hub/sw.js` for push |
+| Service worker | Offline shell, and the share POST handler | `public/sw.js` (`aadeeksha-v36`), registered in `src/main.tsx`; the portal registers `student-hub/sw.js` for push |
 
 ## Deliberately absent
 
@@ -33,5 +33,5 @@ anything that would be a false claim is deliberately absent. `tests/pwa.test.ts`
 ## Version bumps
 
 `?v=` on the manifest link forces a fresh manifest after a change (`?v=17` teacher app, `?v=3` Student Hub).
-The service worker cache name (`aadeeksha-v35`) must change whenever `public/sw.js` changes, or installed
+The service worker cache name (`aadeeksha-v36`) must change whenever `public/sw.js` changes, or installed
 copies keep the old worker. `tests/pwa.test.ts` pins all four strings.
