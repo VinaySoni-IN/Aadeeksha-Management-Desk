@@ -15,14 +15,14 @@ function pngColourType(path: string) {
 }
 
 const ICONS = [
-  'public/icon-192-v18.png',
-  'public/icon-512-v18.png',
-  'public/icon-maskable-512-v18.png',
-  'public/apple-touch-icon-v18.png',
-  'public/student-icon-192-v18.png',
-  'public/student-icon-512-v18.png',
-  'public/student-icon-maskable-512-v18.png',
-  'public/student-apple-touch-icon-v18.png',
+  'public/icon-192-v19.png',
+  'public/icon-512-v19.png',
+  'public/icon-maskable-512-v19.png',
+  'public/apple-touch-icon-v19.png',
+  'public/student-icon-192-v19.png',
+  'public/student-icon-512-v19.png',
+  'public/student-icon-maskable-512-v19.png',
+  'public/student-apple-touch-icon-v19.png',
 ]
 
 describe('Product packaging (PP)', () => {
@@ -130,8 +130,8 @@ describe('Product packaging (PP)', () => {
 
     // Both Home Screen icons are the files the two apps install with, copied unchanged.
     const icons: [string, string][] = [
-      ['docs/apps/teacher-app-icon.png', 'public/icon-192-v18.png'],
-      ['docs/apps/student-hub-icon.png', 'public/student-icon-192-v18.png'],
+      ['docs/apps/teacher-app-icon.png', 'public/icon-192-v19.png'],
+      ['docs/apps/student-hub-icon.png', 'public/student-icon-192-v19.png'],
     ]
     for (const [shown, shipped] of icons) {
       expect(has(shipped), shown).toBe(true)
@@ -187,13 +187,39 @@ describe('Installable PWA (PWA)', () => {
   it('PWA-02 the icons are transparent at the corner and opaque in the middle', () => {
     // Decoding a 512px PNG in a unit test is not worth it: assert the alpha byte of the corner
     // and centre pixels through the same IDAT the browser reads. See tests/helpers below.
-    const { alphaAt } = decodePng('public/icon-192-v18.png')
-    const { width, height } = pngColourType('public/icon-192-v18.png')
+    const { alphaAt } = decodePng('public/icon-192-v19.png')
+    const { width, height } = pngColourType('public/icon-192-v19.png')
     expect(alphaAt(0, 0)).toBe(0)
     expect(alphaAt(width - 1, 0)).toBe(0)
     expect(alphaAt(0, height - 1)).toBe(0)
     expect(alphaAt(width - 1, height - 1)).toBe(0)
     expect(alphaAt(Math.floor(width / 2), Math.floor(height / 2))).toBe(255)
+  })
+
+  it('PWA-02a the full-bleed artwork fits inside the maskable and adaptive safe circles', () => {
+    for (const [path, radius] of [
+      ['public/icon-maskable-512-v19.png', 0.4],
+      ['android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png', 33 / 108],
+    ] as const) {
+      const img = decodePng(path)
+      expect(img.alphaAt(0, 0), `${path} is full bleed`).toBe(255)
+      const xs: number[] = []
+      const ys: number[] = []
+      let maxRadius = 0
+      for (let y = 0; y < img.height; y += 1) for (let x = 0; x < img.width; x += 1) {
+        const [r, g, b] = img.rgbAt(x, y)
+        if ((r > 165 && g > 125 && b < 105) || (r > 185 && g > 185 && b > 185)) {
+          xs.push(x); ys.push(y)
+          maxRadius = Math.max(maxRadius, Math.hypot(x + .5 - img.width / 2, y + .5 - img.height / 2) / img.width)
+        }
+      }
+      expect(xs.length, `${path} contains the logo and lettering`).toBeGreaterThan(100)
+      expect(maxRadius, `${path} fits the safe circle`).toBeLessThanOrEqual(radius + .002)
+      if (path.startsWith('public/')) {
+        expect((Math.max(...xs) - Math.min(...xs)) / img.width, 'lettering fills the icon').toBeGreaterThan(.59)
+        expect((Math.max(...ys) - Math.min(...ys)) / img.height, 'logo fills the icon vertically').toBeGreaterThan(.65)
+      }
+    }
   })
 
   it('PWA-03 the manifest declares the install metadata Chrome and Android read', () => {
@@ -227,8 +253,8 @@ describe('Installable PWA (PWA)', () => {
   })
 
   it('PWA-05 both pages bust the manifest cache when the manifest changes', () => {
-    expect(read('index.html')).toContain('manifest.webmanifest?v=20')
-    expect(read('student-hub/index.html')).toContain('manifest.webmanifest?v=5')
+    expect(read('index.html')).toContain('manifest.webmanifest?v=21')
+    expect(read('student-hub/index.html')).toContain('manifest.webmanifest?v=6')
   })
 })
 
@@ -273,5 +299,12 @@ function decodePng(path: string) {
       cur[i] = v & 0xff
     }
   }
-  return { width, height, alphaAt: (x: number, y: number) => (ch === 4 ? out[(y * width + x) * 4 + 3] : 255) }
+  return {
+    width, height,
+    alphaAt: (x: number, y: number) => (ch === 4 ? out[(y * width + x) * 4 + 3] : 255),
+    rgbAt: (x: number, y: number) => {
+      const offset = (y * width + x) * ch
+      return [out[offset], out[offset + 1], out[offset + 2]]
+    },
+  }
 }

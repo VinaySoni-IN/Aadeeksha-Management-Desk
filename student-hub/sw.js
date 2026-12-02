@@ -10,7 +10,7 @@
 
 'use strict'
 
-const ICON = '../student-icon-192-v18.png'
+const ICON = '../student-icon-192-v19.png'
 // Android draws the left-hand status-bar icon as a silhouette: it must be white on transparent,
 // otherwise the coloured tile collapses into a plain square.
 const BADGE = '../student-notify-badge-96-v2.png'

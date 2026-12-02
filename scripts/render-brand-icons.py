@@ -1,104 +1,124 @@
 #!/usr/bin/env python3
-"""Regenerate the Aadeeksha launcher assets. Requires Pillow (python -m pip install Pillow).
+"""Render Aadeeksha's launcher art from the original badge (requires Pillow and NumPy).
 
-The original badge is the source of truth. Maskable/adaptive artwork drops its outer
-frame, not its name, and keeps all meaningful artwork inside each platform's safe zone.
+The original cap, A, swoosh and both lines of lettering are retained. Isolating
+those elements rather than fading a rectangular crop avoids a visible inner tile.
+The maskable master fits within Android's central 80% circle; the native adaptive
+foreground is scaled for its central 66/108 circle. Launcher masks vary by device.
 """
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter
 import math
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / 'public'
 RES = ROOT / 'android/app/src/main/res'
-source = Image.open(ROOT / 'assets/brand/aadeeksha-badge.png').convert('RGBA')
+SOURCE = Image.open(ROOT / 'assets/brand/aadeeksha-badge.png').convert('RGB')
 R = Image.Resampling.LANCZOS
+MASTER = 1024
+
+
+def extract_parts():
+    """Extract the badge artwork without the old background and gold frame."""
+    pixels = np.asarray(SOURCE, dtype=np.float32)
+    red, green, blue = pixels[:, :, 0], pixels[:, :, 1], pixels[:, :, 2]
+    # Light lettering and the yellow swoosh, with their antialiased boundaries.
+    light = np.clip((np.minimum.reduce([red, green, blue]) - 110) / 30, 0, 1)
+    gold = np.clip((red - blue - 15) / 25, 0, 1) * np.clip((red - 80) / 30, 0, 1)
+    mask = np.maximum(light, gold)
+    # The cap is dark blue, so retain its interior as well as its gold/white edge.
+    cap = Image.new('L', SOURCE.size)
+    ImageDraw.Draw(cap).polygon([(100,126), (171,60), (280,31), (193,126),
+                                (145,132), (161,158), (202,159), (256,110), (245,74)], fill=255)
+    top = np.maximum(mask, np.asarray(cap, dtype=np.float32) / 255)
+    top[315:, :] = 0
+    lower = mask.copy()
+    lower[:328, :] = 0
+    parts = []
+    for values, bounds, radius in [(top, (92,26,441,315), 5), (lower, (49,328,473,468), 3)]:
+        alpha = Image.fromarray((values * 255).astype('uint8')).filter(ImageFilter.MaxFilter(radius)).filter(ImageFilter.GaussianBlur(.5))
+        part = SOURCE.convert('RGBA')
+        part.putalpha(alpha)
+        parts.append(part.crop(bounds))
+    return parts
+
+
+MARK, LETTERING = extract_parts()
+
 
 def field(size):
-    img = Image.new('RGBA', (size, size))
-    px = img.load()
-    for y in range(size):
-        t = y / max(1, size - 1)
-        for x in range(size):
-            glow = max(0, 1 - math.hypot(x/size - .47, y/size - .06) * 1.25)
-            px[x, y] = (int(5 + 14*glow), int(19 + 40*glow - 8*t), int(46 + 55*glow - 18*t), 255)
-    return img
+    """One continuous full-bleed navy background, with no border or inner plate."""
+    y, x = np.mgrid[0:size, 0:size] / size
+    glow = np.maximum(0, 1 - np.hypot(x - .47, y - .04) * 1.2)
+    pixels = np.empty((size, size, 4), dtype=np.uint8)
+    pixels[:, :, 0] = 5 + 14 * glow
+    pixels[:, :, 1] = 19 + 40 * glow - 8 * y
+    pixels[:, :, 2] = 46 + 55 * glow - 18 * y
+    pixels[:, :, 3] = 255
+    return Image.fromarray(pixels, 'RGBA')
 
-def art_without_frame():
-    # Keep the cap, A, swoosh, full name and subtitle. Fade just the outermost
-    # background pixels so the crop blends into the full-bleed navy field.
-    art = source.crop((23, 18, 489, 482))
-    w, h = art.size
-    mask = Image.new('L', (w, h), 0)
-    d = ImageDraw.Draw(mask)
-    d.rounded_rectangle((9, 9, w-10, h-10), radius=85, fill=255)
-    mask = mask.filter(ImageFilter.GaussianBlur(5))
-    art.putalpha(mask)
-    return art
 
-def centered_art(size, portion):
-    tile = field(size)
-    art = art_without_frame()
-    art.thumbnail((round(size * portion), round(size * portion)), R)
-    tile.alpha_composite(art, ((size-art.width)//2, (size-art.height)//2))
-    return tile
+def draw_art(size, scale=1):
+    """Position the elements as a group, optionally scaled around the centre."""
+    layer = Image.new('RGBA', (size, size))
+    # Layout measured in 512-unit coordinates, rendered at master resolution.
+    for part, box, top in [(MARK, (370, 235), 57), (LETTERING, (350, 105), 303)]:
+        max_w, max_h = (size * box[0] / 512 * scale, size * box[1] / 512 * scale)
+        factor = min(max_w / part.width, max_h / part.height)
+        art = part.resize((round(part.width * factor), round(part.height * factor)), R)
+        y = round(size * (.5 + (top / 512 - .5) * scale))
+        layer.alpha_composite(art, ((size - art.width) // 2, y))
+    return layer
 
-# "any" icons already have one gold frame; no outer plate or second frame.
-for n in (192, 512):
-    source.resize((n, n), R).save(PUBLIC / f'icon-{n}-v18.png')
-# iOS masks full-bleed artwork itself. No transparent corners.
-apple = field(512)
-apple.alpha_composite(source)
-apple.resize((180, 180), R).save(PUBLIC / 'apple-touch-icon-v18.png')
-centered_art(512, .65).save(PUBLIC / 'icon-maskable-512-v18.png')
+
+def tile(size, scale=1):
+    image = field(size)
+    image.alpha_composite(draw_art(size, scale))
+    return image
+
+
+# Android PWA maskable master: all artwork fits within the central 80% circle.
+maskable = tile(MASTER)
+maskable.resize((512, 512), R).save(PUBLIC / 'icon-maskable-512-v19.png')
+# Unmasked/shortcut and iOS icons use the full visible content, without the extra
+# 10% maskable safety margin. iOS adds its own corners; PWA any icons get alpha.
+visible = maskable.crop((102, 102, 922, 922))
+for size in (192, 512):
+    icon = visible.resize((size, size), R)
+    corner = Image.new('L', (size * 4, size * 4))
+    ImageDraw.Draw(corner).rounded_rectangle((0, 0, size*4-1, size*4-1), radius=round(size*4*.22), fill=255)
+    icon.putalpha(corner.resize((size, size), R))
+    icon.save(PUBLIC / f'icon-{size}-v19.png')
+visible.resize((180, 180), R).save(PUBLIC / 'apple-touch-icon-v19.png')
 for name in ('icon-192', 'icon-512', 'icon-maskable-512', 'apple-touch-icon'):
-    (PUBLIC / f'student-{name}-v18.png').write_bytes((PUBLIC / f'{name}-v18.png').read_bytes())
-(ROOT / 'src/assets/logo-v18.png').write_bytes((PUBLIC / 'icon-512-v18.png').read_bytes())
+    (PUBLIC / f'student-{name}-v19.png').write_bytes((PUBLIC / f'{name}-v19.png').read_bytes())
+(ROOT / 'src/assets/logo-v19.png').write_bytes((PUBLIC / 'icon-512-v19.png').read_bytes())
 for app, icon in [('teacher-app-icon', 'icon-192'), ('student-hub-icon', 'student-icon-192')]:
-    (ROOT / f'docs/apps/{app}.png').write_bytes((PUBLIC / f'{icon}-v18.png').read_bytes())
+    (ROOT / f'docs/apps/{app}.png').write_bytes((PUBLIC / f'{icon}-v19.png').read_bytes())
 
-# Android adaptive icon safe region is the central 66/108 of its 108dp canvas.
-# .52 gives a little extra clearance; legacy icons use the full framed badge.
-for density, legacy, adaptive in [('mdpi',48,108), ('hdpi',72,162), ('xhdpi',96,216), ('xxhdpi',144,324), ('xxxhdpi',192,432)]:
+# Adaptive foreground's safe circle (66/108) is 5/6 of the maskable circle (80%).
+adaptive = tile(MASTER, scale=(66/108)/.8)
+for density, legacy, native in [('mdpi',48,108), ('hdpi',72,162), ('xhdpi',96,216), ('xxhdpi',144,324), ('xxxhdpi',192,432)]:
     folder = RES / f'mipmap-{density}'
-    square = source.resize((legacy, legacy), R)
-    square.save(folder / 'ic_launcher.png')
-    square.save(folder / 'ic_launcher_round.png')
-    centered_art(adaptive, .52).save(folder / 'ic_launcher_foreground.png')
+    icon = Image.open(PUBLIC / 'icon-512-v19.png').resize((legacy, legacy), R)
+    icon.save(folder / 'ic_launcher.png')
+    icon.save(folder / 'ic_launcher_round.png')
+    adaptive.resize((native, native), R).save(folder / 'ic_launcher_foreground.png')
 for path in RES.glob('drawable*/splash.png'):
     w, h = Image.open(path).size
     splash = Image.new('RGBA', (w, h), '#071533')
-    icon = source.resize((round(min(w,h)*.42),)*2, R)
+    icon = visible.resize((round(min(w, h)*.42),)*2, R)
     splash.alpha_composite(icon, ((w-icon.width)//2, (h-icon.height)//2))
     splash.convert('RGB').save(path)
 
-# Status-bar badge is a silhouette: Android ignores colour and uses alpha only.
-# At tiny sizes, the full name is unreadable; a clear A + orbit identifies the brand.
-S = 768
-mask = Image.new('L', (S, S), 0)
-d = ImageDraw.Draw(mask)
-d.polygon([(315,90),(453,90),(667,675),(522,675),(481,552),(283,552),(242,675),(101,675)], fill=255)
-d.polygon([(382,224),(324,427),(440,427)], fill=0)
-ring = Image.new('L', (S,S), 0)
-r = ImageDraw.Draw(ring)
-r.ellipse((44,292,724,488), outline=255, width=48)
-ring = ring.rotate(15, resample=Image.Resampling.BICUBIC)
-from PIL import ImageChops
-mask = ImageChops.lighter(mask, ring)
-rgba = Image.new('RGBA', (S,S), 'white')
-rgba.putalpha(mask)
-for size in (96,192):
-    rgba.resize((size,size), R).save(PUBLIC / f'student-notify-badge-{size}-v2.png')
-
-# Catch accidental cropping of the name or swoosh when masks change. White/gold
-# pixels are meaningful artwork; Android requires those inside the central safe circle.
-for path, radius in [(PUBLIC / 'icon-maskable-512-v18.png', .4),
-                     (RES / 'mipmap-xxxhdpi/ic_launcher_foreground.png', 1/3)]:
-    image = Image.open(path).convert('RGB')
-    n = image.width
-    for y in range(n):
-        for x in range(n):
-            r, g, b = image.getpixel((x, y))
-            if (r > 165 and g > 125 and b < 105) or min(r, g, b) > 185:
-                assert math.hypot(x + .5 - n/2, y + .5 - n/2) <= n * radius, f'{path}: artwork outside safe circle at {x},{y}'
-print('Rendered full-name icons, Android resources and monochrome notification badges.')
+# Verify significant white/gold pixels remain in each platform's safe circle.
+for image, radius in [(maskable, .4), (adaptive, 33/108)]:
+    rgb = np.asarray(image.convert('RGB'))
+    red, green, blue = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
+    feature = ((red > 165) & (green > 125) & (blue < 105)) | ((red > 185) & (green > 185) & (blue > 185))
+    ys, xs = np.where(feature)
+    assert len(xs), 'No badge artwork detected'
+    max_radius = np.hypot(xs + .5 - MASTER/2, ys + .5 - MASTER/2).max() / MASTER
+    assert max_radius <= radius, f'Artwork extends outside safe circle: {max_radius:.4f} > {radius:.4f}'
+print('Rendered v19 launcher artwork and checked maskable/adaptive safe areas.')

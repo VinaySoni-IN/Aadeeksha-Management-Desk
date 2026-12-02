@@ -49,7 +49,7 @@ describe('Brand icons (BI)', () => {
     expect(sizes).toContain('192x192:any')
     expect(sizes).toContain('512x512:any')
     expect(sizes).toContain('512x512:maskable')
-    expect(read('index.html')).toContain('href="./apple-touch-icon-v18.png"')
+    expect(read('index.html')).toContain('href="./apple-touch-icon-v19.png"')
     // The old artwork is gone, not left behind to be picked up by an old manifest.
     for (const stale of ['favicon-anim-32-v13.png', 'icon-192-v10.png', 'apple-touch-icon-v10.png', 'icon-192-v14.png', 'apple-touch-icon-v14.png',
       'icon-192-v15.png', 'icon-512-v15.png', 'icon-maskable-512-v15.png', 'apple-touch-icon-v15.png',
@@ -66,20 +66,23 @@ describe('Brand icons (BI)', () => {
     const html = read('index.html')
     expect(html).toContain("img-src 'self' data: blob:")
     // Nothing in the icon set asks for a http(s) origin.
-    const files = readdirSync(resolve(process.cwd(), 'public')).filter((f) => /v18\.(png|ico)$/.test(f))
-    expect(files.length).toBe(17) // 8 favicon colourways + 1 .ico + 4 teacher icons + 4 student icons, all v18
+    const files = readdirSync(resolve(process.cwd(), 'public')).filter((f) => /v19\.png$/.test(f))
+    expect(files.length).toBe(8) // four teacher icons and four student icons, all v19
+    // Keep v18 files available: an already installed manifest may still request them.
+    expect(has('public/icon-maskable-512-v18.png')).toBe(true)
+    expect(has('public/student-icon-maskable-512-v18.png')).toBe(true)
   })
 
   it('BI-06 the sign-in screen shows the new logo instead of the old generic cap glyph', () => {
     const src = read('src/components/AuthScreen.tsx')
-    expect(src).toContain("import logo from '../assets/logo-v18.png'")
+    expect(src).toContain("import logo from '../assets/logo-v19.png'")
     expect(src).toContain('<img src={logo}')
     expect(src).not.toContain('<GraduationCap size={24} />')
   })
 
   it('BI-07 the portal brand marks render the logo image, with an empty alt so screen readers skip it', () => {
     const html = read('student-hub/index.html')
-    const marks = html.match(/class="brand-mark[^"]*"[^>]*><img src="\.\.\/student-icon-192-v18\.png" alt="" \/>/g) ?? []
+    const marks = html.match(/class="brand-mark[^"]*"[^>]*><img src="\.\.\/student-icon-192-v19\.png" alt="" \/>/g) ?? []
     expect(marks.length).toBe(2)
     expect(html).not.toContain('aria-hidden="true">CS<')
   })
@@ -88,18 +91,18 @@ describe('Brand icons (BI)', () => {
     const teacher = JSON.parse(read('public/manifest.webmanifest')).icons.map((i: { src: string }) => i.src)
     const portal = read('student-hub/index.html')
     expect(teacher.every((src: string) => /^icon-/.test(src))).toBe(true)
-    expect(portal).toContain('href="../student-apple-touch-icon-v18.png"')
+    expect(portal).toContain('href="../student-apple-touch-icon-v19.png"')
     // Nothing from the teacher set is reused as the student home-screen icon, and vice versa.
     for (const icon of teacher) expect(portal).not.toContain(`/${icon}"`)
-    for (const name of ['student-icon-192-v18.png', 'student-icon-512-v18.png', 'student-icon-maskable-512-v18.png', 'student-apple-touch-icon-v18.png']) {
+    for (const name of ['student-icon-192-v19.png', 'student-icon-512-v19.png', 'student-icon-maskable-512-v19.png', 'student-apple-touch-icon-v19.png']) {
       expect(has(`public/${name}`), name).toBe(true)
     }
   })
 
   it('BI-10 both sets of launcher shortcuts point to their full-name app icon', () => {
     for (const [path, icon] of [
-      ['public/manifest.webmanifest', 'icon-192-v18.png'],
-      ['student-hub/manifest.webmanifest', '../student-icon-192-v18.png'],
+      ['public/manifest.webmanifest', 'icon-192-v19.png'],
+      ['student-hub/manifest.webmanifest', '../student-icon-192-v19.png'],
     ]) {
       const manifest = JSON.parse(read(path))
       expect(manifest.shortcuts.length).toBeGreaterThan(0)
@@ -107,7 +110,7 @@ describe('Brand icons (BI)', () => {
         expect(shortcut.icons.some((entry: { src: string }) => entry.src === icon)).toBe(true)
       }
     }
-    expect(readFileSync(resolve('public/icon-192-v18.png')).equals(readFileSync(resolve('public/student-icon-192-v18.png')))).toBe(true)
+    expect(readFileSync(resolve('public/icon-192-v19.png')).equals(readFileSync(resolve('public/student-icon-192-v19.png')))).toBe(true)
     expect(readFileSync(resolve('public/student-notify-badge-96-v2.png')).equals(readFileSync(resolve('public/student-notify-badge-96-v1.png')))).toBe(false)
   })
 
