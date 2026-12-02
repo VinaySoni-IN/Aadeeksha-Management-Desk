@@ -28,6 +28,25 @@ body {
 button { cursor: pointer; font-family: inherit; }
 button:disabled { cursor: not-allowed; }
 
+/* Keep the native date/month picker and its keyboard behavior; replace only its
+   WebKit/Chromium indicator. The field's own horizontal padding keeps the icon
+   comfortably inside the pill. Browsers without this pseudo-element keep their
+   native picker affordance. */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="month"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  margin: 0 2px 0 10px;
+  opacity: .85;
+  cursor: pointer;
+  background: center / 20px 20px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4f6fb' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01'/%3E%3C/svg%3E");
+}
+input:disabled::-webkit-calendar-picker-indicator { cursor: not-allowed; opacity: .4; }
+
 /* ---------- Liquid glass ---------- */
 .glass {
   position: relative;
