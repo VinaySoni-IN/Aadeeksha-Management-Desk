@@ -1,5 +1,5 @@
 /* Supabase client. Accounts live in Supabase Auth, but the workspace data is local-first: the browser is
-   the source of truth and the cloud is only touched by explicit actions such as Backup & Restore and the
+   the source of truth and the cloud is touched by a startup backup and explicit actions such as Backup & Restore and the
    Student Hub Manager. The checked-in public config is shared by the root app and student-hub/ so both
    use the same backend on static hosts; VITE_ variables can override it for a different project. */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
@@ -39,7 +39,7 @@ export function sb(): SupabaseClient {
 /** Browsers are offline sometimes; navigator.onLine is a hint, the request itself is the proof. */
 export const isOnline = () => (typeof navigator === 'undefined' ? true : navigator.onLine !== false)
 
-/** Which device wrote the current manual backup (metadata only; never used to identify the teacher). */
+/** Which device wrote the current cloud backup (metadata only; never used to identify the teacher). */
 export const clientId = (() => {
   const KEY = 'coachdesk:client-id'
   try {

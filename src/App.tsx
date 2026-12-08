@@ -10,7 +10,7 @@ import { BatchForm, StudentForm } from './components/ManageSheets'
 import type { BatchTarget, StudentTarget } from './components/ManageSheets'
 import { cachedTeacher, clearTeacherCache, deleteAccount, dataKeyFor, renameTeacher, restoreSession, signOut } from './lib/auth'
 import type { Teacher } from './lib/auth'
-import { applyCloudBackupLocally, fetchCloudBackup, initializeLocalData, uploadCloudBackup } from './lib/cloudBackup'
+import { applyCloudBackupLocally, fetchCloudBackup, initializeLocalData, uploadVerifiedCloudBackup } from './lib/cloudBackup'
 import BackupMenu from './components/BackupMenu'
 import type { BackupBusy } from './components/BackupMenu'
 import BackupNudge from './components/BackupNudge'
@@ -76,11 +76,14 @@ function Workspace({ teacher, onTeacher, onSignOut }: { teacher: Teacher; onTeac
   const [rateOpen, setRateOpen] = useState(false)
   const [calOpen, setCalOpen] = useState(false)
   const [confirm, setConfirm] = useState<Confirm | null>(null)
-  const [backupOpen, setBackupOpen] = useState(false)
-  const [backupBusy, setBackupBusy] = useState<BackupBusy>(null)
+  const [backupOpen, setBackupOpen] = useState(true)
+  const [backupBusy, setBackupBusy] = useState<BackupBusy>('upload')
   const [backupStatus, setBackupStatus] = useState<string | null>(null)
   const [backupError, setBackupError] = useState<string | null>(null)
-  const openBackup = () => { setBackupStatus(null); setBackupError(null); setBackupOpen(true) }
+  const [startupUntouched, setStartupUntouched] = useState(true)
+  const [startupVerified, setStartupVerified] = useState(false)
+  const startupStarted = useRef(false)
+  const openBackup = () => { setStartupUntouched(false); setBackupStatus(null); setBackupError(null); setBackupOpen(true) }
   // Set once, after the first paint, when the teacher is returning from a long absence. Holds the wording.
   const [nudgeAway, setNudgeAway] = useState<string | null>(null)
   // Each confirmation can run its action at most once, however many times the button is tapped.
@@ -138,7 +141,7 @@ function Workspace({ teacher, onTeacher, onSignOut }: { teacher: Teacher; onTeac
     const handle = idle ? idle(check) : setTimeout(check, 700)
     // The gap is measured from the last time this workspace was closed, not from when it was first opened.
     // Deliberately not a visibility/online listener: nothing in this app reacts to the network or a
-    // backgrounded tab, and a backup stays a tap the teacher makes (CB-09 keeps that true).
+    // backgrounded tab. The startup upload is a separate one-time snapshot.
     const markSeen = () => writeStamp(seenKey(id), Date.now())
     window.addEventListener('pagehide', markSeen)
     return () => {
@@ -196,12 +199,31 @@ function Workspace({ teacher, onTeacher, onSignOut }: { teacher: Teacher; onTeac
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // Run once per workspace mount, even under StrictMode's development effect replay.
+  useEffect(() => {
+    if (startupStarted.current) return
+    startupStarted.current = true
+    void uploadVerifiedCloudBackup(teacher, bootState.current).then((r) => {
+      setBackupStatus(`Backup verified — ${plural(r.students, 'student')} and ${plural(r.payments, 'payment')} saved to cloud.`)
+      setStartupVerified(true)
+    }).catch((e: unknown) => {
+      setBackupError(e instanceof Error ? e.message : 'Could not upload the startup backup. Try again.')
+    }).finally(() => setBackupBusy(null))
+    // The snapshot is intentionally taken only on opening the workspace, not on edits.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  useEffect(() => {
+    if (!startupVerified || !startupUntouched || !backupOpen || backupBusy || backupError) return
+    const timer = setTimeout(() => setBackupOpen(false), 5000)
+    return () => clearTimeout(timer)
+  }, [startupVerified, startupUntouched, backupOpen, backupBusy, backupError])
+
   const runUpload = async () => {
     if (backupBusy) return
     setBackupBusy('upload'); setBackupError(null); setBackupStatus(null)
     try {
-      const r = await uploadCloudBackup(teacher, state)
-      const msg = `Backup uploaded — ${plural(r.students, 'student')} and ${plural(r.payments, 'payment')} saved.`
+      const r = await uploadVerifiedCloudBackup(teacher, state)
+      const msg = `Backup uploaded and verified — ${plural(r.students, 'student')} and ${plural(r.payments, 'payment')} saved.`
       setBackupStatus(msg); say(msg)
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Could not upload the backup. Try again.'
@@ -699,12 +721,12 @@ function Workspace({ teacher, onTeacher, onSignOut }: { teacher: Teacher; onTeac
       />
       {calSeen && <Suspense fallback={null}><CalendarSheet open={calOpen} batch={batch} date={date} marks={state.marks} locked={state.locked} onPick={setDate} onClose={() => setCalOpen(false)} /></Suspense>}
       <BackupNudge
-        open={nudgeAway !== null}
+        open={nudgeAway !== null && !backupOpen}
         away={nudgeAway ?? ''}
         onBackup={() => { setNudgeAway(null); void runUpload() }}
         onDismiss={() => setNudgeAway(null)}
       />
-      <BackupMenu open={backupOpen} busy={backupBusy} status={backupStatus} error={backupError} onClose={() => setBackupOpen(false)} onUpload={() => { void runUpload() }} onRestore={() => { void beginRestore() }} />
+      <BackupMenu open={backupOpen} busy={backupBusy} status={backupStatus} error={backupError} onClose={() => setBackupOpen(false)} onInteract={() => setStartupUntouched(false)} onUpload={() => { void runUpload() }} onRestore={() => { void beginRestore() }} />
       <ConfirmDialog confirm={confirm} onCancel={() => setConfirm(null)} />
       <Toast message={toast} />
     </div>

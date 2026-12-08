@@ -15,14 +15,14 @@ function pngColourType(path: string) {
 }
 
 const ICONS = [
-  'public/icon-192-v19.png',
-  'public/icon-512-v19.png',
-  'public/icon-maskable-512-v19.png',
-  'public/apple-touch-icon-v19.png',
-  'public/student-icon-192-v19.png',
-  'public/student-icon-512-v19.png',
-  'public/student-icon-maskable-512-v19.png',
-  'public/student-apple-touch-icon-v19.png',
+  'public/icon-192-v20.png',
+  'public/icon-512-v20.png',
+  'public/icon-maskable-512-v20.png',
+  'public/apple-touch-icon-v20.png',
+  'public/student-icon-192-v20.png',
+  'public/student-icon-512-v20.png',
+  'public/student-icon-maskable-512-v20.png',
+  'public/student-apple-touch-icon-v20.png',
 ]
 
 describe('Product packaging (PP)', () => {
@@ -84,13 +84,13 @@ describe('Product packaging (PP)', () => {
     const readme = read('README.md')
     expect(readme).toMatch(/^# Aadeeksha Coaching Classes — Institution Management Desk/m)
     expect(readme).toContain('Proprietary')
-    expect(readme).toContain('nothing uploads itself.')
+    expect(readme).toContain('cloud backup at each startup.')
     // One call to action, between the badges and the first section, pointing at the production app.
     expect(readme, 'an "Open Aadeeksha" button').toMatch(
       new RegExp(`<a href="${APP.replace(/[./]/g, '\\$&')}"><img src="docs/apps/open-app\\.png" alt="Open Aadeeksha" height="\\d+"></a>`),
     )
     const cta = readme.indexOf('docs/apps/open-app.png')
-    expect(cta, 'the call to action comes after the intro').toBeGreaterThan(readme.indexOf('nothing uploads itself.'))
+    expect(cta, 'the call to action comes after the intro').toBeGreaterThan(readme.indexOf('cloud backup at each startup.'))
     expect(cta, 'just below the last badge').toBeGreaterThan(readme.indexOf('[![Licence: proprietary]'))
     expect(cta, 'and above the first section').toBeLessThan(readme.indexOf('## Two apps, one class'))
 
@@ -130,8 +130,8 @@ describe('Product packaging (PP)', () => {
 
     // Both Home Screen icons are the files the two apps install with, copied unchanged.
     const icons: [string, string][] = [
-      ['docs/apps/teacher-app-icon.png', 'public/icon-192-v19.png'],
-      ['docs/apps/student-hub-icon.png', 'public/student-icon-192-v19.png'],
+      ['docs/apps/teacher-app-icon.png', 'public/icon-192-v20.png'],
+      ['docs/apps/student-hub-icon.png', 'public/student-icon-192-v20.png'],
     ]
     for (const [shown, shipped] of icons) {
       expect(has(shipped), shown).toBe(true)
@@ -187,8 +187,8 @@ describe('Installable PWA (PWA)', () => {
   it('PWA-02 the icons are transparent at the corner and opaque in the middle', () => {
     // Decoding a 512px PNG in a unit test is not worth it: assert the alpha byte of the corner
     // and centre pixels through the same IDAT the browser reads. See tests/helpers below.
-    const { alphaAt } = decodePng('public/icon-192-v19.png')
-    const { width, height } = pngColourType('public/icon-192-v19.png')
+    const { alphaAt } = decodePng('public/icon-192-v20.png')
+    const { width, height } = pngColourType('public/icon-192-v20.png')
     expect(alphaAt(0, 0)).toBe(0)
     expect(alphaAt(width - 1, 0)).toBe(0)
     expect(alphaAt(0, height - 1)).toBe(0)
@@ -196,9 +196,26 @@ describe('Installable PWA (PWA)', () => {
     expect(alphaAt(Math.floor(width / 2), Math.floor(height / 2))).toBe(255)
   })
 
+  it('PWA-02b launcher icons stay square and have a thin gold frame', () => {
+    for (const path of ICONS) {
+      const { width, height } = pngColourType(path)
+      expect(width, path).toBe(height)
+    }
+    for (const [path, x, y] of [
+      ['public/icon-512-v20.png', 256, 7],
+      ['public/icon-maskable-512-v20.png', 256, 54],
+      ['android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png', 216, 86],
+    ] as const) {
+      const [r, g, b] = decodePng(path).rgbAt(x, y)
+      expect(r, path).toBeGreaterThan(160)
+      expect(g, path).toBeGreaterThan(120)
+      expect(b, path).toBeLessThan(120)
+    }
+  })
+
   it('PWA-02a the full-bleed artwork fits inside the maskable and adaptive safe circles', () => {
     for (const [path, radius] of [
-      ['public/icon-maskable-512-v19.png', 0.4],
+      ['public/icon-maskable-512-v20.png', 0.4],
       ['android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png', 33 / 108],
     ] as const) {
       const img = decodePng(path)
@@ -209,8 +226,11 @@ describe('Installable PWA (PWA)', () => {
       for (let y = 0; y < img.height; y += 1) for (let x = 0; x < img.width; x += 1) {
         const [r, g, b] = img.rgbAt(x, y)
         if ((r > 165 && g > 125 && b < 105) || (r > 185 && g > 185 && b > 185)) {
-          xs.push(x); ys.push(y)
-          maxRadius = Math.max(maxRadius, Math.hypot(x + .5 - img.width / 2, y + .5 - img.height / 2) / img.width)
+          const distance = Math.hypot(x + .5 - img.width / 2, y + .5 - img.height / 2) / img.width
+          // Exclude the new outer frame when checking artwork size, so the frame
+          // cannot hide cropped or undersized lettering.
+          if (distance < radius - .008) { xs.push(x); ys.push(y) }
+          maxRadius = Math.max(maxRadius, distance)
         }
       }
       expect(xs.length, `${path} contains the logo and lettering`).toBeGreaterThan(100)
@@ -253,8 +273,8 @@ describe('Installable PWA (PWA)', () => {
   })
 
   it('PWA-05 both pages bust the manifest cache when the manifest changes', () => {
-    expect(read('index.html')).toContain('manifest.webmanifest?v=21')
-    expect(read('student-hub/index.html')).toContain('manifest.webmanifest?v=6')
+    expect(read('index.html')).toContain('manifest.webmanifest?v=22')
+    expect(read('student-hub/index.html')).toContain('manifest.webmanifest?v=7')
   })
 })
 

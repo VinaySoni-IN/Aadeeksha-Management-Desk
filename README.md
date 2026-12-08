@@ -6,7 +6,7 @@ phone — plus the read-only **Student Hub** the class installs from a personal 
 
 An offline-first, installable PWA built for a phone, not a dashboard. One teacher, one hand, 40 students,
 a 3G connection and a laptop that is never opened. Everything a class needs works with the screen locked
-in a pocket: the data lives on the device, and nothing uploads itself.
+in a pocket: the data lives on the device, with a cloud backup at each startup.
 
 This is proprietary software written for Aadeeksha Coaching Classes. It is **not open source**: the
 source is not licensed for copying, redistribution or reuse — see [LICENSE](LICENSE) and the
@@ -62,7 +62,7 @@ src/
     wa.ts            WhatsApp templates and link building
     auth.ts          Supabase teacher accounts and sessions
     cloud.ts         lazy Supabase client + friendly error messages
-    cloudBackup.ts   explicit snapshot upload / fetch / local overwrite
+    cloudBackup.ts   verified startup/manual upload / fetch / local overwrite
     launch.ts        home-screen shortcuts, protocol links, opened backups, share sheet
     money.ts, phone.ts, email.ts, backup.ts, photo.ts, …
 public/              manifest, app icons + favicon, install screenshots, service worker
@@ -107,7 +107,7 @@ a **sample workspace** — 21 students across **NEET Biology**, **JEE Maths** an
 
 The shots use the app's own **sample workspace** — the *Start with sample students* checkbox on the
 sign-up screen (21 students across three batches, three weeks of attendance, a month of fee receipts).
-It is generated on the device and never leaves it unless you upload a backup. No demo roster exists in
+It is generated on the device and included in cloud backups on startup or manual upload. No demo roster exists in
 Supabase, and **no demo login is published here** — creating an account takes a minute, and it is yours.
 
 ## Features
@@ -129,9 +129,9 @@ Supabase, and **no demo login is published here** — creating an account takes 
   It asks once per absence, is skipped by tapping anywhere else, only appears when there is something to
   save and a cloud to save it to, and it starts no timer and makes no request of its own
   (`src/lib/backupNudge.ts`).
-- **Manual cloud Backup & Restore** — the cloud button beside `+` opens exactly two actions:
+- **Startup and manual cloud Backup & Restore** — the cloud button beside `+` opens exactly two actions:
   *Upload Backup (Sync to Cloud)* and *Download &amp; Overwrite (Restore Data)*. Each backup is one
-  complete, replaceable snapshot tied to the signed-in teacher, guarded by row-level security
+  complete, replaceable snapshot tied to the signed-in teacher, guarded by row-level security. On every startup the local snapshot replaces the cloud copy (including a newer copy from another device), and is read back for verification
   (`src/lib/cloudBackup.ts`, `src/components/BackupMenu.tsx`, `supabase/migrations/`).
 - **File backup & restore** — JSON export/import of a teacher's whole dataset (`src/lib/backup.ts`).
 - **Teacher accounts** — Supabase Auth handles email + password, session restore, password reset and
@@ -183,7 +183,7 @@ What is in place behind those five rows:
 - **Shortcuts** — long-press the installed icon for **Attendance**, **Fees**, **Students** or **Hub**;
   `web+aadeeksha:` links do the same, opening a `.json` backup goes straight to the restore confirmation,
   and the Android share sheet fills "Add student" from a shared contact.
-- **Offline** — the service worker (`aadeeksha-v37`) precaches the app shell and serves it in
+- **Offline** — the service worker (`aadeeksha-v38`) precaches the app shell and serves it in
   aeroplane mode: navigations network-first, assets stale-while-revalidate, Supabase responses never cached,
   and old caches deleted on activate so nobody is pinned to the first version they loaded.
 - **Updates** — a deploy lands on the next launch with nothing reloading under a half-marked day.
@@ -231,7 +231,7 @@ works except accounts, cloud backup and the Student Hub — those say so plainly
 ## Privacy and security
 
 - The workspace is **local-first**: attendance, fees and student details never leave the phone unless the
-  teacher taps *Upload Backup* or downloads a JSON file.
+  app starts, the teacher taps *Upload Backup*, or downloads a JSON file.
 - Student access is decided by **row-level security** in Supabase, not by a hidden button. The Student
   Portal reads only the batch its own link belongs to.
 - Magic links are single-use, revocable, and removing a student revokes their links and device access.

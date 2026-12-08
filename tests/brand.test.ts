@@ -48,7 +48,7 @@ describe('Brand icons (BI)', () => {
     expect(sizes).toContain('192x192:any')
     expect(sizes).toContain('512x512:any')
     expect(sizes).toContain('512x512:maskable')
-    expect(read('index.html')).toContain('href="./apple-touch-icon-v19.png"')
+    expect(read('index.html')).toContain('href="./apple-touch-icon-v20.png"')
     // The old artwork is gone, not left behind to be picked up by an old manifest.
     for (const stale of ['favicon-anim-32-v13.png', 'icon-192-v10.png', 'apple-touch-icon-v10.png', 'icon-192-v14.png', 'apple-touch-icon-v14.png',
       'icon-192-v15.png', 'icon-512-v15.png', 'icon-maskable-512-v15.png', 'apple-touch-icon-v15.png',
@@ -90,18 +90,18 @@ describe('Brand icons (BI)', () => {
     const teacher = JSON.parse(read('public/manifest.webmanifest')).icons.map((i: { src: string }) => i.src)
     const portal = read('student-hub/index.html')
     expect(teacher.every((src: string) => /^icon-/.test(src))).toBe(true)
-    expect(portal).toContain('href="../student-apple-touch-icon-v19.png"')
+    expect(portal).toContain('href="../student-apple-touch-icon-v20.png"')
     // Nothing from the teacher set is reused as the student home-screen icon, and vice versa.
     for (const icon of teacher) expect(portal).not.toContain(`/${icon}"`)
-    for (const name of ['student-icon-192-v19.png', 'student-icon-512-v19.png', 'student-icon-maskable-512-v19.png', 'student-apple-touch-icon-v19.png']) {
+    for (const name of ['student-icon-192-v19.png', 'student-icon-512-v19.png', 'student-icon-maskable-512-v19.png', 'student-apple-touch-icon-v20.png']) {
       expect(has(`public/${name}`), name).toBe(true)
     }
   })
 
   it('BI-10 both sets of launcher shortcuts point to their full-name app icon', () => {
     for (const [path, icon] of [
-      ['public/manifest.webmanifest', 'icon-192-v19.png'],
-      ['student-hub/manifest.webmanifest', '../student-icon-192-v19.png'],
+      ['public/manifest.webmanifest', 'icon-192-v20.png'],
+      ['student-hub/manifest.webmanifest', '../student-icon-192-v20.png'],
     ]) {
       const manifest = JSON.parse(read(path))
       expect(manifest.shortcuts.length).toBeGreaterThan(0)
@@ -120,7 +120,7 @@ describe('Brand icons (BI)', () => {
     expect(read('public/favicon-cap-v1.svg')).toContain('viewBox="0 0 128 128"')
     for (const path of ['public/manifest.webmanifest', 'student-hub/manifest.webmanifest']) {
       const manifest = JSON.parse(read(path))
-      expect(manifest.icons.every((icon: {src: string}) => icon.src.includes('v19'))).toBe(true)
+      expect(manifest.icons.every((icon: {src: string}) => icon.src.includes('v20'))).toBe(true)
       expect(manifest.icons.some((icon: {src: string}) => icon.src.includes('favicon'))).toBe(false)
     }
   })

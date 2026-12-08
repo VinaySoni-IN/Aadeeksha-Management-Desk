@@ -7,7 +7,6 @@ The maskable master fits within Android's central 80% circle; the native adaptiv
 foreground is scaled for its central 66/108 circle. Launcher masks vary by device.
 """
 from pathlib import Path
-import math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -78,41 +77,44 @@ def tile(size, scale=1):
     return image
 
 
-# Android PWA maskable master: all artwork fits within the central 80% circle.
-maskable = tile(MASTER)
-maskable.resize((512, 512), R).save(PUBLIC / 'icon-maskable-512-v19.png')
-# Unmasked/shortcut and iOS icons use the full visible content, without the extra
-# 10% maskable safety margin. iOS adds its own corners; PWA any icons get alpha.
-visible = maskable.crop((102, 102, 922, 922))
+# Launcher artwork is square (1:1). A thin gold frame sits inside each
+# launcher's safe area; adaptive launchers may still mask it to a circle/squircle.
+def frame(image, bounds, radius, width):
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle(bounds, radius=radius, outline=(246, 198, 92, 255), width=width)
+
+# Any / iOS artwork retains the full badge, inset within a fine square frame.
+visible = tile(MASTER).crop((102, 102, 922, 922)).resize((MASTER, MASTER), R)
+frame(visible, (12, 12, MASTER-13, MASTER-13), 190, 7)
 for size in (192, 512):
     icon = visible.resize((size, size), R)
     corner = Image.new('L', (size * 4, size * 4))
     ImageDraw.Draw(corner).rounded_rectangle((0, 0, size*4-1, size*4-1), radius=round(size*4*.22), fill=255)
     icon.putalpha(corner.resize((size, size), R))
-    icon.save(PUBLIC / f'icon-{size}-v19.png')
-visible.resize((180, 180), R).save(PUBLIC / 'apple-touch-icon-v19.png')
-for name in ('icon-192', 'icon-512', 'icon-maskable-512', 'apple-touch-icon'):
-    (PUBLIC / f'student-{name}-v19.png').write_bytes((PUBLIC / f'{name}-v19.png').read_bytes())
-(ROOT / 'src/assets/logo-v19.png').write_bytes((PUBLIC / 'icon-512-v19.png').read_bytes())
-for app, icon in [('teacher-app-icon', 'icon-192'), ('student-hub-icon', 'student-icon-192')]:
-    (ROOT / f'docs/apps/{app}.png').write_bytes((PUBLIC / f'{icon}-v19.png').read_bytes())
+    icon.save(PUBLIC / f'icon-{size}-v20.png')
+visible.resize((180, 180), R).save(PUBLIC / 'apple-touch-icon-v20.png')
 
-# Adaptive foreground's safe circle (66/108) is 5/6 of the maskable circle (80%).
+# Maskable and adaptive launchers use a circular frame that survives common OS
+# masks. Keep the full artwork inside that frame without shrinking it.
+maskable = tile(MASTER)
+ImageDraw.Draw(maskable).ellipse((105, 105, 918, 918), outline=(246,198,92,255), width=6)
+maskable.resize((512, 512), R).save(PUBLIC / 'icon-maskable-512-v20.png')
+for name in ('icon-192', 'icon-512', 'icon-maskable-512', 'apple-touch-icon'):
+    (PUBLIC / f'student-{name}-v20.png').write_bytes((PUBLIC / f'{name}-v20.png').read_bytes())
+for app, icon in [('teacher-app-icon', 'icon-192'), ('student-hub-icon', 'student-icon-192')]:
+    (ROOT / f'docs/apps/{app}.png').write_bytes((PUBLIC / f'{icon}-v20.png').read_bytes())
+
 adaptive = tile(MASTER, scale=(66/108)/.8)
+radius = round(MASTER*(33/108)-5)
+c = MASTER//2
+ImageDraw.Draw(adaptive).ellipse((c-radius, c-radius, c+radius, c+radius), outline=(246,198,92,255), width=6)
 for density, legacy, native in [('mdpi',48,108), ('hdpi',72,162), ('xhdpi',96,216), ('xxhdpi',144,324), ('xxxhdpi',192,432)]:
     folder = RES / f'mipmap-{density}'
-    icon = Image.open(PUBLIC / 'icon-512-v19.png').resize((legacy, legacy), R)
+    icon = Image.open(PUBLIC / 'icon-512-v20.png').resize((legacy, legacy), R)
     icon.save(folder / 'ic_launcher.png')
     icon.save(folder / 'ic_launcher_round.png')
     adaptive.resize((native, native), R).save(folder / 'ic_launcher_foreground.png')
-for path in RES.glob('drawable*/splash.png'):
-    w, h = Image.open(path).size
-    splash = Image.new('RGBA', (w, h), '#071533')
-    icon = visible.resize((round(min(w, h)*.42),)*2, R)
-    splash.alpha_composite(icon, ((w-icon.width)//2, (h-icon.height)//2))
-    splash.convert('RGB').save(path)
 
-# Verify significant white/gold pixels remain in each platform's safe circle.
 for image, radius in [(maskable, .4), (adaptive, 33/108)]:
     rgb = np.asarray(image.convert('RGB'))
     red, green, blue = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
@@ -121,4 +123,4 @@ for image, radius in [(maskable, .4), (adaptive, 33/108)]:
     assert len(xs), 'No badge artwork detected'
     max_radius = np.hypot(xs + .5 - MASTER/2, ys + .5 - MASTER/2).max() / MASTER
     assert max_radius <= radius, f'Artwork extends outside safe circle: {max_radius:.4f} > {radius:.4f}'
-print('Rendered v19 launcher artwork and checked maskable/adaptive safe areas.')
+print('Rendered v20 square launcher artwork and checked maskable/adaptive safe areas.')

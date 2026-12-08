@@ -437,13 +437,13 @@ h3 { margin: 0; font-size: 19px; line-height: 1.25; font-weight: 600; }
   z-index: 20;
   max-width: min(90vw, 420px);
   padding: 11px 16px;
-  border: 1px solid rgba(255,255,255,.18);
-  border-radius: 999px;
-  background: rgba(9,21,50,.96);
+  border: 1px solid rgba(94,242,176,.5);
+  border-radius: 18px;
+  background: rgba(16,38,75,.98);
   box-shadow: 0 14px 40px -12px rgba(0,0,0,.9);
   color: #fff;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
   opacity: 0;
   transform: translate(-50%, 18px);
   pointer-events: none;

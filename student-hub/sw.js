@@ -10,7 +10,7 @@
 
 'use strict'
 
-const ICON = '../student-icon-192-v19.png'
+const ICON = '../student-icon-192-v20.png'
 // Android draws the left-hand status-bar icon as a silhouette: it must be white on transparent,
 // otherwise the coloured tile collapses into a plain square.
 const BADGE = '../student-notify-badge-96-v2.png'
@@ -55,8 +55,8 @@ self.addEventListener('push', (event) => {
     payload = {}
   }
 
-  const title = clean(payload.title, 90) || 'Aadeeksha'
-  const body = clean(payload.body, 200) || 'Something new from your teacher.'
+  const title = clean(payload.title, 90) || '📣 Aadeeksha update'
+  const body = clean(payload.body, 200) || 'Your teacher has an update. Tap to open Student Hub!'
   const tag = clean(payload.tag, 60) || 'student-hub'
   const url = safeUrl(payload.url)
 

@@ -1,7 +1,6 @@
-/* Manual cloud Backup & Restore.
+/* Cloud Backup & Restore.
 
-   Local storage is the source of truth. Nothing in this module runs in the background: the only network
-   calls are `uploadCloudBackup()` and `fetchCloudBackup()`, both started by an explicit tap. The cloud
+   Local storage is the source of truth. Startup and manual uploads use the same authenticated RPC. The cloud
    stores one replaceable envelope per authenticated teacher in `public.cloud_backups`; `auth.uid()` and
    RLS decide whose row it is, never a user id supplied by the UI.
 
@@ -172,6 +171,28 @@ export async function uploadCloudBackup(teacher: Teacher, state: State): Promise
   if (error) throw new Error(cloudMessage(error, 'Could not upload the backup. Try again.'))
   const savedAt = typeof data === 'string' ? data : envelope.savedAt
   return { savedAt, students: countStudents(envelope.state), payments: countPayments(envelope.state) }
+}
+
+/** Compare JSON values independent of PostgreSQL jsonb key ordering. */
+function canonical(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`
+  if (isObj(value)) return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`).join(',')}}`
+  return JSON.stringify(value) ?? 'null'
+}
+
+/** Upload and read back the exact snapshot. A successful write alone is not verification. */
+export async function uploadVerifiedCloudBackup(teacher: Teacher, state: State): Promise<Pick<CloudBackupSummary, 'savedAt' | 'students' | 'payments'>> {
+  const userId = await verifiedUserId(teacher)
+  const envelope = buildEnvelope({ ...teacher, id: userId }, state)
+  const { data, error } = await sb().rpc('save_my_backup', { p_doc: envelope, p_client: clientId })
+  if (error) throw new Error(cloudMessage(error, 'Could not upload the backup. Try again.'))
+  const result = await sb().rpc('read_my_backup')
+  if (result.error) throw new Error('Backup uploaded, but verification failed. Please try again.')
+  const rows = Array.isArray(result.data) ? result.data : result.data ? [result.data] : []
+  let doc = (rows[0] as { doc?: unknown } | undefined)?.doc
+  if (typeof doc === 'string') { try { doc = JSON.parse(doc) } catch { doc = null } }
+  if (!doc || canonical(JSON.parse(JSON.stringify(doc))) !== canonical(JSON.parse(JSON.stringify(envelope)))) throw new Error('Backup uploaded, but the cloud copy could not be verified. Please try again.')
+  return { savedAt: typeof data === 'string' ? data : envelope.savedAt, students: countStudents(envelope.state), payments: countPayments(envelope.state) }
 }
 
 function parseEnvelope(raw: unknown, userId: string, updatedAt: string): CloudBackupSummary {

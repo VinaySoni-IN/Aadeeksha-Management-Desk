@@ -240,8 +240,8 @@ Deno.serve(async (req: Request) => {
     batch = meeting.batch_name
     const title = String(meeting.meeting_title ?? meeting.topic ?? 'Live class')
     push = {
-      title: `Live now · ${batch}`,
-      body: `${title} — tap to join`,
+      title: `🔴 Class is LIVE · ${batch}`,
+      body: `${title} is happening now. Tap to join!`,
       url: './?open=live',
       tag: `live-${meeting.id}`,
     }
@@ -258,8 +258,8 @@ Deno.serve(async (req: Request) => {
     teacherId = note.teacher_id
     batch = note.batch_name
     push = {
-      title: `New note · ${note.subject || 'General'}`,
-      body: String(note.title ?? 'New study material'),
+      title: `📚 New study material · ${note.subject || 'General'}`,
+      body: `${String(note.title ?? 'New study material')} — tap to open!`,
       url: './?open=notes',
       tag: `note-${note.id}`,
     }

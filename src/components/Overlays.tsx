@@ -41,7 +41,7 @@ export function Toast({ message }: { message: string | null }) {
             initial={{ y: 20, opacity: 0, scale: 0.9 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 10, opacity: 0, scale: 0.95 }}
-            className="glass rounded-full px-5 py-2.5 text-[13.5px] font-medium"
+            role="status" aria-live="polite" className="glass rounded-2xl border border-present/50 bg-[#10264b]/95 px-5 py-3 text-[14px] font-semibold text-white shadow-[0_10px_35px_rgba(0,0,0,.55)]"
           >
             <span className="relative z-10">{message}</span>
           </motion.div>
