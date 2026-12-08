@@ -96,9 +96,11 @@ describe('Welcome-back backup reminder (BN)', () => {
     const teacher = cachedTeacher()!
 
     render(<App />)
+    await screen.findByText(/Backup verified/)
+    expect(fakeBackupFor(teacher.id)).not.toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Close backup menu' }))
     const dialog = await screen.findByRole('dialog', { name: /Back up this class/i }, { timeout: 4000 })
     expect(dialog.textContent).toContain('You were away for 7 hours')
-    expect(fakeBackupFor(teacher.id)).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: /Back up now/i }))
     expect((await screen.findAllByText(/Backup uploaded/)).length).toBeGreaterThan(0)
@@ -122,6 +124,8 @@ describe('Welcome-back backup reminder (BN)', () => {
     writeStamp(seenKey(TEACHER.id), Date.now() - 8 * HOUR)
     localStorage.removeItem(nudgedKey(TEACHER.id))
     const second = render(<App />)
+    await screen.findByText(/Backup verified/)
+    fireEvent.click(screen.getByRole('button', { name: 'Close backup menu' }))
     const dialog = await screen.findByRole('dialog', { name: /Back up this class/i }, { timeout: 4000 })
     fireEvent.click(dialog.parentElement as HTMLElement)
     await waitFor(() => expect(screen.queryByRole('dialog', { name: /Back up this class/i })).toBeNull())
@@ -141,13 +145,16 @@ describe('Welcome-back backup reminder (BN)', () => {
     const rpc = vi.spyOn(fakeCloud, 'rpc')
 
     render(<App />)
+    await screen.findByText(/Backup verified/)
+    fireEvent.click(screen.getByRole('button', { name: 'Close backup menu' }))
+    rpc.mockClear() // Exclude the requested startup backup.
     const dialog = await screen.findByRole('dialog', { name: /Back up this class/i }, { timeout: 4000 })
-    // Appearing is a local decision over stored timestamps: no request, no session call, no upload.
+    // The reminder itself is still purely local.
     expect(rpc).not.toHaveBeenCalled()
 
     fireEvent.click(dialog.parentElement as HTMLElement)
     await waitFor(() => expect(screen.queryByRole('dialog', { name: /Back up this class/i })).toBeNull(), { timeout: 2000 })
     expect(rpc).not.toHaveBeenCalled()
-    expect(fakeBackupFor(TEACHER.id)).toBeNull()
+    expect(fakeBackupFor(TEACHER.id)).not.toBeNull()
   })
 })

@@ -10,7 +10,7 @@ serves, copied into a native shell, so there is one codebase and one set of fixe
 | Native shell | `android/` (Capacitor 7, package `com.vinaysoni.coachingsathi`) |
 | Capacitor settings | `capacitor.config.ts` (`webDir: dist`, `androidScheme: https`) |
 | Web bundle | `dist/`, copied in by `npx cap sync android` — never committed |
-| Launcher icons and splash | `android/app/src/main/res/mipmap-*` and `drawable-*`, rendered from the Teacher App icon (`public/icon-512-v19.png`): legacy launcher and round at every density, an adaptive foreground that carries the full name and mark on navy within the launcher safe zone, and the splash on the navy field; regenerate with `python scripts/render-brand-icons.py` (requires Pillow and NumPy) whenever the icon changes |
+| Launcher icons and splash | `android/app/src/main/res/mipmap-*` and `drawable-*`, rendered from the Teacher App icon (`public/icon-512-v20.png`): legacy launcher and round at every density, an adaptive foreground that carries the full name and mark on navy within the launcher safe zone, and the splash on the navy field; regenerate with `python scripts/render-brand-icons.py` (requires Pillow and NumPy) whenever the icon changes |
 | Build recipe | `.github/workflows/android.yml` |
 
 The APK is **not** a separate app with its own features: attendance, fees, invoices, reports, Hub links and
