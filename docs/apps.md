@@ -60,8 +60,8 @@ installs the other.
 | File | What it is |
 | --- | --- |
 | `banner.png` | The Aadeeksha banner used at the top of this page and of the README: 1600 × 640, quantised to a 160-colour palette (about 380 KB) so the README still opens on 3G |
-| `teacher-app-icon.png` | `public/icon-192-v20.png`, copied unchanged — the icon the Teacher App installs with |
-| `student-hub-icon.png` | `public/student-icon-192-v20.png`, copied unchanged — the icon the Student Hub installs with |
+| `teacher-app-icon.png` | `public/icon-192-v21.png`, copied unchanged — the icon the Teacher App installs with |
+| `student-hub-icon.png` | `public/student-icon-192-v21.png`, copied unchanged — the icon the Student Hub installs with |
 | `open-app.png` | The gold **Open Aadeeksha** button in the README (navy label on the brand gold, drawn chevron, not a typed glyph). Rendered at 2× and displayed at 53 px high. |
 
 Neither icon is redrawn or recoloured: they are the same files the two apps use for their Home Screen icons.

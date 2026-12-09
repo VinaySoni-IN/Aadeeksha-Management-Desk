@@ -77,40 +77,39 @@ def tile(size, scale=1):
     return image
 
 
-# Launcher artwork is square (1:1). A thin gold frame sits inside each
-# launcher's safe area; adaptive launchers may still mask it to a circle/squircle.
-def frame(image, bounds, radius, width):
-    draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle(bounds, radius=radius, outline=(246, 198, 92, 255), width=width)
+# Any icons have a smooth, continuous-corner squircle, with no outline or
+# inner plate. Supersampling the alpha mask keeps the edges crisp at each size.
+def squircle_mask(size):
+    supersample = 4
+    n = size * supersample
+    y, x = np.mgrid[0:n, 0:n]
+    x = np.abs((x + .5 - n / 2) / (n / 2))
+    y = np.abs((y + .5 - n / 2) / (n / 2))
+    inside = (x**4.4 + y**4.4 <= 1).astype(np.uint8) * 255
+    return Image.fromarray(inside, 'L').resize((size, size), R)
 
-# Any / iOS artwork retains the full badge, inset within a fine square frame.
+# Full-bleed source for iOS: iOS itself applies its native continuous-corner
+# mask. Baking transparent corners into an Apple touch icon produces a halo.
 visible = tile(MASTER).crop((102, 102, 922, 922)).resize((MASTER, MASTER), R)
-frame(visible, (12, 12, MASTER-13, MASTER-13), 190, 7)
 for size in (192, 512):
     icon = visible.resize((size, size), R)
-    corner = Image.new('L', (size * 4, size * 4))
-    ImageDraw.Draw(corner).rounded_rectangle((0, 0, size*4-1, size*4-1), radius=round(size*4*.22), fill=255)
-    icon.putalpha(corner.resize((size, size), R))
-    icon.save(PUBLIC / f'icon-{size}-v20.png')
-visible.resize((180, 180), R).save(PUBLIC / 'apple-touch-icon-v20.png')
+    icon.putalpha(squircle_mask(size))
+    icon.save(PUBLIC / f'icon-{size}-v21.png')
+visible.resize((180, 180), R).save(PUBLIC / 'apple-touch-icon-v21.png')
 
-# Maskable and adaptive launchers use a circular frame that survives common OS
-# masks. Keep the full artwork inside that frame without shrinking it.
+# The maskable and Android adaptive masters must remain full bleed: each device
+# applies its own shape. Artwork sits within the OS safe circle; no ring is drawn.
 maskable = tile(MASTER)
-ImageDraw.Draw(maskable).ellipse((105, 105, 918, 918), outline=(246,198,92,255), width=6)
-maskable.resize((512, 512), R).save(PUBLIC / 'icon-maskable-512-v20.png')
+maskable.resize((512, 512), R).save(PUBLIC / 'icon-maskable-512-v21.png')
 for name in ('icon-192', 'icon-512', 'icon-maskable-512', 'apple-touch-icon'):
-    (PUBLIC / f'student-{name}-v20.png').write_bytes((PUBLIC / f'{name}-v20.png').read_bytes())
+    (PUBLIC / f'student-{name}-v21.png').write_bytes((PUBLIC / f'{name}-v21.png').read_bytes())
 for app, icon in [('teacher-app-icon', 'icon-192'), ('student-hub-icon', 'student-icon-192')]:
-    (ROOT / f'docs/apps/{app}.png').write_bytes((PUBLIC / f'{icon}-v20.png').read_bytes())
+    (ROOT / f'docs/apps/{app}.png').write_bytes((PUBLIC / f'{icon}-v21.png').read_bytes())
 
 adaptive = tile(MASTER, scale=(66/108)/.8)
-radius = round(MASTER*(33/108)-5)
-c = MASTER//2
-ImageDraw.Draw(adaptive).ellipse((c-radius, c-radius, c+radius, c+radius), outline=(246,198,92,255), width=6)
 for density, legacy, native in [('mdpi',48,108), ('hdpi',72,162), ('xhdpi',96,216), ('xxhdpi',144,324), ('xxxhdpi',192,432)]:
     folder = RES / f'mipmap-{density}'
-    icon = Image.open(PUBLIC / 'icon-512-v20.png').resize((legacy, legacy), R)
+    icon = Image.open(PUBLIC / 'icon-512-v21.png').resize((legacy, legacy), R)
     icon.save(folder / 'ic_launcher.png')
     icon.save(folder / 'ic_launcher_round.png')
     adaptive.resize((native, native), R).save(folder / 'ic_launcher_foreground.png')
@@ -123,4 +122,4 @@ for image, radius in [(maskable, .4), (adaptive, 33/108)]:
     assert len(xs), 'No badge artwork detected'
     max_radius = np.hypot(xs + .5 - MASTER/2, ys + .5 - MASTER/2).max() / MASTER
     assert max_radius <= radius, f'Artwork extends outside safe circle: {max_radius:.4f} > {radius:.4f}'
-print('Rendered v20 square launcher artwork and checked maskable/adaptive safe areas.')
+print('Rendered v21 continuous-corner launcher artwork and checked maskable/adaptive safe areas.')
