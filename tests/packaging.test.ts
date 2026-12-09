@@ -15,14 +15,14 @@ function pngColourType(path: string) {
 }
 
 const ICONS = [
-  'public/icon-192-v20.png',
-  'public/icon-512-v20.png',
-  'public/icon-maskable-512-v20.png',
-  'public/apple-touch-icon-v20.png',
-  'public/student-icon-192-v20.png',
-  'public/student-icon-512-v20.png',
-  'public/student-icon-maskable-512-v20.png',
-  'public/student-apple-touch-icon-v20.png',
+  'public/icon-192-v21.png',
+  'public/icon-512-v21.png',
+  'public/icon-maskable-512-v21.png',
+  'public/apple-touch-icon-v21.png',
+  'public/student-icon-192-v21.png',
+  'public/student-icon-512-v21.png',
+  'public/student-icon-maskable-512-v21.png',
+  'public/student-apple-touch-icon-v21.png',
 ]
 
 describe('Product packaging (PP)', () => {
@@ -130,8 +130,8 @@ describe('Product packaging (PP)', () => {
 
     // Both Home Screen icons are the files the two apps install with, copied unchanged.
     const icons: [string, string][] = [
-      ['docs/apps/teacher-app-icon.png', 'public/icon-192-v20.png'],
-      ['docs/apps/student-hub-icon.png', 'public/student-icon-192-v20.png'],
+      ['docs/apps/teacher-app-icon.png', 'public/icon-192-v21.png'],
+      ['docs/apps/student-hub-icon.png', 'public/student-icon-192-v21.png'],
     ]
     for (const [shown, shipped] of icons) {
       expect(has(shipped), shown).toBe(true)
@@ -187,8 +187,8 @@ describe('Installable PWA (PWA)', () => {
   it('PWA-02 the icons are transparent at the corner and opaque in the middle', () => {
     // Decoding a 512px PNG in a unit test is not worth it: assert the alpha byte of the corner
     // and centre pixels through the same IDAT the browser reads. See tests/helpers below.
-    const { alphaAt } = decodePng('public/icon-192-v20.png')
-    const { width, height } = pngColourType('public/icon-192-v20.png')
+    const { alphaAt } = decodePng('public/icon-192-v21.png')
+    const { width, height } = pngColourType('public/icon-192-v21.png')
     expect(alphaAt(0, 0)).toBe(0)
     expect(alphaAt(width - 1, 0)).toBe(0)
     expect(alphaAt(0, height - 1)).toBe(0)
@@ -196,26 +196,37 @@ describe('Installable PWA (PWA)', () => {
     expect(alphaAt(Math.floor(width / 2), Math.floor(height / 2))).toBe(255)
   })
 
-  it('PWA-02b launcher icons stay square and have a thin gold frame', () => {
+  it('PWA-02b icons have smooth rounded-square corners and no added outline', () => {
     for (const path of ICONS) {
       const { width, height } = pngColourType(path)
       expect(width, path).toBe(height)
     }
+    const icon = decodePng('public/icon-512-v21.png')
+    // Rounded corners, opaque sides and middle: a squircle, not a circle.
+    expect(icon.alphaAt(0, 0)).toBe(0)
+    expect(icon.alphaAt(256, 0)).toBe(255)
+    expect(icon.alphaAt(0, 256)).toBe(255)
+    expect(icon.alphaAt(50, 50)).toBe(255)
+    // The high-resolution corner is antialiased, not a jagged cutout.
+    expect(icon.alphaAt(37, 37)).toBeGreaterThan(0)
+    expect(icon.alphaAt(37, 37)).toBeLessThan(255)
+    // iOS receives a full-bleed tile and applies its own native rounded mask.
+    expect(decodePng('public/apple-touch-icon-v21.png').alphaAt(0, 0)).toBe(255)
+    // Sample the former frame/ring locations in all variants: navy, not gold.
     for (const [path, x, y] of [
-      ['public/icon-512-v20.png', 256, 7],
-      ['public/icon-maskable-512-v20.png', 256, 54],
+      ['public/icon-512-v21.png', 256, 7],
+      ['public/icon-maskable-512-v21.png', 256, 54],
       ['android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png', 216, 86],
     ] as const) {
       const [r, g, b] = decodePng(path).rgbAt(x, y)
-      expect(r, path).toBeGreaterThan(160)
-      expect(g, path).toBeGreaterThan(120)
-      expect(b, path).toBeLessThan(120)
+      expect(b, path).toBeGreaterThan(r)
+      expect(b, path).toBeGreaterThan(g)
     }
   })
 
   it('PWA-02a the full-bleed artwork fits inside the maskable and adaptive safe circles', () => {
     for (const [path, radius] of [
-      ['public/icon-maskable-512-v20.png', 0.4],
+      ['public/icon-maskable-512-v21.png', 0.4],
       ['android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png', 33 / 108],
     ] as const) {
       const img = decodePng(path)
@@ -227,9 +238,7 @@ describe('Installable PWA (PWA)', () => {
         const [r, g, b] = img.rgbAt(x, y)
         if ((r > 165 && g > 125 && b < 105) || (r > 185 && g > 185 && b > 185)) {
           const distance = Math.hypot(x + .5 - img.width / 2, y + .5 - img.height / 2) / img.width
-          // Exclude the new outer frame when checking artwork size, so the frame
-          // cannot hide cropped or undersized lettering.
-          if (distance < radius - .008) { xs.push(x); ys.push(y) }
+          xs.push(x); ys.push(y)
           maxRadius = Math.max(maxRadius, distance)
         }
       }
@@ -273,8 +282,8 @@ describe('Installable PWA (PWA)', () => {
   })
 
   it('PWA-05 both pages bust the manifest cache when the manifest changes', () => {
-    expect(read('index.html')).toContain('manifest.webmanifest?v=22')
-    expect(read('student-hub/index.html')).toContain('manifest.webmanifest?v=7')
+    expect(read('index.html')).toContain('manifest.webmanifest?v=23')
+    expect(read('student-hub/index.html')).toContain('manifest.webmanifest?v=8')
   })
 })
 
