@@ -65,7 +65,7 @@ export default function AuthScreen({ onAuth, note }: { onAuth: (t: Teacher, seed
         <div className="relative z-10">
           <div className="mb-5">
             <img src={onboardingBanner} alt="" width={2536} height={563}
-              className="mx-auto block h-auto w-full max-w-[330px] object-contain object-center"
+              className="mx-auto block h-auto w-full max-w-[330px] rounded-xl object-contain object-center"
             />
             <h1 className="sr-only">Aadeeksha</h1>
             <p className="mt-3 text-center text-[14px] font-semibold leading-snug text-white/80">{mode === 'up' ? 'Create your teacher account' : mode === 'reset' ? 'Reset your password' : 'Teacher sign in'}</p>
