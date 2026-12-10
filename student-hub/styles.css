@@ -518,6 +518,7 @@ h3 { margin: 0; font-size: 19px; line-height: 1.25; font-weight: 600; }
   max-width: 330px;
   height: auto;
   margin: 0 auto 16px;
+  border-radius: 12px;
   object-fit: contain;
   object-position: center;
 }
