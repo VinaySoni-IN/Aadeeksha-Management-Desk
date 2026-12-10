@@ -9,26 +9,24 @@ be up to a minute late (longer during an outage). Push-service acceptance is not
 
 ## Production setup (required; merging the frontend alone does not activate start reminders)
 
-1. Apply `20261210120000_scheduled_class_alerts.sql` to the correct Supabase project. It queues future
-   existing meetings and creates service-role-only claim/finish RPCs; no RLS policies are loosened.
-2. Deploy the updated `notify-students` edge function with JWT verification **off**. It validates
-   teacher tokens itself, and the scheduler path requires a separate long random secret. Keep the
-   existing VAPID key pair: replacing it would invalidate existing phone subscriptions.
-3. Set `SCHEDULED_ALERTS_SECRET` on the edge function to a freshly generated random secret. Store the
-   same secret in Supabase Vault as `scheduled_alerts_secret`, and the full HTTPS function URL in Vault
-   as `scheduled_alerts_url`. Never commit or print the secret, or use the service-role key for this.
-4. Enable `pg_cron` and `pg_net` on the project, then run the following as a database administrator:
+1. Apply `20261210120000_scheduled_class_alerts.sql`, `20261210130000_scheduled_alert_auth.sql`,
+   `20261210140000_scheduled_alert_due_index.sql` and
+   `20261210150000_scheduled_alert_signed_tokens.sql`. These queue future classes and limit queue and
+   secret-validation RPC access to the service role; no student RLS policies are loosened.
+2. Deploy `notify-students` with JWT verification **off**. It validates teacher tokens itself and the
+   scheduler path checks its own secret via a service-role-only RPC. Preserve the VAPID key pair.
+3. Enable `pg_cron` and `pg_net`, and create the `scheduled_alerts_secret` (a random 32-byte value,
+   hex encoded) and `scheduled_alerts_url` (the full HTTPS function URL) in Supabase Vault. Generate
+   the secret inside the database; never print it, commit it or use the service-role key instead.
+   Never rotate it inadvertently while re-running setup. The secret is read only inside the database
+   by the scheduler and the service-role-only validation RPC; it is not a frontend or Edge Function setting.
+4. Check that no job named `scheduled-class-alerts` already exists, then run
+   `supabase/scheduled_alerts_cron.sql` as a database administrator.
 
-```sql
-select cron.schedule('scheduled-class-alerts', '* * * * *', $job$
-  select net.http_post(
-    url := (select decrypted_secret from vault.decrypted_secrets where name = 'scheduled_alerts_url' limit 1),
-    headers := jsonb_build_object('Content-Type', 'application/json', 'x-scheduler-secret',
-      (select decrypted_secret from vault.decrypted_secrets where name = 'scheduled_alerts_secret' limit 1)),
-    body := '{"kind":"dispatch-due"}'::jsonb
-  );
-$job$);
-```
+The scheduler checks for due work each minute but invokes the Edge Function only when work is due.
+It prunes this job's run history after three days and expired queue rows after seven days to limit
+storage usage. `pg_net` temporarily holds a signed minute-scoped proof (not the Vault secret) in
+its request queue; a proof expires after at most two minutes and can only request processing already-due jobs.
 
 Do not schedule a second job with the same purpose. Confirm the scheduler and pg_net response logs
 without exposing secrets, then run an end-to-end test with a consenting student phone and a future
