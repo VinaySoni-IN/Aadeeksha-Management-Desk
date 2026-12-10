@@ -4,6 +4,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent, cleanup, waitFor, within } from '@testing-library/react'
 import App from '../src/App'
 import { lastSeenLabel, linkStateOf, magicLinkUrl } from '../src/lib/studentHub'
+import * as hubLib from '../src/lib/studentHub'
 import { sb } from '../src/lib/cloud'
 import { dataKeyFor } from '../src/lib/auth'
 import { seedJson } from '../src/lib/store'
@@ -162,6 +163,22 @@ describe('Students-Hub Manager (SH)', () => {
     fireEvent.click(screen.getByRole('button', { name: /Schedule class/ }))
     expect(await screen.findByText(/valid http/i)).toBeTruthy()
     expect(fakeMeetingFor('t1')).toBeNull()
+  })
+
+  it('saves an exact quarter-hour schedule and announces it to the batch', async () => {
+    const notify = vi.spyOn(hubLib, 'notifyStudentAlerts').mockResolvedValue({ ok: true, sent: 1, pruned: 0 })
+    await openHub()
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    tomorrow.setHours(20, 45, 0, 0)
+    setStart(tomorrow)
+    expect(startMinute()).toBe(45)
+    fireEvent.change(screen.getByLabelText('Class title'), { target: { value: 'Quarter-hour lesson' } })
+    fireEvent.change(screen.getByLabelText('Meeting link'), { target: { value: 'https://meet.google.com/abc-defg-hij' } })
+    fireEvent.click(screen.getByRole('button', { name: /Schedule class/ }))
+    await waitFor(() => expect(notify).toHaveBeenCalledWith('scheduled', expect.any(String)))
+    expect(new Date(fakeMeetingFor('t1')!.scheduled_start).getMinutes()).toBe(45)
+    expect((await screen.findAllByText(/alerts sent to 1 phone/)).length).toBeGreaterThan(0)
   })
 
   it('SH-06 converts hours to minutes through the unit toggle and saves expires_at', async () => {

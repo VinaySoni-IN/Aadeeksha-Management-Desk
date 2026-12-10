@@ -1,7 +1,7 @@
 // notify-students — Web Push fan-out for the Student Hub.
 //
-// The teacher app calls this straight after it publishes a live class or a new note:
-//   POST /functions/v1/notify-students   { "kind": "live" | "note", "id": "<uuid>" }
+// The teacher app calls this after a class is scheduled, goes live, or a new note is published:
+//   POST /functions/v1/notify-students   { "kind": "live" | "scheduled" | "note", "id": "<uuid>" }
 //   Authorization: Bearer <teacher access token>
 //
 // The function never trusts the caller for scope. It loads the row it was told about, proves the
@@ -16,6 +16,12 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 
 const enc = new TextEncoder()
 
+function cleanNotificationText(value: unknown, limit: number): string {
+  // Explicitly remove control characters from teacher-provided titles before displaying a push.
+  // eslint-disable-next-line no-control-regex
+  return String(value ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, limit)
+}
+
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -27,7 +33,7 @@ const json = (body: unknown, status = 200) =>
 
 /* ---------------------------------------------------------------- base64url helpers */
 
-function b64uToBytes(value: string): Uint8Array {
+function b64uToBytes(value: string): Uint8Array<ArrayBuffer> {
   const normalised = value.replace(/-/g, '+').replace(/_/g, '/')
   const padded = normalised + '='.repeat((4 - (normalised.length % 4)) % 4)
   const raw = atob(padded)
@@ -36,13 +42,13 @@ function b64uToBytes(value: string): Uint8Array {
   return out
 }
 
-function bytesToB64u(bytes: Uint8Array): string {
+function bytesToB64u(bytes: Uint8Array<ArrayBuffer>): string {
   let raw = ''
   for (const byte of bytes) raw += String.fromCharCode(byte)
   return btoa(raw).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 
-function concat(...parts: Uint8Array[]): Uint8Array {
+function concat(...parts: Uint8Array<ArrayBuffer>[]): Uint8Array<ArrayBuffer> {
   const total = parts.reduce((sum, part) => sum + part.length, 0)
   const out = new Uint8Array(total)
   let offset = 0
@@ -56,11 +62,11 @@ function concat(...parts: Uint8Array[]): Uint8Array {
 /* ---------------------------------------------------------------- RFC 8291 payload encryption */
 
 async function hkdf(
-  salt: Uint8Array,
-  ikm: Uint8Array,
-  info: Uint8Array,
+  salt: Uint8Array<ArrayBuffer>,
+  ikm: Uint8Array<ArrayBuffer>,
+  info: Uint8Array<ArrayBuffer>,
   length: number,
-): Promise<Uint8Array> {
+): Promise<Uint8Array<ArrayBuffer>> {
   const key = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits'])
   const bits = await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, key, length * 8)
   return new Uint8Array(bits)
@@ -68,10 +74,10 @@ async function hkdf(
 
 /** aes128gcm body: salt(16) | rs(4) | idlen(1) | as_public(65) | ciphertext. */
 async function encryptPayload(
-  payload: Uint8Array,
+  payload: Uint8Array<ArrayBuffer>,
   p256dh: string,
   authSecret: string,
-): Promise<Uint8Array> {
+): Promise<Uint8Array<ArrayBuffer>> {
   const uaPublic = b64uToBytes(p256dh)
   const auth = b64uToBytes(authSecret)
   if (uaPublic.length !== 65) throw new Error('bad-p256dh')
@@ -149,7 +155,7 @@ type Sub = {
 
 type PushBody = { title: string; body: string; url: string; tag: string }
 
-async function sendOne(sub: Sub, body: PushBody, key: CryptoKey, subject: string, publicKey: string) {
+async function sendOne(sub: Sub, body: PushBody, key: CryptoKey, subject: string, publicKey: string, ttl: number) {
   const payload = enc.encode(JSON.stringify(body))
   const encrypted = await encryptPayload(payload, sub.p256dh, sub.auth)
   const response = await fetch(sub.endpoint, {
@@ -157,7 +163,7 @@ async function sendOne(sub: Sub, body: PushBody, key: CryptoKey, subject: string
     headers: {
       'Content-Type': 'application/octet-stream',
       'Content-Encoding': 'aes128gcm',
-      TTL: '86400',
+      TTL: String(ttl),
       Urgency: 'high',
       Authorization: await vapidHeader(sub.endpoint, key, subject, publicKey),
     },
@@ -168,58 +174,17 @@ async function sendOne(sub: Sub, body: PushBody, key: CryptoKey, subject: string
 
 /* ---------------------------------------------------------------- request handling */
 
-Deno.serve(async (req: Request) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
+const createAdmin = (url: string, key: string) => createClient(url, key, { auth: { persistSession: false } })
+type Admin = ReturnType<typeof createAdmin>
+type Announcement = 'live' | 'scheduled' | 'note'
 
-  const publicKey = Deno.env.get('VAPID_PUBLIC_KEY') ?? ''
-  const privateKey = Deno.env.get('VAPID_PRIVATE_KEY') ?? ''
-  const subject = Deno.env.get('VAPID_SUBJECT') ?? ''
-
-  if (req.method === 'GET') {
-    return json({
-      ok: true,
-      function: 'notify-students',
-      // Never the values: only whether the deploy has what it needs.
-      vapid: { public: publicKey.length > 80, private: privateKey.length > 30, subject: subject.length > 5 },
-    })
-  }
-
-  if (req.method !== 'POST') return json({ error: 'method-not-allowed' }, 405)
-
-  if (!publicKey || !privateKey || !subject) {
-    return json({ error: 'push-not-configured', message: 'VAPID secrets are missing on this project.' }, 500)
-  }
-
-  const url = Deno.env.get('SUPABASE_URL') ?? ''
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-  if (!url || !serviceKey) return json({ error: 'server-misconfigured' }, 500)
-
-  const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '').trim()
-  if (!token) return json({ error: 'not-signed-in', message: 'Sign in again to send alerts.' }, 401)
-
-  const admin = createClient(url, serviceKey, { auth: { persistSession: false } })
-
-  const { data: userData, error: userError } = await admin.auth.getUser(token)
-  if (userError || !userData?.user) {
-    return json({ error: 'not-signed-in', message: 'Sign in again to send alerts.' }, 401)
-  }
-
-  let body: { kind?: string; id?: string }
-  try {
-    body = await req.json()
-  } catch {
-    return json({ error: 'bad-json' }, 400)
-  }
-
-  const kind = body.kind === 'note' ? 'note' : body.kind === 'live' ? 'live' : ''
-  const id = typeof body.id === 'string' ? body.id : ''
-  if (!kind || !id) return json({ error: 'bad-request', message: 'kind and id are required.' }, 400)
-
+async function announce(admin: Admin, teacherIdFromAuth: string, kind: Announcement, id: string, publicKey: string, privateKey: string, subject: string, timeZone = '', expectedStart = ''): Promise<Response> {
   let teacherId = ''
   let batch = ''
   let push: PushBody
+  let expiresAt: number | null = null
 
-  if (kind === 'live') {
+  if (kind === 'live' || kind === 'scheduled') {
     const { data: meeting, error } = await admin
       .from('live_meetings')
       .select('id, teacher_id, batch_name, meeting_title, topic, teacher_name, scheduled_start, expires_at, status')
@@ -227,21 +192,41 @@ Deno.serve(async (req: Request) => {
       .maybeSingle()
     if (error) return json({ error: 'lookup-failed', message: error.message }, 500)
     if (!meeting) return json({ error: 'not-found' }, 404)
-    if (meeting.teacher_id !== userData.user.id) return json({ error: 'not-your-class' }, 403)
+    if (meeting.teacher_id !== teacherIdFromAuth) return json({ error: 'not-your-class' }, 403)
 
-    const { data: state } = await admin.rpc('student_hub_meeting_state', {
+    const { data: state, error: stateError } = await admin.rpc('student_hub_meeting_state', {
       p_scheduled_start: meeting.scheduled_start,
       p_expires_at: meeting.expires_at,
       p_status: meeting.status,
     })
-    if (state !== 'live') return json({ ok: true, sent: 0, skipped: 'not-live' })
+    if (stateError) return json({ error: 'state-lookup-failed', message: 'Could not check class status.' }, 500)
+    if (expectedStart && new Date(meeting.scheduled_start).getTime() !== new Date(expectedStart).getTime()) {
+      return json({ ok: true, sent: 0, skipped: 'rescheduled' })
+    }
+    if (state !== kind) return json({ ok: true, sent: 0, skipped: state === 'ended' ? 'ended' : 'not-' + kind })
 
     teacherId = meeting.teacher_id
     batch = meeting.batch_name
-    const title = String(meeting.meeting_title ?? meeting.topic ?? 'Live class')
-    push = {
-      title: `🔴 Class is LIVE · ${batch}`,
-      body: `${title} is happening now. Tap to join!`,
+    const title = cleanNotificationText(meeting.meeting_title ?? meeting.topic ?? 'Live class', 80)
+    expiresAt = Date.parse(kind === 'scheduled' ? meeting.scheduled_start : meeting.expires_at)
+    let when = ''
+    if (kind === 'scheduled') {
+      // The teacher's device supplies only a display timezone; the saved database timestamp remains authoritative.
+      try {
+        when = new Intl.DateTimeFormat('en-IN', { timeZone: timeZone || 'UTC', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(meeting.scheduled_start))
+        when += ` (${timeZone || 'UTC'})`
+      } catch {
+        when = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(meeting.scheduled_start)) + ' (UTC)'
+      }
+    }
+    push = kind === 'scheduled' ? {
+      title: `📅 New class scheduled · ${batch}`,
+      body: `${title} · ${when}. Tap to see your class!`,
+      url: './?open=live',
+      tag: `schedule-${meeting.id}`,
+    } : {
+      title: `🔴 We’re LIVE! · ${batch}`,
+      body: `${title} is starting now — tap to join your class!`,
       url: './?open=live',
       tag: `live-${meeting.id}`,
     }
@@ -253,13 +238,13 @@ Deno.serve(async (req: Request) => {
       .maybeSingle()
     if (error) return json({ error: 'lookup-failed', message: error.message }, 500)
     if (!note) return json({ error: 'not-found' }, 404)
-    if (note.teacher_id !== userData.user.id) return json({ error: 'not-your-note' }, 403)
+    if (note.teacher_id !== teacherIdFromAuth) return json({ error: 'not-your-note' }, 403)
 
     teacherId = note.teacher_id
     batch = note.batch_name
     push = {
-      title: `📚 New study material · ${note.subject || 'General'}`,
-      body: `${String(note.title ?? 'New study material')} — tap to open!`,
+      title: `📚 Fresh study material · ${note.subject || 'General'}`,
+      body: `${cleanNotificationText(note.title ?? 'New study material', 100)} is ready — tap to explore!`,
       url: './?open=notes',
       tag: `note-${note.id}`,
     }
@@ -277,10 +262,12 @@ Deno.serve(async (req: Request) => {
     return json({ ok: true, sent: 0, failed: 0, pruned: 0, students: 0, message: 'No student has alerts on for this batch yet.' })
   }
 
-  const { data: students } = await admin
+  const { data: students, error: studentsError } = await admin
     .from('students')
     .select('id, device_token, batch_name, is_activated, access_status')
     .in('id', [...new Set(subs.map((s: Sub) => s.student_id))])
+
+  if (studentsError) return json({ error: 'lookup-failed', message: 'Could not check student access.' }, 500)
 
   const live = new Map<string, { device_token: string | null; batch_name: string; is_activated: boolean; access_status: string }>()
   for (const student of students ?? []) live.set(student.id, student)
@@ -313,7 +300,7 @@ Deno.serve(async (req: Request) => {
     }
 
     try {
-      const response = await sendOne(sub, push, key, subject, publicKey)
+      const response = await sendOne(sub, push, key, subject, publicKey, expiresAt && Number.isFinite(expiresAt) ? Math.max(0, Math.min(86400, Math.floor((expiresAt - Date.now()) / 1000))) : 86400)
       if (response.ok) {
         sent += 1
         reached.add(sub.student_id)
@@ -332,5 +319,64 @@ Deno.serve(async (req: Request) => {
     }
   }
 
-  return json({ ok: failed === 0, sent, failed, pruned, students: reached.size })
+  return json({ ok: failed === 0, sent, failed, pruned, students: reached.size, ...(failed ? { message: `Could not send alerts to ${failed} phone${failed === 1 ? '' : 's'}.` } : {}) })
+}
+
+// Avoid exposing the scheduler secret to browsers. The scheduled request has no teacher session,
+// but can only process pre-queued meetings and never specifies an audience.
+async function equalSecret(a: string, b: string): Promise<boolean> {
+  if (!a || !b) return false
+  const [x, y] = await Promise.all([crypto.subtle.digest('SHA-256', enc.encode(a)), crypto.subtle.digest('SHA-256', enc.encode(b))])
+  return new Uint8Array(x).reduce((difference, byte, i) => difference | (byte ^ new Uint8Array(y)[i]), 0) === 0
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
+  const publicKey = Deno.env.get('VAPID_PUBLIC_KEY') ?? ''
+  const privateKey = Deno.env.get('VAPID_PRIVATE_KEY') ?? ''
+  const subject = Deno.env.get('VAPID_SUBJECT') ?? ''
+  if (req.method === 'GET') return json({ ok: true, function: 'notify-students', vapid: { public: publicKey.length > 80, private: privateKey.length > 30, subject: subject.length > 5 } })
+  if (req.method !== 'POST') return json({ error: 'method-not-allowed' }, 405)
+  if (!publicKey || !privateKey || !subject) return json({ error: 'push-not-configured', message: 'VAPID secrets are missing on this project.' }, 500)
+  const url = Deno.env.get('SUPABASE_URL') ?? ''
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+  if (!url || !serviceKey) return json({ error: 'server-misconfigured' }, 500)
+  const admin = createAdmin(url, serviceKey)
+  let body: { kind?: string; id?: string; timeZone?: string }
+  try { body = await req.json() } catch { return json({ error: 'bad-json' }, 400) }
+
+  if (body.kind === 'dispatch-due') {
+    if (!await equalSecret(req.headers.get('x-scheduler-secret') ?? '', Deno.env.get('SCHEDULED_ALERTS_SECRET') ?? '')) return json({ error: 'not-authorized' }, 401)
+    const { data: jobs, error } = await admin.rpc('claim_scheduled_class_alerts')
+    if (error) return json({ error: 'claim-failed' }, 500)
+    let processed = 0
+    for (const job of jobs ?? []) {
+      let success = false
+      try {
+        const { data: meeting, error: lookupError } = await admin.from('live_meetings').select('teacher_id').eq('id', job.meeting_id).maybeSingle()
+        if (lookupError) throw lookupError
+        if (!meeting) success = true
+        else {
+          const result = await announce(admin, meeting.teacher_id, 'live', job.meeting_id, publicKey, privateKey, subject, '', job.scheduled_start)
+          const outcome = await result.json()
+          // If some phones already accepted the push, don't resend to them on retry.
+          success = result.ok && (outcome.ok || outcome.sent > 0)
+          if (!success) console.error('scheduled alert dispatch failed', job.meeting_id, outcome.error ?? outcome.message ?? 'unknown')
+        }
+      } catch (error) { console.error('scheduled alert dispatch failed', job.meeting_id, String(error)) }
+      const { error: finishError } = await admin.rpc('finish_scheduled_class_alert', { p_meeting_id: job.meeting_id, p_lease_id: job.lease_id, p_success: success })
+      if (finishError) console.error('scheduled alert finish failed', job.meeting_id, finishError.message)
+      processed += 1
+    }
+    return json({ ok: true, processed })
+  }
+
+  const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '').trim()
+  if (!token) return json({ error: 'not-signed-in', message: 'Sign in again to send alerts.' }, 401)
+  const { data: userData, error: userError } = await admin.auth.getUser(token)
+  if (userError || !userData?.user) return json({ error: 'not-signed-in', message: 'Sign in again to send alerts.' }, 401)
+  const kind = body.kind === 'note' || body.kind === 'live' || body.kind === 'scheduled' ? body.kind : ''
+  const id = typeof body.id === 'string' ? body.id : ''
+  if (!kind || !id) return json({ error: 'bad-request', message: 'kind and id are required.' }, 400)
+  return announce(admin, userData.user.id, kind, id, publicKey, privateKey, subject, typeof body.timeZone === 'string' ? body.timeZone.slice(0, 80) : '')
 })

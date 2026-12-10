@@ -74,3 +74,31 @@ describe('Class time picker (TP)', () => {
     expect(screen.getByRole('button', { name: 'PM' }).getAttribute('aria-pressed')).toBe('true')
   })
 })
+
+describe('Schedule quarter-hour clock', () => {
+  it('keeps :15 and :45 exactly while changing hour and AM/PM, and shows a clock icon', async () => {
+    const { QUARTER_MINUTES } = await import('../src/lib/clock')
+    function Host() {
+      const [value, setValue] = useState('11:15 AM')
+      return <><TimeField id="schedule" value={value} onChange={setValue} minutes={QUARTER_MINUTES} /><output>{value}</output></>
+    }
+    const { container } = render(<Host />)
+    expect(container.querySelector('svg circle')).toBeTruthy()
+    expect([...screen.getByLabelText('Minute').querySelectorAll('option')].map(o => o.value)).toEqual(['0', '15', '30', '45'])
+    expect((screen.getByLabelText('Minute') as HTMLSelectElement).value).toBe('15')
+    fireEvent.change(screen.getByLabelText('Minute'), { target: { value: '45' } })
+    fireEvent.change(screen.getByLabelText('Hour'), { target: { value: '12' } })
+    fireEvent.click(screen.getByRole('button', { name: 'PM' }))
+    expect(screen.getByText('12:45 PM')).toBeTruthy()
+    expect((screen.getByLabelText('Minute') as HTMLSelectElement).value).toBe('45')
+  })
+
+  it('preserves an existing off-grid time rather than silently changing it while editing', async () => {
+    const { QUARTER_MINUTES } = await import('../src/lib/clock')
+    const seen = vi.fn()
+    render(<TimeField value="9:07 AM" onChange={seen} minutes={QUARTER_MINUTES} />)
+    expect((screen.getByLabelText('Minute') as HTMLSelectElement).value).toBe('7')
+    fireEvent.change(screen.getByLabelText('Hour'), { target: { value: '10' } })
+    expect(seen).toHaveBeenCalledWith('10:07 AM')
+  })
+})

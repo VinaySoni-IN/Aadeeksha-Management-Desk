@@ -632,10 +632,14 @@ export default function StudentHubManager({ teacher, batches, roster, initialBat
       let message = stateNow === 'live'
         ? `Class is LIVE for ${row.batch_name} · ${formatDurationLabel(row.duration_minutes)}`
         : `Scheduled for ${formatWhen(row.scheduled_start)} · ${formatDurationLabel(row.duration_minutes)}`
-      // Only a class that is live right now is worth a phone alert. The result is always reported:
-      // a silent failure would leave the teacher believing students were told.
-      if (stateNow === 'live') {
-        const alerts = await notifyStudentAlerts('live', row.id)
+      // Announce new schedules and meaningful time changes, not unrelated edits. The server queues
+      // the start-time alert separately, so it works even after the teacher closes this app.
+      const previous = editingId ? meetings.find((meeting) => meeting.id === editingId) : undefined
+      const shouldAnnounce = stateNow === 'scheduled'
+        ? !previous || Date.parse(previous.scheduled_start ?? '') !== Date.parse(row.scheduled_start ?? '')
+        : stateNow === 'live' && (!previous || meetingState(previous) !== 'live')
+      if (shouldAnnounce) {
+        const alerts = await notifyStudentAlerts(stateNow === 'scheduled' ? 'scheduled' : 'live', row.id)
         message = alerts.ok
           ? `${message} · ${alerts.sent > 0 ? `alerts sent to ${alerts.sent} phone${alerts.sent === 1 ? '' : 's'}` : 'no student has alerts on yet'}`
           : `${message} · phone alerts failed`
