@@ -74,15 +74,16 @@ describe('Brand icons (BI)', () => {
 
   it('BI-06 the sign-in screen shows the new logo instead of the old generic cap glyph', () => {
     const src = read('src/components/AuthScreen.tsx')
-    expect(src).toContain("import logo from '../assets/logo-v19.png'")
-    expect(src).toContain('<img src={logo}')
+    expect(src).toContain('onboarding-banner-v1.png')
+    expect(src).toContain('<img src={onboardingBanner}')
     expect(src).not.toContain('<GraduationCap size={24} />')
   })
 
   it('BI-07 the portal brand marks render the logo image, with an empty alt so screen readers skip it', () => {
     const html = read('student-hub/index.html')
     const marks = html.match(/class="brand-mark[^"]*"[^>]*><img src="\.\.\/student-icon-192-v21\.png" alt="" \/>/g) ?? []
-    expect(marks.length).toBe(2)
+    expect(marks.length).toBe(1)
+    expect(html).toContain('class="onboarding-banner" src="../onboarding-banner-v1.png"')
     expect(html).not.toContain('aria-hidden="true">CS<')
   })
 

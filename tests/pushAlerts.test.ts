@@ -374,7 +374,7 @@ describe('Students-Hub push alerts (PA)', () => {
     expect(css).not.toContain('.folder-title { font-size: 18px; }')
     expect(css).toMatch(/h2 \{ margin: 0; font-size: clamp\(23px, 4vw, 31px\);/)
     // The folder tile is a fixed 28px badge: the heading beside it must not push the row out of shape.
-    expect(read('student-hub/index.html')).toContain('styles.css?v=22')
+    expect(read('student-hub/index.html')).toContain('styles.css?v=23')
   })
 
   it('PA-14 a note shows when it was shared under its title, not at the end of the pill row', () => {
