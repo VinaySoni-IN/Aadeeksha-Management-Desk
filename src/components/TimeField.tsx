@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Clock3 } from 'lucide-react'
-import { DEFAULT_CLOCK, HOURS, MINUTES, formatClock, readClock } from '../lib/clock'
+import { DEFAULT_CLOCK, FIVE_MINUTES, HOURS, formatClock, readClock } from '../lib/clock'
 import type { Clock, Meridiem } from '../lib/clock'
 
 type Stage = 'hour' | 'minute'
@@ -51,7 +51,7 @@ function ClockPicker({ initial, minutes, onCancel, onSave }: { initial: Clock; m
             {(['AM', 'PM'] as Meridiem[]).map((meridiem) => <button key={meridiem} type="button" aria-pressed={draft.meridiem === meridiem} onClick={() => setDraft((current) => ({ ...current, meridiem }))} className={`rounded-lg px-2 py-1 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${draft.meridiem === meridiem ? 'bg-emerald-300 text-[#10264b]' : 'text-white/65'}`}>{meridiem}</button>)}
           </div>
         </div>
-        <p aria-live="polite" className="mt-3 text-center text-xs text-white/65">{stage === 'hour' ? 'Choose an hour' : 'Choose minutes'}</p>
+        <p aria-live="polite" className="mt-3 text-center text-xs text-white/65">{stage === 'hour' ? 'Choose an hour' : 'Choose minutes · 1 = 05, 2 = 10'}</p>
         <div role="group" aria-label={stage === 'hour' ? 'Hours on clock' : 'Minutes on clock'} className="relative mx-auto mt-2 h-[240px] w-[240px] rounded-full bg-white/10">
           <svg aria-hidden="true" viewBox="0 0 240 240" className="pointer-events-none absolute inset-0 h-full w-full">
             <line x1="120" y1="120" x2={x} y2={y} stroke="#6ee7b7" strokeWidth="2" />
@@ -60,7 +60,7 @@ function ClockPicker({ initial, minutes, onCancel, onSave }: { initial: Clock; m
           {values.map((number) => {
             const point = (stage === 'hour' ? number % 12 / 12 : number / 60) * Math.PI * 2
             const selected = number === active
-            return <button key={number} type="button" aria-label={`${stage === 'hour' ? 'Hour' : 'Minute'} ${stage === 'hour' ? number : String(number).padStart(2, '0')}`} aria-pressed={selected} onClick={() => { setDraft((current) => ({ ...current, [stage]: number })); if (stage === 'hour') { setStage('minute'); minuteControl.current?.focus() } }} style={{ left: `${120 + 78 * Math.sin(point)}px`, top: `${120 - 78 * Math.cos(point)}px` }} className={`absolute grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${selected ? 'bg-emerald-300 text-[#10264b]' : 'text-white hover:bg-white/15'}`}>{stage === 'hour' ? number : String(number).padStart(2, '0')}</button>
+            return <button key={number} type="button" aria-label={`${stage === 'hour' ? 'Hour' : 'Minute'} ${stage === 'hour' ? number : String(number).padStart(2, '0')}`} aria-pressed={selected} onClick={() => { setDraft((current) => ({ ...current, [stage]: number })); if (stage === 'hour') { setStage('minute'); minuteControl.current?.focus() } }} style={{ left: `${120 + 78 * Math.sin(point)}px`, top: `${120 - 78 * Math.cos(point)}px` }} className={`absolute grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${selected ? 'bg-emerald-300 text-[#10264b]' : 'text-white hover:bg-white/15'}`}>{stage === 'hour' ? number : (number === 0 ? 12 : number / 5)}</button>
           })}
         </div>
         {stage === 'minute' && !minutes.includes(draft.minute) && <p className="mt-2 text-center text-xs text-white/65">Existing minute {String(draft.minute).padStart(2, '0')} stays unless you choose another.</p>}
@@ -74,7 +74,7 @@ function ClockPicker({ initial, minutes, onCancel, onSave }: { initial: Clock; m
 }
 
 /** A 12-hour clock picker that stores the same "6:30 PM" label the rest of the app uses. */
-export default function TimeField({ id = 'bf-time', label = 'Class time', value, onChange, minutes = MINUTES }: { id?: string; label?: string; value: string; onChange: (next: string) => void; minutes?: readonly number[] }) {
+export default function TimeField({ id = 'bf-time', label = 'Class time', value, onChange, minutes = FIVE_MINUTES }: { id?: string; label?: string; value: string; onChange: (next: string) => void; minutes?: readonly number[] }) {
   const [open, setOpen] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
   const close = () => { setOpen(false); trigger.current?.focus() }

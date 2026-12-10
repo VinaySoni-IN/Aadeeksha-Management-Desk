@@ -184,6 +184,25 @@ describe('Students-Hub Manager (SH)', () => {
     expect((await screen.findAllByText(/alerts sent to 1 phone/)).length).toBeGreaterThan(0)
   })
 
+  it('saves and announces a class at a five-minute clock position', async () => {
+    const notify = vi.spyOn(hubLib, 'notifyStudentAlerts').mockResolvedValue({ ok: true, sent: 1, pruned: 0 })
+    await openHub()
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    tomorrow.setHours(20, 0, 0, 0)
+    setStart(tomorrow)
+    fireEvent.click(screen.getByRole('button', { name: /^Start time,/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Choose minute' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Minute 05' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Set time' }))
+    expect(startMinute()).toBe(5)
+    fireEvent.change(screen.getByLabelText('Class title'), { target: { value: 'Five-minute lesson' } })
+    fireEvent.change(screen.getByLabelText('Meeting link'), { target: { value: 'https://meet.google.com/abc-defg-hij' } })
+    fireEvent.click(screen.getByRole('button', { name: /Schedule class/ }))
+    await waitFor(() => expect(notify).toHaveBeenCalledWith('scheduled', expect.any(String)))
+    expect(new Date(fakeMeetingFor('t1')!.scheduled_start).getMinutes()).toBe(5)
+  })
+
   it('SH-06 converts hours to minutes through the unit toggle and saves expires_at', async () => {
     await openHub()
     expect(screen.getByRole('button', { name: 'minutes' })).toBeTruthy()
@@ -387,10 +406,10 @@ describe('Students-Hub Manager (SH)', () => {
     const when = readStart()
     expect(when.getTime()).toBeGreaterThan(Date.now())
     expect(when.getMinutes() % 15).toBe(0)
-    // Quarter-hour steps are offered, so the default is a value the picker can show.
+    // The quarter-hour default remains selectable on the full five-minute clock.
     fireEvent.click(screen.getByRole('button', { name: /^Start time,/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Choose minute' }))
-    expect(screen.getAllByRole('button', { name: /^Minute / }).map((o) => o.getAttribute('aria-label'))).toEqual(['Minute 00', 'Minute 15', 'Minute 30', 'Minute 45'])
+    expect(screen.getAllByRole('button', { name: /^Minute / }).map((o) => o.getAttribute('aria-label'))).toEqual(['Minute 00', 'Minute 05', 'Minute 10', 'Minute 15', 'Minute 20', 'Minute 25', 'Minute 30', 'Minute 35', 'Minute 40', 'Minute 45', 'Minute 50', 'Minute 55'])
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
   })
 
@@ -655,7 +674,7 @@ describe('Student Portal and RLS (SP)', () => {
     // The product is proprietary and served from Vercel only: there is no public GitHub Pages mirror.
     expect(existsSync('.github/workflows/pages.yml'), 'no public Pages deploy of the portal').toBe(false)
     expect(read('vercel.json')).toContain('/student-hub')
-    expect(read('public/sw.js')).toContain('aadeeksha-v44')
+    expect(read('public/sw.js')).toContain('aadeeksha-v45')
     expect(read('public/sw.js')).toContain("url.pathname.includes('/student-hub/')")
   })
 
@@ -931,7 +950,7 @@ describe('Student Portal and RLS (SP)', () => {
     // No native 24-hour clock: the composer draws a date box and a 12-hour picker instead.
     expect(manager).not.toContain('type="datetime-local"')
     expect(manager).toContain('<TimeField')
-    expect(manager).toContain('minutes={QUARTER_MINUTES}')
+    expect(manager).toContain('minutes={FIVE_MINUTES}')
     expect(manager).toContain("aria-label=\"Start date\"")
     expect(manager).toContain('Go live now')
     expect(manager).toContain('LIVE NOW')
