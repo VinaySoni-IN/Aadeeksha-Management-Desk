@@ -82,8 +82,9 @@ describe('Schedule quarter-hour clock', () => {
       const [value, setValue] = useState('11:15 AM')
       return <><TimeField id="schedule" value={value} onChange={setValue} minutes={QUARTER_MINUTES} /><output>{value}</output></>
     }
-    const { container } = render(<Host />)
-    expect(container.querySelector('svg circle')).toBeTruthy()
+    render(<Host />)
+    expect(screen.getByLabelText('Hour').className).toContain('time-select')
+    expect(screen.getByLabelText('Minute').className).toContain('time-select')
     expect([...screen.getByLabelText('Minute').querySelectorAll('option')].map(o => o.value)).toEqual(['0', '15', '30', '45'])
     expect((screen.getByLabelText('Minute') as HTMLSelectElement).value).toBe('15')
     fireEvent.change(screen.getByLabelText('Minute'), { target: { value: '45' } })

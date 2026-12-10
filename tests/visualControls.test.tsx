@@ -31,8 +31,11 @@ describe('Sign-in and calendar controls', () => {
     const css = readFileSync('src/index.css', 'utf8')
     expect(css).toContain('input[type="date"]::-webkit-calendar-picker-indicator')
     expect(css).toContain('input[type="month"]::-webkit-calendar-picker-indicator')
-    expect(css).toContain('margin: 0 2px 0 10px')
-    expect(css).toContain('background: center / 20px 20px no-repeat url("data:image/svg+xml,')
+    expect(css).toMatch(/input\[type="date"\],[\s\S]*?background-image: url\("data:image\/svg\+xml,/)
+    expect(css).toContain('background-position: right 16px center')
+    expect(css).toMatch(/::-webkit-calendar-picker-indicator \{[^}]*opacity: 0;[^}]*cursor: pointer;/)
+    expect(css).toMatch(/select\.time-select \{[^}]*appearance: none;[^}]*background-image: url\("data:image\/svg\+xml,/)
+    expect(css).not.toMatch(/(?:^|\})\s*select\s*\{[^}]*background-image:/)
     // The source control remains a native month field, not a decorative, non-functional overlay.
     const forms = readFileSync('src/components/ManageSheets.tsx', 'utf8')
     expect(forms).toMatch(/id="bf-start" type="month"/)
