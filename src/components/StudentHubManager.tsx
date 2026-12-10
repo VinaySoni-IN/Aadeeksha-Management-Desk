@@ -938,6 +938,7 @@ export default function StudentHubManager({ teacher, batches, roster, initialBat
               />
               <TimeField
                 id="hub-start-time"
+                label="Start time"
                 minutes={QUARTER_MINUTES}
                 value={startLocalClock(startLocal)}
                 onChange={(next) => setStartLocal(withStartLocalClock(startLocal, next))}

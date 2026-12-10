@@ -27,6 +27,20 @@ describe('Sign-in and calendar controls', () => {
     expect((screen.getByLabelText('Ends in') as HTMLInputElement).value).toContain('May 2028')
   })
 
+  it('opens the clock inside the batch sheet without submitting or closing it', () => {
+    const onSave = vi.fn(), onClose = vi.fn()
+    render(<BatchForm target={{ batch: null }} defaultFee={200000} currentFee={200000} paidMonths={[]}
+      onClose={onClose} onSave={onSave} onDelete={vi.fn()} />)
+    const trigger = screen.getByRole('button', { name: /^Class time,/ })
+    fireEvent.click(trigger)
+    fireEvent.click(screen.getByRole('button', { name: 'Hour 6' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Minute 30' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Set time' }))
+    expect(trigger.textContent).toContain('6:30 PM')
+    expect(onClose).not.toHaveBeenCalled()
+    expect(onSave).not.toHaveBeenCalled()
+  })
+
   it('applies the inset calendar artwork to native date and month controls, not ordinary inputs', () => {
     const css = readFileSync('src/index.css', 'utf8')
     expect(css).toContain('input[type="date"]::-webkit-calendar-picker-indicator')
@@ -34,8 +48,6 @@ describe('Sign-in and calendar controls', () => {
     expect(css).toMatch(/input\[type="date"\],[\s\S]*?background-image: url\("data:image\/svg\+xml,/)
     expect(css).toContain('background-position: right 16px center')
     expect(css).toMatch(/::-webkit-calendar-picker-indicator \{[^}]*opacity: 0;[^}]*cursor: pointer;/)
-    expect(css).toMatch(/select\.time-select \{[^}]*appearance: none;[^}]*background-image: url\("data:image\/svg\+xml,/)
-    expect(css).not.toMatch(/(?:^|\})\s*select\s*\{[^}]*background-image:/)
     // The source control remains a native month field, not a decorative, non-functional overlay.
     const forms = readFileSync('src/components/ManageSheets.tsx', 'utf8')
     expect(forms).toMatch(/id="bf-start" type="month"/)

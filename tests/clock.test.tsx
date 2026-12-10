@@ -43,63 +43,94 @@ describe('Class time parsing (CT)', () => {
   })
 })
 
-describe('Class time picker (TP)', () => {
+describe('Class time clock picker', () => {
   const Host = ({ initial = '', onOut }: { initial?: string; onOut: (v: string) => void }) => {
     const [v, setV] = useState(initial)
     return (<><TimeField value={v} onChange={(next) => { setV(next); onOut(next) }} /><output data-testid="shown">{v}</output></>)
   }
+  const open = () => fireEvent.click(screen.getByRole('button', { name: /^Class time,/ }))
 
-  it('TP-01 half-hour steps and an AM/PM switch, all pre-defined', () => {
-    render(<Host onOut={() => {}} />)
-    expect((screen.getByLabelText('Hour') as HTMLSelectElement).value).toBe('5')
-    expect(screen.getByLabelText('Minute').querySelectorAll('option')).toHaveLength(2)
-    expect(screen.getByRole('button', { name: 'AM' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'PM' }).getAttribute('aria-pressed')).toBe('true')
-  })
-
-  it('TP-02 picking hour, minute and meridiem produces the stored label', () => {
-    const seen: string[] = []
-    render(<Host onOut={(v) => seen.push(v)} />)
-    fireEvent.change(screen.getByLabelText('Hour'), { target: { value: '6' } })
-    fireEvent.change(screen.getByLabelText('Minute'), { target: { value: '30' } })
-    fireEvent.click(screen.getByRole('button', { name: 'AM' }))
-    expect(screen.getByTestId('shown').textContent).toBe('6:30 AM')
-    expect(seen.at(-1)).toBe('6:30 AM')
-  })
-
-  it('TP-03 an existing batch time opens on the right value', () => {
+  it('opens a clock dial with the existing 12-hour value and half-hour batch options', () => {
     render(<Host initial="7:30 PM" onOut={() => {}} />)
-    expect((screen.getByLabelText('Hour') as HTMLSelectElement).value).toBe('7')
-    expect((screen.getByLabelText('Minute') as HTMLSelectElement).value).toBe('30')
+    open()
+    expect(screen.getByRole('dialog', { name: 'Select time' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Hour 7' }).getAttribute('aria-pressed')).toBe('true')
     expect(screen.getByRole('button', { name: 'PM' }).getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(screen.getByRole('button', { name: 'Choose minute' }))
+    expect(screen.getAllByRole('button', { name: /^Minute / })).toHaveLength(2)
+    expect(screen.getByRole('button', { name: 'Minute 30' }).getAttribute('aria-pressed')).toBe('true')
+  })
+
+  it('applies the picked hour, minute and meridiem only after confirmation', () => {
+    const seen = vi.fn()
+    render(<Host onOut={seen} />)
+    open()
+    fireEvent.click(screen.getByRole('button', { name: 'Hour 6' }))
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Choose minute' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Minute 30' }))
+    fireEvent.click(screen.getByRole('button', { name: 'AM' }))
+    expect(seen).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Set time' }))
+    expect(screen.getByTestId('shown').textContent).toBe('6:30 AM')
+    expect(seen).toHaveBeenCalledWith('6:30 AM')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: /^Class time,/ }))
+  })
+
+  it('cancels changes on Cancel, Escape, or outside tap and restores focus', () => {
+    const seen = vi.fn()
+    render(<Host initial="7:30 PM" onOut={seen} />)
+    const trigger = screen.getByRole('button', { name: /^Class time,/ })
+    for (const how of ['Cancel', 'Escape', 'outside']) {
+      trigger.focus(); fireEvent.click(trigger)
+      fireEvent.click(screen.getByRole('button', { name: 'Hour 8' }))
+      if (how === 'Cancel') fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+      else if (how === 'Escape') fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+      else fireEvent.click(screen.getByRole('dialog').parentElement!)
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(document.activeElement).toBe(trigger)
+    }
+    expect(seen).not.toHaveBeenCalled()
+    expect(screen.getByTestId('shown').textContent).toBe('7:30 PM')
+  })
+
+  it('keeps keyboard focus inside the open dialog', () => {
+    render(<Host onOut={() => {}} />)
+    open()
+    const first = screen.getByRole('button', { name: 'Choose hour' })
+    const last = screen.getByRole('button', { name: 'Set time' })
+    first.focus(); fireEvent.keyDown(first, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(last)
+    fireEvent.keyDown(last, { key: 'Tab' })
+    expect(document.activeElement).toBe(first)
   })
 })
 
 describe('Schedule quarter-hour clock', () => {
-  it('keeps :15 and :45 exactly while changing hour and AM/PM, and shows a clock icon', async () => {
+  it('offers all four quarter hours and retains the chosen time through hour and AM/PM changes', async () => {
     const { QUARTER_MINUTES } = await import('../src/lib/clock')
     function Host() {
       const [value, setValue] = useState('11:15 AM')
       return <><TimeField id="schedule" value={value} onChange={setValue} minutes={QUARTER_MINUTES} /><output>{value}</output></>
     }
     render(<Host />)
-    expect(screen.getByLabelText('Hour').className).toContain('time-select')
-    expect(screen.getByLabelText('Minute').className).toContain('time-select')
-    expect([...screen.getByLabelText('Minute').querySelectorAll('option')].map(o => o.value)).toEqual(['0', '15', '30', '45'])
-    expect((screen.getByLabelText('Minute') as HTMLSelectElement).value).toBe('15')
-    fireEvent.change(screen.getByLabelText('Minute'), { target: { value: '45' } })
-    fireEvent.change(screen.getByLabelText('Hour'), { target: { value: '12' } })
+    fireEvent.click(screen.getByRole('button', { name: /^Class time,/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Hour 12' }))
+    expect(screen.getAllByRole('button', { name: /^Minute / }).map((o) => o.getAttribute('aria-label'))).toEqual(['Minute 00', 'Minute 15', 'Minute 30', 'Minute 45'])
+    fireEvent.click(screen.getByRole('button', { name: 'Minute 45' }))
     fireEvent.click(screen.getByRole('button', { name: 'PM' }))
-    expect(screen.getByText('12:45 PM')).toBeTruthy()
-    expect((screen.getByLabelText('Minute') as HTMLSelectElement).value).toBe('45')
+    fireEvent.click(screen.getByRole('button', { name: 'Set time' }))
+    expect(screen.getByText('12:45 PM', { selector: 'output' })).toBeTruthy()
   })
 
-  it('preserves an existing off-grid time rather than silently changing it while editing', async () => {
+  it('preserves existing off-grid times while changing the hour and when reopening', async () => {
     const { QUARTER_MINUTES } = await import('../src/lib/clock')
-    const seen = vi.fn()
-    render(<TimeField value="9:07 AM" onChange={seen} minutes={QUARTER_MINUTES} />)
-    expect((screen.getByLabelText('Minute') as HTMLSelectElement).value).toBe('7')
-    fireEvent.change(screen.getByLabelText('Hour'), { target: { value: '10' } })
-    expect(seen).toHaveBeenCalledWith('10:07 AM')
+    function Host() { const [value, setValue] = useState('9:07 AM'); return <TimeField value={value} onChange={setValue} minutes={QUARTER_MINUTES} /> }
+    render(<Host />)
+    fireEvent.click(screen.getByRole('button', { name: /^Class time, 9:07 AM/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Hour 10' }))
+    expect(screen.getByText('Existing minute 07 stays unless you choose another.')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Set time' }))
+    expect(screen.getByRole('button', { name: /^Class time, 10:07 AM/ })).toBeTruthy()
   })
 })
