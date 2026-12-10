@@ -1,5 +1,5 @@
 /* Aadeeksha service worker — offline-first app shell, works under any GitHub Pages sub-path */
-const VERSION = 'aadeeksha-v44' // Student Hub is a separate read-only page; cross-origin Supabase responses are never cached
+const VERSION = 'aadeeksha-v45' // Student Hub is a separate read-only page; cross-origin Supabase responses are never cached
 const SHELL = ['./', './index.html', './onboarding-banner-v1.png', './manifest.webmanifest', './icon-192-v21.png', './icon-512-v21.png', './icon-maskable-512-v21.png', './apple-touch-icon-v21.png', './student-icon-192-v21.png', './student-icon-512-v21.png', './student-apple-touch-icon-v21.png', './student-notify-badge-96-v2.png', './favicon-cap-32-v1.png', './favicon-cap-128-v1.png', './favicon-cap-v1.ico', './favicon-cap-v1.svg']
 
 self.addEventListener('install', (e) => {

@@ -27,7 +27,7 @@ import {
   WifiOff,
   X,
 } from 'lucide-react'
-import { QUARTER_MINUTES } from '../lib/clock'
+import { FIVE_MINUTES } from '../lib/clock'
 import type { Teacher } from '../lib/auth'
 import { cloudMessage } from '../lib/cloud'
 import { cleanLine } from '../lib/sanitize'
@@ -939,7 +939,7 @@ export default function StudentHubManager({ teacher, batches, roster, initialBat
               <TimeField
                 id="hub-start-time"
                 label="Start time"
-                minutes={QUARTER_MINUTES}
+                minutes={FIVE_MINUTES}
                 value={startLocalClock(startLocal)}
                 onChange={(next) => setStartLocal(withStartLocalClock(startLocal, next))}
               />
