@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Aadeeksha — Student Hub</title>
+    <title>Aadeeksha — Students-Hub</title>
     <meta name="description" content="Live class preview and teacher-shared notes for Aadeeksha students, organised by batch." />
     <meta name="theme-color" content="#071533" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob:; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'" />
@@ -22,8 +22,8 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Student Hub" />
-    <link rel="manifest" href="./manifest.webmanifest?v=8" />
+    <meta name="apple-mobile-web-app-title" content="Students-Hub" />
+    <link rel="manifest" href="./manifest.webmanifest?v=9" />
     <link rel="stylesheet" href="./styles.css?v=22" />
   </head>
   <body>
@@ -32,9 +32,9 @@
     <!-- Top bar: one-click teacher switching, no tabs and no navigation between pages. -->
     <header id="topbar" class="topbar">
       <div class="topbar-inner">
-        <span class="brand-mark brand-mark-sm" aria-hidden="true"><img src="../student-icon-192-v19.png" alt="" /></span>
+        <span class="brand-mark brand-mark-sm" aria-hidden="true"><img src="../student-icon-192-v21.png" alt="" /></span>
         <div class="topbar-identity">
-          <span id="student-greeting" class="topbar-name">Student Hub</span>
+          <span id="student-greeting" class="topbar-name">Students-Hub</span>
           <span id="batch-pill" class="topbar-batch">Choose a batch</span>
         </div>
         <!-- Alerts already on: the card below has nothing left to say, so the state and the way back
@@ -138,7 +138,7 @@
       </section>
 
       <footer class="footer">
-        <span class="footer-brand">Read-only Student Hub · Aadeeksha</span>
+        <span class="footer-brand">Read-only Students-Hub · Aadeeksha</span>
         <span>Live status and class notes shared by your teacher, filtered by your batch.</span>
       </footer>
     </main>
@@ -147,9 +147,9 @@
          Without a link (or with a device the teacher has unlinked) this is the only thing on screen. -->
     <section id="locked" class="locked" role="alertdialog" aria-labelledby="locked-title" aria-describedby="locked-text" hidden>
       <div class="glass locked-card">
-        <span class="brand-mark" aria-hidden="true"><img src="../student-icon-192-v19.png" alt="" /></span>
+        <span class="brand-mark" aria-hidden="true"><img src="../student-icon-192-v21.png" alt="" /></span>
         <p class="eyebrow">Aadeeksha</p>
-        <h2 id="locked-title">Student Hub</h2>
+        <h2 id="locked-title">Students-Hub</h2>
         <p id="locked-text" class="onboarding-sub">Access Restricted · Please open the personal magic login link shared by your teacher.</p>
         <p class="onboarding-note">One link per student · it works once, then this device stays signed in</p>
       </div>
@@ -159,6 +159,6 @@
 
     <!-- Relative paths only: works from /student-hub/ on GitHub Pages and from dist/student-hub/ on Vercel. -->
     <script src="./vendor/supabase.js"></script>
-    <script type="module" src="./portal.js?v=16"></script>
+    <script type="module" src="./portal.js?v=17"></script>
   </body>
 </html>

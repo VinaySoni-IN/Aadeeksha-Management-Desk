@@ -11,7 +11,7 @@ const PORTAL = 'student-hub/portal.js'
 const SW = 'student-hub/sw.js'
 const LIB = 'src/lib/studentHub.ts'
 
-describe('Student Hub push alerts (PA)', () => {
+describe('Students-Hub push alerts (PA)', () => {
   it('PA-01 subscriptions are private rows: RLS on, no anon/authenticated table grants, cascade with the student', () => {
     const sql = read(MIGRATION)
     expect(sql).toContain('create table if not exists public.student_push_subs')
@@ -133,7 +133,7 @@ describe('Student Hub push alerts (PA)', () => {
     expect(sw).toContain('self.clients.openWindow')
     // A payload cannot navigate a student off the portal.
     expect(sw).toContain('if (target.origin !== self.location.origin) return HOME')
-    expect(sw).toContain('if (!target.pathname.startsWith(self.registration.scope)) return HOME')
+    expect(sw).toContain('if (!target.pathname.startsWith(new URL(self.registration.scope).pathname)) return HOME')
     // Notification text is stripped of control characters.
     expect(sw).toContain('replace(/[\\u0000-\\u001f\\u007f]/g')
     // No caching: the portal's data must stay live.
@@ -164,12 +164,12 @@ describe('Student Hub push alerts (PA)', () => {
     expect(source).toContain('Tap to join!')
     expect(source).toContain('New study material')
     expect(source).toContain('tap to open!')
-    expect(read('student-hub/sw.js')).toContain('Your teacher has an update. Tap to open Student Hub!')
+    expect(read('student-hub/sw.js')).toContain('Your teacher has an update. Tap to open Students-Hub!')
   })
 
   it('PA-11 the portal is installable, because an iPhone only delivers alerts to a Home Screen app', () => {
     const html = read('student-hub/index.html')
-    expect(html).toContain('href="./manifest.webmanifest?v=8"')
+    expect(html).toContain('href="./manifest.webmanifest?v=9"')
     const m = JSON.parse(read('student-hub/manifest.webmanifest'))
     expect(m.id).toBe('./')
     expect(m.start_url).toBe('./')
@@ -273,9 +273,9 @@ describe('Student Hub push alerts (PA)', () => {
 
     // A Home Screen app is the only place Safari exposes push — say so, don't say "browser".
     expect(js).toContain('install:')
-    expect(js).toContain('add Student Hub to your Home Screen')
+    expect(js).toContain('add Students-Hub to your Home Screen')
     expect(js).toContain('blockedIos:')
-    expect(js).toContain('Settings → Notifications → Student Hub')
+    expect(js).toContain('Settings → Notifications → Students-Hub')
 
     // The install state wins over "unsupported" on iPhone, and the copy follows the device.
     // One decision point: iPhone tab -> install, iOS < 16.4 -> unsupported (no install can help).
@@ -298,7 +298,7 @@ describe('Student Hub push alerts (PA)', () => {
   it('PA-17 the portal carries the iOS Home Screen tags that older iPhones read instead of the manifest', () => {
     const html = read('student-hub/index.html')
     expect(html).toContain('<meta name="apple-mobile-web-app-capable" content="yes" />')
-    expect(html).toContain('<meta name="apple-mobile-web-app-title" content="Student Hub" />')
+    expect(html).toContain('<meta name="apple-mobile-web-app-title" content="Students-Hub" />')
     expect(html).toContain('<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />')
     expect(html).toContain('<meta name="mobile-web-app-capable" content="yes" />')
     // The icon iOS uses on the Home Screen must exist and be linked from the page.

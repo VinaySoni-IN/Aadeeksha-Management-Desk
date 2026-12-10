@@ -81,7 +81,7 @@ describe('Install surfaces (PWA)', () => {
     expect(sw).toMatch(/if \(req\.method !== 'GET'\) return/)
   })
 
-  it('PWA-05 the Student Hub shortcuts scroll to cards that exist on that page', () => {
+  it('PWA-05 the Students-Hub shortcuts scroll to cards that exist on that page', () => {
     const m = portalManifest()
     expect(m.display_override).toEqual(['standalone', 'minimal-ui'])
     expect(m.launch_handler).toEqual({ client_mode: 'navigate-existing' })
@@ -162,9 +162,9 @@ describe('Install surfaces (PWA)', () => {
   })
 
   it('PWA-09 the new manifests are not served from a stale cache', () => {
-    expect(read('index.html')).toContain('manifest.webmanifest?v=23')
-    expect(read('student-hub/index.html')).toContain('manifest.webmanifest?v=8')
-    expect(read('student-hub/index.html')).toContain('portal.js?v=16')
-    expect(read('public/sw.js')).toContain("const VERSION = 'aadeeksha-v39'")
+    expect(read('index.html')).toContain('manifest.webmanifest?v=24')
+    expect(read('student-hub/index.html')).toContain('manifest.webmanifest?v=9')
+    expect(read('student-hub/index.html')).toContain('portal.js?v=17')
+    expect(read('public/sw.js')).toContain("const VERSION = 'aadeeksha-v40'")
   })
 })

@@ -110,7 +110,7 @@ describe('Product packaging (PP)', () => {
     const diagram = (block as RegExpMatchArray)[1]
     expect(diagram).toContain('flowchart LR')
     expect(diagram).toContain('Aadeeksha')
-    expect(diagram).toContain('Student Hub')
+    expect(diagram).toContain('Students-Hub')
     expect(diagram).toContain('magic link')
   })
 
@@ -282,8 +282,8 @@ describe('Installable PWA (PWA)', () => {
   })
 
   it('PWA-05 both pages bust the manifest cache when the manifest changes', () => {
-    expect(read('index.html')).toContain('manifest.webmanifest?v=23')
-    expect(read('student-hub/index.html')).toContain('manifest.webmanifest?v=8')
+    expect(read('index.html')).toContain('manifest.webmanifest?v=24')
+    expect(read('student-hub/index.html')).toContain('manifest.webmanifest?v=9')
   })
 })
 

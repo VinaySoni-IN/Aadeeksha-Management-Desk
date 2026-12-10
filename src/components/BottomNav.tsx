@@ -4,7 +4,7 @@ import { CalendarCheck2, IndianRupee, Radio, Users } from 'lucide-react'
 export type Page = 'hub' | 'attendance' | 'fees' | 'students'
 
 const items: { id: Page; label: string; ariaLabel?: string; icon: typeof Users }[] = [
-  { id: 'hub', label: 'Hub', ariaLabel: 'Student Hub', icon: Radio },
+  { id: 'hub', label: 'Hub', ariaLabel: 'Students-Hub', icon: Radio },
   { id: 'attendance', label: 'Present', icon: CalendarCheck2 },
   { id: 'fees', label: 'Fees', icon: IndianRupee },
   { id: 'students', label: 'Students', icon: Users },

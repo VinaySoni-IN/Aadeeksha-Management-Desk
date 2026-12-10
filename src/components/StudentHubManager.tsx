@@ -531,7 +531,7 @@ export default function StudentHubManager({ teacher, batches, roster, initialBat
         setFolderName('')
         setError(null)
       } catch (e) {
-        if (alive) setError(cloudMessage(e, 'Could not open Student Hub. Check your connection and try again.'))
+        if (alive) setError(cloudMessage(e, 'Could not open Students-Hub. Check your connection and try again.'))
       } finally {
         if (alive) setLoading(false)
       }
@@ -693,8 +693,8 @@ export default function StudentHubManager({ teacher, batches, roster, initialBat
     setError(null)
     try {
       await copyToClipboard(studentHubUrl())
-      setStatus('Student Hub link copied')
-      say('Student Hub link copied')
+      setStatus('Students-Hub link copied')
+      say('Students-Hub link copied')
     } catch {
       setError('Could not copy automatically. Use the link in the share card.')
     }
@@ -735,9 +735,9 @@ export default function StudentHubManager({ teacher, batches, roster, initialBat
       const alerts = await notifyStudentAlerts('note', row.id)
       const message = alerts.ok
         ? (alerts.sent > 0
-          ? `Added to Student Hub · alerted ${alerts.sent} phone${alerts.sent === 1 ? '' : 's'}`
-          : 'Added to Student Hub · no student has alerts on yet')
-        : 'Added to Student Hub · phone alerts failed'
+          ? `Added to Students-Hub · alerted ${alerts.sent} phone${alerts.sent === 1 ? '' : 's'}`
+          : 'Added to Students-Hub · no student has alerts on yet')
+        : 'Added to Students-Hub · phone alerts failed'
       if (!alerts.ok) say(alerts.message ?? 'Phone alerts could not be sent.')
       setStatus(message)
       say(message)
@@ -776,7 +776,7 @@ export default function StudentHubManager({ teacher, batches, roster, initialBat
       // Storage object first (Storage API), metadata row second — never the other way round.
       await deleteStudentNote(note)
       setNotes((previous) => previous.filter((row) => row.id !== note.id))
-      setStatus('Note removed from Student Hub')
+      setStatus('Note removed from Students-Hub')
       say('Note removed')
     } catch (e) {
       setError(cloudMessage(e, 'Could not remove this note.'))
@@ -829,7 +829,7 @@ export default function StudentHubManager({ teacher, batches, roster, initialBat
     ask(
       {
         title: 'Delete this meeting?',
-        lines: [meetingTitle(meeting), `${meeting.batch_name} · ${formatWhen(meeting.scheduled_start)}`, 'Students will no longer see it in the Student Hub.'],
+        lines: [meetingTitle(meeting), `${meeting.batch_name} · ${formatWhen(meeting.scheduled_start)}`, 'Students will no longer see it in the Students-Hub.'],
         confirmLabel: 'Delete meeting',
         danger: true,
       },
@@ -841,7 +841,7 @@ export default function StudentHubManager({ teacher, batches, roster, initialBat
     return (
       <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className={`${card} mt-4 py-12 text-center`}>
         <Loader2 size={26} className="relative z-10 mx-auto animate-spin text-white/60" />
-        <p className="relative z-10 mt-3 font-display text-[16px] font-semibold">Opening Student Hub…</p>
+        <p className="relative z-10 mt-3 font-display text-[16px] font-semibold">Opening Students-Hub…</p>
       </motion.section>
     )
   }
@@ -867,7 +867,7 @@ export default function StudentHubManager({ teacher, batches, roster, initialBat
             {liveCount ? 'Live' : 'Idle'}
           </span>
         </div>
-        <h1 className="mt-2 font-display text-[29px] font-semibold leading-[1.03] tracking-[-.02em]">Student Hub Manager</h1>
+        <h1 className="mt-2 font-display text-[29px] font-semibold leading-[1.03] tracking-[-.02em]">Students-Hub Manager</h1>
         <p className="mt-1.5 text-[12.5px] leading-snug text-white/45">Live classes, meeting links and study material for your students.</p>
       </header>
 
@@ -1077,10 +1077,10 @@ export default function StudentHubManager({ teacher, batches, roster, initialBat
         <div className="flex items-center gap-3">
           <span className={iconTile}><Link2 size={16} /></span>
           <div className="min-w-0 flex-1">
-            <h2 id="hub-share" className="font-display text-[15px] font-semibold leading-tight">Student Hub link</h2>
+            <h2 id="hub-share" className="font-display text-[15px] font-semibold leading-tight">Students-Hub link</h2>
             <p className="mt-0.5 truncate text-[11px] text-white/35">{studentHubUrl()}</p>
           </div>
-          <button type="button" aria-label="Copy Student Hub Link" onClick={() => { void copyLink() }} className={smallAction}>
+          <button type="button" aria-label="Copy Students-Hub Link" onClick={() => { void copyLink() }} className={smallAction}>
             <Copy size={15} /> Copy
           </button>
         </div>
@@ -1250,7 +1250,7 @@ export default function StudentHubManager({ teacher, batches, roster, initialBat
           )}
 
           <button type="submit" disabled={busy} className={primaryCta}>
-            {busy ? <Loader2 size={17} className="animate-spin" /> : <Upload size={17} />} Add to Student Hub
+            {busy ? <Loader2 size={17} className="animate-spin" /> : <Upload size={17} />} Add to Students-Hub
           </button>
         </form>
 

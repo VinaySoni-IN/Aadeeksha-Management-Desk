@@ -81,7 +81,7 @@ describe('Brand icons (BI)', () => {
 
   it('BI-07 the portal brand marks render the logo image, with an empty alt so screen readers skip it', () => {
     const html = read('student-hub/index.html')
-    const marks = html.match(/class="brand-mark[^"]*"[^>]*><img src="\.\.\/student-icon-192-v19\.png" alt="" \/>/g) ?? []
+    const marks = html.match(/class="brand-mark[^"]*"[^>]*><img src="\.\.\/student-icon-192-v21\.png" alt="" \/>/g) ?? []
     expect(marks.length).toBe(2)
     expect(html).not.toContain('aria-hidden="true">CS<')
   })

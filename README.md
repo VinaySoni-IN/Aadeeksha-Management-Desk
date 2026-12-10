@@ -2,7 +2,7 @@
 
 **Proprietary Institution Management System** of **Aadeeksha Coaching Classes**: the teacher's
 attendance, fees & accounts, student management, Hub links & resources and invoices & reports — on one
-phone — plus the read-only **Student Hub** the class installs from a personal link.
+phone — plus the read-only **Students-Hub** the class installs from a personal link.
 
 An offline-first, installable PWA built for a phone, not a dashboard. One teacher, one hand, 40 students,
 a 3G connection and a laptop that is never opened. Everything a class needs works with the screen locked
@@ -22,16 +22,16 @@ source is not licensed for copying, redistribution or reuse — see [LICENSE](LI
 <img src="docs/apps/banner.png" alt="Aadeeksha Coaching Classes banner: attendance management, fees and accounts, student management, hub links and resources, invoices and reports" width="100%">
 
 This product installs **two separate Home Screen apps** — the teacher's private app and the student's
-read-only **Student Hub**. Separate installs, the same Aadeeksha icon, and one workspace behind them.
+read-only **Students-Hub**. Separate installs, the same Aadeeksha icon, and one workspace behind them.
 
-| <img src="docs/apps/teacher-app-icon.png" width="24" alt="Aadeeksha teacher app icon"> **Aadeeksha** (teacher) | <img src="docs/apps/student-hub-icon.png" width="24" alt="Aadeeksha Student Hub icon"> **Student Hub** |
+| <img src="docs/apps/teacher-app-icon.png" width="24" alt="Aadeeksha teacher app icon"> **Aadeeksha** (teacher) | <img src="docs/apps/student-hub-icon.png" width="24" alt="Aadeeksha Students-Hub icon"> **Students-Hub** |
 | --- | --- |
-| The teacher's app: batches, swipe attendance, fees, receipts, invoices, reports, Hub links and note uploads. Installed from [the app](https://aadeeksha-management-desk-code-with-vinay1.vercel.app/) | The student's portal: today's class with a countdown, the upcoming class, and the notes shared for that one batch. Installed from a personal magic link — [see it live](https://aadeeksha-management-desk-code-with-vinay1.vercel.app/student-hub/) |
+| The teacher's app: batches, swipe attendance, fees, receipts, invoices, reports, Hub links and note uploads. Installed from [the app](https://aadeeksha-management-desk-code-with-vinay1.vercel.app/) | The student's portal: today's class with a countdown, the upcoming class, and the notes shared for that one batch. Installed from a personal magic link — [see it live](https://aadeeksha-management-desk-code-with-vinay1.vercel.app/students-hub/) |
 
 ```mermaid
 flowchart LR
     T(["Teacher's phone<br/>Aadeeksha"])
-    H(["Student's phone<br/>Student Hub"])
+    H(["Student's phone<br/>Students-Hub"])
 
     T -->|"attendance · fees · invoices<br/>live in localStorage"| L[("This device")]
     T -->|"publishes class + notes"| DB[("Supabase")]
@@ -66,11 +66,11 @@ src/
     launch.ts        home-screen shortcuts, protocol links, opened backups, share sheet
     money.ts, phone.ts, email.ts, backup.ts, photo.ts, …
 public/              manifest, app icons + favicon, install screenshots, service worker
-student-hub/         standalone Student Portal: index.html, styles.css, portal.js, sanitize.js,
+student-hub/         source for both Students-Hub routes: index.html, styles.css, portal.js, sanitize.js,
                      config.json, vendor/supabase.js
 supabase/            SQL migrations: tables, the notes view, storage policies, RLS; the push edge function
 tests/               Vitest suites (unit + component + E2E-style flows)
-docs/                screenshots, security audit, manifest audit notes (pwa.md), apps.md, Student Hub notes
+docs/                screenshots, security audit, manifest audit notes (pwa.md), apps.md, Students-Hub notes
 android/             Capacitor shell that packages the same dist/ build as an APK
 ```
 
@@ -79,8 +79,9 @@ android/             Capacitor shell that packages the same dist/ build as an AP
 | Piece | Where | Notes |
 | --- | --- | --- |
 | Teacher app | <https://aadeeksha-management-desk-code-with-vinay1.vercel.app/> | Vercel project `aadeeksha-management-desk` (team *Code With Vinay*), framework `vite`, `npm ci` + `npm run build` → `dist/`, headers/rewrites from `vercel.json`; every push to `main` is production |
-| Student Hub | <https://aadeeksha-management-desk-code-with-vinay1.vercel.app/student-hub/> | Copied into `dist/student-hub/` by `vite.config.ts`; its own CSP in `vercel.json` |
+| Students-Hub | <https://aadeeksha-management-desk-code-with-vinay1.vercel.app/students-hub/> | Copied into both `dist/students-hub/` and the legacy `dist/student-hub/` by `vite.config.ts`; its own CSP in `vercel.json` |
 | Database + Auth + Storage | Supabase project `aadeeksha-management-desk` (`yzbheoweheumtovnnmju`, `ap-south-1`) | Schema = every file in `supabase/migrations/` applied in order; `student_notes` storage bucket is private with a MIME allowlist |
+| Compatibility | `/student-hub/` remains active for existing magic links, notes, installed apps and scoped notifications; no forced redirect | The approved launcher icon is locked in [`docs/icon-lock.md`](docs/icon-lock.md) |
 | Web Push fan-out | Edge function `notify-students` on the same project | Own VAPID key pair (public half in `student-hub/config.json`, private half + subject as function secrets) |
 | Build-time env | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` on the Vercel project | Both **public** values; identical to `student-hub/config.json`, which stays the fallback so any static host works |
 | Android APK | GitHub Releases of this repository (`.github/workflows/android.yml`) | Built from `main` / `v*` tags; see [docs/android.md](docs/android.md) |
@@ -98,7 +99,7 @@ a **sample workspace** — 21 students across **NEET Biology**, **JEE Maths** an
 | --- | --- | --- |
 | <img src="docs/screenshots/01-attendance.png" width="200" alt="Attendance deck with batch chips and swipe actions"> | <img src="docs/screenshots/02-marked.png" width="200" alt="Day fully marked, 7 present and 1 absent, ready to lock"> | <img src="docs/screenshots/03-fees.png" width="200" alt="Monthly fees with collected percentage, WhatsApp reminders and per-student invoice actions"> |
 | **Swipe attendance** | **Day marked, ready to lock** | **Fees ledger** |
-| <img src="docs/screenshots/04-students.png" width="200" alt="Student list with batch filter, search and WhatsApp actions"> | <img src="docs/screenshots/07-student-profile.png" width="200" alt="Student profile: attendance percentage, fee due, call and WhatsApp actions"> | <img src="docs/screenshots/05-hub.png" width="200" alt="Student Hub Manager: one magic link per student, device linked, unused link, no link yet"> |
+| <img src="docs/screenshots/04-students.png" width="200" alt="Student list with batch filter, search and WhatsApp actions"> | <img src="docs/screenshots/07-student-profile.png" width="200" alt="Student profile: attendance percentage, fee due, call and WhatsApp actions"> | <img src="docs/screenshots/05-hub.png" width="200" alt="Students-Hub Manager: one magic link per student, device linked, unused link, no link yet"> |
 | **Students** | **Student profile** | **Hub links, one per student** |
 | <img src="docs/screenshots/06-student-hub.png" width="200" alt="Student Portal: live class countdown, upcoming class and class alerts"> | <img src="docs/screenshots/09-invoice.png" width="200" alt="Invoice preview for one student for one month, with balances and a download button"> | <img src="docs/screenshots/08-settings.png" width="200" alt="Account and settings: teacher name, centre, default fee, backup and restore, change password"> |
 | **Student Portal** | **Invoice** | **Account &amp; settings** |
@@ -138,10 +139,10 @@ Supabase, and **no demo login is published here** — creating an account takes 
   the profile name. Each teacher's workspace lives under their own `coachdesk:data:<userId>` key; no
   background sync or merge runs (`src/lib/auth.ts`). Deleting the account requires typing `DELETE` and
   erases the profile, workspace, legacy rows and cloud backup from the device and Supabase.
-- **Student Hub Manager** — the first (far-left) Teacher App icon controls the live class topic/URL,
+- **Students-Hub Manager** — the first (far-left) Teacher App icon controls the live class topic/URL,
   **meeting duration (30/45/60 quick buttons + custom minutes → `duration_minutes` / `expires_at`)**,
   switches the class ON/OFF, and organises files/PDFs, links and text notes into **batch-tagged
-  folders**. It also copies the `./student-hub/` link, and issues **one single-use link per student**
+  folders**. It also copies the `./students-hub/` link, and issues **one single-use link per student**
   (`src/components/StudentHubManager.tsx`, `src/lib/studentHub.ts`).
 - **Student Portal** — `student-hub/index.html` is a standalone, read-only, single-page portal: one-time
   name + batch onboarding saved in `localStorage`, a teacher picker and top-bar **Switch Teacher**
@@ -169,7 +170,7 @@ bar, and it opens with no connection at all.
 | **Android (Chrome / Edge / Samsung Internet)** | Open [the app](https://aadeeksha-management-desk-code-with-vinay1.vercel.app/) → ⋮ → **Install app** / **Add to Home screen** |
 | **iPhone / iPad (Safari)** | Open [the app](https://aadeeksha-management-desk-code-with-vinay1.vercel.app/) → **Share** → **Add to Home Screen** |
 | **Desktop (Chrome / Edge)** | Open [the app](https://aadeeksha-management-desk-code-with-vinay1.vercel.app/) → install icon in the address bar → **Install** |
-| **Student Hub** | A student installs their own portal from the personal link their teacher sends — [how the links work](docs/apps.md) |
+| **Students-Hub** | A student installs their own portal from the personal link their teacher sends — [how the links work](docs/apps.md) |
 
 What is in place behind those five rows:
 
@@ -183,7 +184,7 @@ What is in place behind those five rows:
 - **Shortcuts** — long-press the installed icon for **Attendance**, **Fees**, **Students** or **Hub**;
   `web+aadeeksha:` links do the same, opening a `.json` backup goes straight to the restore confirmation,
   and the Android share sheet fills "Add student" from a shared contact.
-- **Offline** — the service worker (`aadeeksha-v39`) precaches the app shell and serves it in
+- **Offline** — the service worker (`aadeeksha-v40`) precaches the app shell and serves it in
   aeroplane mode: navigations network-first, assets stale-while-revalidate, Supabase responses never cached,
   and old caches deleted on activate so nobody is pinned to the first version they loaded.
 - **Updates** — a deploy lands on the next launch with nothing reloading under a half-marked day.
@@ -211,7 +212,7 @@ npm run dev        # http://localhost:5173
 | `npm run lint` | ESLint (0 errors; React Compiler advisories surface as warnings) |
 
 No keys are required to run it locally. Without the Supabase project's URL and anon key, everything
-works except accounts, cloud backup and the Student Hub — those say so plainly instead of failing silently.
+works except accounts, cloud backup and the Students-Hub — those say so plainly instead of failing silently.
 
 ## Operations (owner only)
 
@@ -249,7 +250,7 @@ works except accounts, cloud backup and the Student Hub — those say so plainly
   `npm ci` works in environments that can't reach `cdn.sheetjs.com`.
 - All asset URLs are relative (`base: './'`) and the service worker caches with relative paths, so the
   build works from a domain root *or* a sub-path without changes. The Student Portal uses only relative
-  paths too, and the service worker deliberately leaves `/student-hub/` to the network.
+  paths too, and the service worker deliberately leaves both `/students-hub/` and the legacy `/student-hub/` to the network.
 - CI (`.github/workflows/ci.yml`) runs lint + tests + build on every push to `main` and every PR.
 - Dependabot proposes dependency updates weekly and GitHub Actions updates monthly.
 

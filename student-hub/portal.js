@@ -1,6 +1,6 @@
-/* Aadeeksha Student Hub — read-only, single-page portal.
+/* Aadeeksha Students-Hub — read-only, single-page portal.
    Access is a single-use magic link: the teacher taps "Generate link" for one student, and that
-   student opens .../student-hub/?token=<64 hex>. The link is redeemed by a security-definer RPC, which
+   student opens .../students-hub/?token=<64 hex> (old /student-hub/ links also work). The link is redeemed by a security-definer RPC, which
    mints a device token; the device keeps it, the URL is cleaned, and every later visit re-verifies the
    token and refreshes last_seen_at. No name list, no signup, no guest mode.
    The Teacher App owns every write. This page uses the anonymous key and RPCs only: it issues no
@@ -179,7 +179,7 @@ function friendlyError(error) {
   if (/failed to fetch|network|offline|timeout/i.test(message)) {
     return 'Could not reach the class feed. Check your connection and try again.'
   }
-  return 'Could not load Student Hub right now. Please try again.'
+  return 'Could not load Students-Hub right now. Please try again.'
 }
 
 function teacherNameFor() {
@@ -278,7 +278,7 @@ function adoptSession(session) {
 }
 
 function renderTopbar() {
-  els.studentGreeting.textContent = state.studentName ? `Hi, ${state.studentName}` : 'Student Hub'
+  els.studentGreeting.textContent = state.studentName ? `Hi, ${state.studentName}` : 'Students-Hub'
   // Read-only and server-checked: there is nothing here to switch or browse.
   els.batchPill.textContent = state.batch
     ? `Enrolled Batch: ${state.batch}${state.verified ? ' · Verified' : ''}`
@@ -412,11 +412,11 @@ async function enterHub() {
        decides who sees what — the fan-out matches the teacher and batch on the server.
    ------------------------------------------------------------------------------------------ */
 const ALERTS_COPY = {
-  unsupported: "This browser can't show alerts. Open Student Hub in Chrome or Safari to turn them on.",
-  oldIos: 'iPhone alerts need iOS 16.4 or newer. Update iOS, then add Student Hub to your Home Screen and open it from that icon.',
-  install: 'To get alerts on iPhone, add Student Hub to your Home Screen (tap Share, then Add to Home Screen), then open it from that icon.',
+  unsupported: "This browser can't show alerts. Open Students-Hub in Chrome or Safari to turn them on.",
+  oldIos: 'iPhone alerts need iOS 16.4 or newer. Update iOS, then add Students-Hub to your Home Screen and open it from that icon.',
+  install: 'To get alerts on iPhone, add Students-Hub to your Home Screen (tap Share, then Add to Home Screen), then open it from that icon.',
   blocked: "Alerts are blocked for this site. Allow notifications for this page in your browser's site settings, then reload.",
-  blockedIos: 'Alerts are turned off for Student Hub. Open Settings → Notifications → Student Hub on this iPhone, allow notifications, then reopen it from your Home Screen.',
+  blockedIos: 'Alerts are turned off for Students-Hub. Open Settings → Notifications → Students-Hub on this iPhone, allow notifications, then reopen it from your Home Screen.',
   error: 'Alerts could not start on this phone. Tap try again — if it keeps failing, reload the page.',
 }
 
@@ -582,7 +582,7 @@ async function saveSubscription(subscription) {
 
 async function turnAlertsOn() {
   const key = cleanLine(state.config.vapid, 300)
-  if (!key) throw new Error('Alerts are not set up on this site yet. Ask your teacher to update Student Hub.')
+  if (!key) throw new Error('Alerts are not set up on this site yet. Ask your teacher to update Students-Hub.')
 
   // Belt and braces for iPhone: some iOS builds expose PushManager inside Safari, where subscribe()
   // can only fail. Say "add to Home Screen" instead of letting the tap die in a catch.
@@ -918,11 +918,14 @@ function copyButton(label, value) {
   return button
 }
 
-/** Direct, shareable link to one note: .../student-hub/?note=<note_id> */
+/** Direct, shareable link to one note: .../students-hub/?note=<note_id> */
 function noteShareUrl(noteId) {
   const id = cleanLine(noteId, 64)
   if (!id) return location.href
-  return `${location.origin}${location.pathname}?note=${encodeURIComponent(id)}`
+  // Works from either route, even under an installation subdirectory. Share the new
+  // canonical URL without redirecting already-installed legacy apps.
+  const base = new URL('../students-hub/', location.href)
+  return `${base.href}?note=${encodeURIComponent(id)}`
 }
 
 function scrollToDeepLink() {
@@ -1117,7 +1120,7 @@ function renderError() {
 function renderFatal(message) {
   setSyncLabel('Unavailable')
   const offline = elem('div', 'offline-state')
-  offline.append(elem('strong', '', 'Student Hub is unavailable'), elem('span', '', message))
+  offline.append(elem('strong', '', 'Students-Hub is unavailable'), elem('span', '', message))
   els.liveContent.replaceChildren(offline)
   els.notesCount.textContent = 'Unavailable'
   els.notesSummary.textContent = ''
@@ -1208,7 +1211,7 @@ async function start() {
   const config = await readConfig()
   if (typeof createClient !== 'function' || !config.url || !config.key) {
     console.warn('[student-hub] Missing supabaseUrl / supabaseAnonKey in config.json')
-    renderFatal('Student Hub is not available on this site yet. Please check back later.')
+    renderFatal('Students-Hub is not available on this site yet. Please check back later.')
     return
   }
   state.config = config
@@ -1224,7 +1227,7 @@ async function start() {
   })
   bindControls()
 
-  // Direct share link: .../student-hub/?note=<note_id>. Kept until the session is known.
+  // Direct share link: .../students-hub/?note=<note_id>. Kept until the session is known.
   let token = ''
   try {
     const params = new URLSearchParams(location.search)
