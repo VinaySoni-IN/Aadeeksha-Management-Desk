@@ -54,8 +54,8 @@ describe('Students-Hub push alerts (PA)', () => {
     // Caller identity comes from the verified access token, never from the request body.
     expect(fn).toContain("admin.auth.getUser(token)")
     expect(fn).toMatch(/if \(userError \|\| !userData\?\.user\)/)
-    expect(fn).toContain("if (meeting.teacher_id !== userData.user.id) return json({ error: 'not-your-class' }, 403)")
-    expect(fn).toContain("if (note.teacher_id !== userData.user.id) return json({ error: 'not-your-note' }, 403)")
+    expect(fn).toContain("if (meeting.teacher_id !== teacherIdFromAuth) return json({ error: 'not-your-class' }, 403)")
+    expect(fn).toContain("if (note.teacher_id !== teacherIdFromAuth) return json({ error: 'not-your-note' }, 403)")
     // Audience: same teacher, same batch...
     expect(fn).toMatch(/\.eq\('teacher_id', teacherId\)\s*\.eq\('batch_name', batch\)/)
     // ...and the device token on the subscription must still be the student's current one.
@@ -65,7 +65,7 @@ describe('Students-Hub push alerts (PA)', () => {
     // Stale rows are pruned rather than left to buzz a phone that lost access.
     expect(fn).toMatch(/if \(!stillValid\) \{[\s\S]*?delete\(\)/)
     // A class that is not live right now is not announced.
-    expect(fn).toContain("if (state !== 'live') return json({ ok: true, sent: 0, skipped: 'not-live' })")
+    expect(fn).toContain("if (state !== kind) return json({ ok: true, sent: 0, skipped:")
     // Gone browsers are removed from the table.
     expect(fn).toMatch(/response\.status === 404 \|\| response\.status === 410/)
   })
@@ -143,15 +143,15 @@ describe('Students-Hub push alerts (PA)', () => {
 
   it('PA-09 the teacher app announces a live class and a new note, and reports a failed send out loud', () => {
     const lib = read(LIB)
-    expect(lib).toContain("export async function notifyStudentAlerts(kind: 'live' | 'note', id: string)")
-    expect(lib).toContain("sb().functions.invoke('notify-students', { body: { kind, id: rowId } })")
+    expect(lib).toContain("export async function notifyStudentAlerts(kind: 'live' | 'scheduled' | 'note', id: string)")
+    expect(lib).toContain("sb().functions.invoke('notify-students', { body: { kind, id: rowId, timeZone:")
     // It returns a result instead of throwing: a saved class must never look failed.
     expect(lib).toContain('export interface AlertResult')
 
     const ui = read('src/components/StudentHubManager.tsx')
     expect(ui).toContain("import {")
     expect(ui).toContain('notifyStudentAlerts')
-    expect(ui).toContain("await notifyStudentAlerts('live', row.id)")
+    expect(ui).toContain("await notifyStudentAlerts(stateNow === 'scheduled' ? 'scheduled' : 'live', row.id)")
     expect(ui).toContain("await notifyStudentAlerts('note', row.id)")
     // Failure surfaces to the teacher instead of leaving a green "saved" line only.
     expect(ui).toContain('phone alerts failed')
@@ -160,10 +160,10 @@ describe('Students-Hub push alerts (PA)', () => {
 
   it('keeps push alerts action-oriented and attention-catching', () => {
     const source = read(FN)
-    expect(source).toContain('Class is LIVE')
-    expect(source).toContain('Tap to join!')
-    expect(source).toContain('New study material')
-    expect(source).toContain('tap to open!')
+    expect(source).toContain('We’re LIVE!')
+    expect(source).toContain('tap to join your class!')
+    expect(source).toContain('Fresh study material')
+    expect(source).toContain('tap to explore!')
     expect(read('student-hub/sw.js')).toContain('Your teacher has an update. Tap to open Students-Hub!')
   })
 

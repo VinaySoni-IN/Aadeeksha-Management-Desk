@@ -613,11 +613,11 @@ export interface AlertResult {
   message?: string
 }
 
-export async function notifyStudentAlerts(kind: 'live' | 'note', id: string): Promise<AlertResult> {
+export async function notifyStudentAlerts(kind: 'live' | 'scheduled' | 'note', id: string): Promise<AlertResult> {
   const rowId = cleanLine(id, 64)
   if (!rowId) return { ok: false, sent: 0, pruned: 0, message: 'Alerts were skipped: there was nothing to announce.' }
   try {
-    const { data, error } = await sb().functions.invoke('notify-students', { body: { kind, id: rowId } })
+    const { data, error } = await sb().functions.invoke('notify-students', { body: { kind, id: rowId, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone } })
     if (error) {
       let detail = ''
       try {
@@ -626,7 +626,10 @@ export async function notifyStudentAlerts(kind: 'live' | 'note', id: string): Pr
       } catch { /* the function answered without a JSON body */ }
       return { ok: false, sent: 0, pruned: 0, message: detail || 'Phone alerts could not be sent. It is still saved.' }
     }
-    const payload = (data ?? {}) as { ok?: boolean; sent?: number; pruned?: number; message?: string; error?: string }
+    const payload = (data ?? {}) as { ok?: boolean; sent?: number; pruned?: number; message?: string; error?: string; skipped?: string }
+    if (payload.skipped) {
+      return { ok: false, sent: 0, pruned: 0, message: 'Class status changed before alerts could be sent.' }
+    }
     if (payload.error) {
       return { ok: false, sent: 0, pruned: 0, message: cleanLine(payload.message, 160) || 'Phone alerts could not be sent.' }
     }
