@@ -8,6 +8,7 @@ import * as hubLib from '../src/lib/studentHub'
 import { sb } from '../src/lib/cloud'
 import { dataKeyFor } from '../src/lib/auth'
 import { seedJson } from '../src/lib/store'
+import { readClock } from '../src/lib/clock'
 import {
   fakeActivityFor,
   fakeFoldersFor,
@@ -54,10 +55,10 @@ const snapToQuarter = (when: Date) => {
 }
 
 const startDate = () => (screen.getByLabelText('Start date') as HTMLInputElement).value
-const startHour = () => Number((screen.getByLabelText('Hour') as HTMLSelectElement).value)
-const startMinute = () => Number((screen.getByLabelText('Minute') as HTMLSelectElement).value)
-const startMeridiem = () =>
-  screen.getByRole('button', { name: 'PM' }).getAttribute('aria-pressed') === 'true' ? 'PM' : 'AM'
+const startClock = () => readClock(screen.getByRole('button', { name: /^Start time,/ }).textContent)!
+const startHour = () => startClock().hour
+const startMinute = () => startClock().minute
+const startMeridiem = () => startClock().meridiem
 
 /** What the three controls currently add up to, as a real date. */
 const readStart = () => {
@@ -72,9 +73,11 @@ const setStart = (when: Date) => {
   fireEvent.change(screen.getByLabelText('Start date'), {
     target: { value: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` },
   })
-  fireEvent.change(screen.getByLabelText('Hour'), { target: { value: String(d.getHours() % 12 || 12) } })
-  fireEvent.change(screen.getByLabelText('Minute'), { target: { value: String(d.getMinutes()) } })
+  fireEvent.click(screen.getByRole('button', { name: /^Start time,/ }))
+  fireEvent.click(screen.getByRole('button', { name: `Hour ${d.getHours() % 12 || 12}` }))
+  fireEvent.click(screen.getByRole('button', { name: `Minute ${pad(d.getMinutes())}` }))
   fireEvent.click(screen.getByRole('button', { name: d.getHours() >= 12 ? 'PM' : 'AM' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Set time' }))
 }
 
 describe('Students-Hub Manager (SH)', () => {
@@ -385,8 +388,10 @@ describe('Students-Hub Manager (SH)', () => {
     expect(when.getTime()).toBeGreaterThan(Date.now())
     expect(when.getMinutes() % 15).toBe(0)
     // Quarter-hour steps are offered, so the default is a value the picker can show.
-    const options = Array.from((screen.getByLabelText('Minute') as HTMLSelectElement).options).map((o) => Number(o.value))
-    expect(options).toEqual([0, 15, 30, 45])
+    fireEvent.click(screen.getByRole('button', { name: /^Start time,/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Choose minute' }))
+    expect(screen.getAllByRole('button', { name: /^Minute / }).map((o) => o.getAttribute('aria-label'))).toEqual(['Minute 00', 'Minute 15', 'Minute 30', 'Minute 45'])
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
   })
 
   it('SH-19 never composes size utilities and keeps every 48px row aligned', () => {
@@ -650,7 +655,7 @@ describe('Student Portal and RLS (SP)', () => {
     // The product is proprietary and served from Vercel only: there is no public GitHub Pages mirror.
     expect(existsSync('.github/workflows/pages.yml'), 'no public Pages deploy of the portal').toBe(false)
     expect(read('vercel.json')).toContain('/student-hub')
-    expect(read('public/sw.js')).toContain('aadeeksha-v43')
+    expect(read('public/sw.js')).toContain('aadeeksha-v44')
     expect(read('public/sw.js')).toContain("url.pathname.includes('/student-hub/')")
   })
 
