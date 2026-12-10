@@ -16,6 +16,7 @@ function fixture(options: { state?: string; teacher?: string; jobs?: object[]; e
     auth: { getUser: async () => ({ data: { user: { id: 'teacher-1' } }, error: null }) },
     rpc: async (name: string, args: unknown) => {
       if (name === 'student_hub_meeting_state') return { data: options.state ?? 'scheduled', error: null }
+      if (name === 'validate_scheduled_alert_secret') return { data: (args as {p_secret: string}).p_secret === 'test-scheduler-secret-at-least-32-characters', error: null }
       if (name === 'claim_scheduled_class_alerts') return { data: options.jobs ?? [], error: null }
       if (name === 'finish_scheduled_class_alert') return finish(args)
       throw new Error(`unexpected ${name}`)
@@ -30,7 +31,7 @@ function fixture(options: { state?: string; teacher?: string; jobs?: object[]; e
       return query
     },
   }
-  const environment: Record<string, string> = { VAPID_PUBLIC_KEY: 'public', VAPID_PRIVATE_KEY: 'private', VAPID_SUBJECT: 'mailto:test@example.test', SUPABASE_URL: 'https://example.test', SUPABASE_SERVICE_ROLE_KEY: 'private', SCHEDULED_ALERTS_SECRET: 'test-scheduler-secret' }
+  const environment: Record<string, string> = { VAPID_PUBLIC_KEY: 'public', VAPID_PRIVATE_KEY: 'private', VAPID_SUBJECT: 'mailto:test@example.test', SUPABASE_URL: 'https://example.test', SUPABASE_SERVICE_ROLE_KEY: 'private', SCHEDULED_ALERTS_SECRET: 'test-scheduler-secret-at-least-32-characters' }
   const source = readFileSync('supabase/functions/notify-students/index.ts', 'utf8').replace(/^import .*\n/m, '')
   const js = ts.transpile(source, { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None })
   runInNewContext(`${js}\nvapidKey = async () => ({}); sendOne = async (_sub, body) => { capture.push(body); return new Response('', {status: 201}) }`, {
@@ -67,7 +68,7 @@ describe('Scheduled class push handler', () => {
     const job = { meeting_id: 'meeting-1', scheduled_start: '2030-06-01T10:45:00Z', lease_id: 'lease-1' }
     const f = fixture({ state: 'live', jobs: [job] })
     expect((await f.request({ kind: 'dispatch-due' })).status).toBe(401)
-    const response = await f.request({ kind: 'dispatch-due' }, { 'x-scheduler-secret': 'test-scheduler-secret' })
+    const response = await f.request({ kind: 'dispatch-due' }, { 'x-scheduler-secret': 'test-scheduler-secret-at-least-32-characters' })
     expect(await response.json()).toMatchObject({ ok: true, processed: 1 })
     expect(f.sent[0].title).toContain('LIVE')
     expect(f.finish).toHaveBeenCalledWith({ p_meeting_id: 'meeting-1', p_lease_id: 'lease-1', p_success: true })
@@ -75,9 +76,24 @@ describe('Scheduled class push handler', () => {
 
   it('does not send a stale job after the class was rescheduled', async () => {
     const f = fixture({ state: 'live', jobs: [{ meeting_id: 'meeting-1', scheduled_start: '2030-06-01T09:45:00Z', lease_id: 'lease-1' }] })
-    await f.request({ kind: 'dispatch-due' }, { 'x-scheduler-secret': 'test-scheduler-secret' })
+    await f.request({ kind: 'dispatch-due' }, { 'x-scheduler-secret': 'test-scheduler-secret-at-least-32-characters' })
     expect(f.sent).toHaveLength(0)
     expect(f.finish).toHaveBeenCalledWith({ p_meeting_id: 'meeting-1', p_lease_id: 'lease-1', p_success: true })
+  })
+
+  it('limits idle function usage and signs short-lived scheduler proofs without exposing the Vault secret', () => {
+    const cron = readFileSync('supabase/scheduled_alerts_cron.sql', 'utf8')
+    const auth = readFileSync('supabase/migrations/20261210150000_scheduled_alert_signed_tokens.sql', 'utf8')
+    const fn = readFileSync('supabase/functions/notify-students/index.ts', 'utf8')
+    expect(cron).toContain('where exists (')
+    expect(cron).toContain('m.expires_at > now()')
+    expect(cron).toContain("extensions.hmac(")
+    expect(cron).toContain("end_time < now() - interval '3 days'")
+    expect(auth).toContain("bigint - 1")
+    expect(auth).toContain('from public, anon, authenticated')
+    expect(auth).toContain('to service_role')
+    expect(fn).toContain("admin.rpc('validate_scheduled_alert_secret'")
+    expect(fn).not.toContain("Deno.env.get('SCHEDULED_ALERTS_SECRET')")
   })
 
   it('keeps the queue and its claims private, reschedulable, and bounded to live classes', () => {

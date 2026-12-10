@@ -322,14 +322,6 @@ async function announce(admin: Admin, teacherIdFromAuth: string, kind: Announcem
   return json({ ok: failed === 0, sent, failed, pruned, students: reached.size, ...(failed ? { message: `Could not send alerts to ${failed} phone${failed === 1 ? '' : 's'}.` } : {}) })
 }
 
-// Avoid exposing the scheduler secret to browsers. The scheduled request has no teacher session,
-// but can only process pre-queued meetings and never specifies an audience.
-async function equalSecret(a: string, b: string): Promise<boolean> {
-  if (!a || !b) return false
-  const [x, y] = await Promise.all([crypto.subtle.digest('SHA-256', enc.encode(a)), crypto.subtle.digest('SHA-256', enc.encode(b))])
-  return new Uint8Array(x).reduce((difference, byte, i) => difference | (byte ^ new Uint8Array(y)[i]), 0) === 0
-}
-
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   const publicKey = Deno.env.get('VAPID_PUBLIC_KEY') ?? ''
@@ -346,7 +338,12 @@ Deno.serve(async (req: Request) => {
   try { body = await req.json() } catch { return json({ error: 'bad-json' }, 400) }
 
   if (body.kind === 'dispatch-due') {
-    if (!await equalSecret(req.headers.get('x-scheduler-secret') ?? '', Deno.env.get('SCHEDULED_ALERTS_SECRET') ?? '')) return json({ error: 'not-authorized' }, 401)
+    // Validate the private scheduler token inside the database. It stays in Vault and never needs
+    // to be copied into function environment variables or client code.
+    const supplied = req.headers.get('x-scheduler-secret') ?? ''
+    if (!supplied || supplied.length > 256) return json({ error: 'not-authorized' }, 401)
+    const { data: authorized, error: authError } = await admin.rpc('validate_scheduled_alert_secret', { p_secret: supplied })
+    if (authError || authorized !== true) return json({ error: 'not-authorized' }, 401)
     const { data: jobs, error } = await admin.rpc('claim_scheduled_class_alerts')
     if (error) return json({ error: 'claim-failed' }, 500)
     let processed = 0
