@@ -512,12 +512,14 @@ h3 { margin: 0; font-size: 19px; line-height: 1.25; font-weight: 600; }
     0 18px 54px -18px rgba(255, 93, 115, .38),
     0 14px 44px -10px rgba(0, 0, 0, .9);
 }
-.locked-card > .brand-mark { margin: 0 0 16px; }
-.locked-card .brand-mark {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .45),
-    0 0 0 1px rgba(255, 93, 115, .38),
-    0 10px 26px -12px rgba(255, 93, 115, .70);
+.locked-card > .onboarding-banner {
+  display: block;
+  width: 100%;
+  max-width: 330px;
+  height: auto;
+  margin: 0 auto 16px;
+  object-fit: contain;
+  object-position: center;
 }
 .locked-card .eyebrow { margin: 0 0 6px; color: rgba(255, 168, 178, .88); }
 .locked-card h2 { margin: 0 0 10px; font-size: 27px; }

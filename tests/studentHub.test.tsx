@@ -633,7 +633,7 @@ describe('Student Portal and RLS (SP)', () => {
     // The product is proprietary and served from Vercel only: there is no public GitHub Pages mirror.
     expect(existsSync('.github/workflows/pages.yml'), 'no public Pages deploy of the portal').toBe(false)
     expect(read('vercel.json')).toContain('/student-hub')
-    expect(read('public/sw.js')).toContain('aadeeksha-v40')
+    expect(read('public/sw.js')).toContain('aadeeksha-v41')
     expect(read('public/sw.js')).toContain("url.pathname.includes('/student-hub/')")
   })
 
@@ -1181,8 +1181,8 @@ describe('Student Portal and RLS (SP)', () => {
     expect(card?.[1]).toContain('text-align: left')
     expect(css).toMatch(/@media \(max-width: 640px\)[\s\S]{0,4000}\.locked-card \{ padding: 20px; border-radius: 26px; \}/)
 
-    // Tile -> eyebrow -> title -> sentence share one rhythm instead of stacking three margins.
-    expect(css).toContain('.locked-card > .brand-mark { margin: 0 0 16px; }')
+    // The centered banner precedes the left-aligned warning copy with consistent spacing.
+    expect(css).toMatch(/\.locked-card > \.onboarding-banner \{[^}]*margin: 0 auto 16px/)
     expect(css).toContain('.locked-card .eyebrow { margin: 0 0 6px; color: rgba(255, 168, 178, .88); }')
     expect(css).toContain('.locked-card h2 { margin: 0 0 10px; font-size: 27px; }')
 
@@ -1192,7 +1192,7 @@ describe('Student Portal and RLS (SP)', () => {
     expect(css).not.toContain('.form-field')
 
     // The stylesheet is cache-busted so the phone actually fetches the change.
-    expect(html).toMatch(/styles\.css\?v=22/)
+    expect(html).toMatch(/styles\.css\?v=23/)
     expect(html).toMatch(/portal\.js\?v=17/)
   })
 
@@ -1212,11 +1212,11 @@ describe('Student Portal and RLS (SP)', () => {
       expect(block, block).not.toContain('text-align: center')
     }
 
-    // Red danger accents: red edge on the card, a red rule beside the sentence, red-tinted tile ring.
+    // Red danger accents remain on the card and the rule beside the sentence.
     const card = css.match(/\.locked-card \{([^}]*)\}/)?.[1] ?? ''
     expect(card).toMatch(/rgba\(255, 93, 115/)
     expect(sub).toMatch(/border-left: 2px solid var\(--live\)/)
-    expect(css).toMatch(/\.locked-card \.brand-mark \{[^}]*rgba\(255, 93, 115/)
+    expect(css).toMatch(/\.locked-card > \.onboarding-banner \{[^}]*object-fit: contain/)
     expect(css).toMatch(/\.locked \{[^}]*rgba\(255, 93, 115/)
   })
 

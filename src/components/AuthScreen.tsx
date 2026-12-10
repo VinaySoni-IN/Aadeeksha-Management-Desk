@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { CloudUpload, Eye, EyeOff, Loader2, LogIn, ShieldCheck, UserPlus } from 'lucide-react'
-import logo from '../assets/logo-v19.png'
 import { requestPasswordReset, signIn, signUp } from '../lib/auth'
 import type { Teacher } from '../lib/auth'
 import { seedJson } from '../lib/store'
 import { checkEmail } from '../lib/email'
 import { cloudConfigured, cloudMessage } from '../lib/cloud'
+
+const onboardingBanner = `${import.meta.env.BASE_URL}onboarding-banner-v1.png`
 
 const field = 'w-full rounded-2xl border border-white/15 bg-white/8 px-4 py-3.5 text-[16px] outline-none placeholder:text-white/35 focus:border-white/45'
 const lbl = 'mb-1.5 block text-[12px] font-medium uppercase tracking-wider text-white/70'
@@ -62,14 +63,12 @@ export default function AuthScreen({ onAuth, note }: { onAuth: (t: Teacher, seed
         aria-label={mode === 'up' ? 'Create teacher account' : 'Teacher sign in'}
       >
         <div className="relative z-10">
-          <div className="mb-5 flex items-center gap-4">
-            <img src={logo} alt="" width={512} height={512}
-              className="h-[72px] w-[72px] shrink-0 object-cover"
+          <div className="mb-5">
+            <img src={onboardingBanner} alt="" width={2536} height={563}
+              className="mx-auto block h-auto w-full max-w-[330px] object-contain object-center"
             />
-            <div className="min-w-0">
-              <h1 className="font-display text-[26px] font-semibold leading-none tracking-tight">Aadeeksha</h1>
-              <p className="mt-1.5 text-[13px] leading-snug text-white/70">{mode === 'up' ? 'Create your teacher account' : mode === 'reset' ? 'Reset your password' : 'Teacher sign in'}</p>
-            </div>
+            <h1 className="sr-only">Aadeeksha</h1>
+            <p className="mt-3 text-center text-[14px] font-semibold leading-snug text-white/80">{mode === 'up' ? 'Create your teacher account' : mode === 'reset' ? 'Reset your password' : 'Teacher sign in'}</p>
           </div>
 
           {mode !== 'reset' && (
@@ -135,7 +134,7 @@ export default function AuthScreen({ onAuth, note }: { onAuth: (t: Teacher, seed
 
           <p className="mt-4 flex items-start gap-2 text-[12px] leading-relaxed text-white/65">
             <ShieldCheck size={15} className="mt-0.5 shrink-0" />
-            Your account lives in the cloud, but your data stays on this device until you choose Upload Backup. To move it to another device, use Download &amp; Overwrite there. No background sync runs.
+            Your data lives on this device. On startup, a backup replaces the cloud copy, even on a new device. Back up again after making changes.
           </p>
         </div>
       </motion.form>

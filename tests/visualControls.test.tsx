@@ -11,7 +11,9 @@ describe('Sign-in and calendar controls', () => {
     render(<AuthScreen onAuth={vi.fn()} />)
     const logo = screen.getByRole('form', { name: 'Teacher sign in' }).querySelector('img')
     expect(logo).not.toBeNull()
-    expect(logo?.getAttribute('src')).toContain('logo-v19')
+    expect(logo?.getAttribute('src')).toContain('onboarding-banner-v1.png')
+    expect(logo?.className).toContain('object-contain')
+    expect(logo?.className).toContain('mx-auto')
     expect(logo?.className).not.toMatch(/shadow/)
   })
 
