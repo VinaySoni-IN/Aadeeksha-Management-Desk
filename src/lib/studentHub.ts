@@ -1,4 +1,4 @@
-/* Student Hub data layer (Teacher App).
+/* Students-Hub data layer (Teacher App).
    The Teacher App writes through authenticated, teacher-pinned RPCs; the static Student Portal only
    ever performs read-only SELECTs / the read-only snapshot RPC. Both use the same public config.
    All text is trimmed + control-character stripped before it reaches Supabase (see ./sanitize.ts). */
@@ -8,7 +8,7 @@ import { formatClock, readClock } from './clock'
 
 export { cleanBody, cleanLine, safeHttpUrl } from './sanitize'
 
-export const STUDENT_HUB_PATH = './student-hub/'
+export const STUDENT_HUB_PATH = './students-hub/'
 /** How a student's link stands, in the order the teacher cares about it. */
 export type HubLinkState = 'device_linked' | 'active_link' | 'no_link'
 
@@ -270,7 +270,7 @@ export function meetingTitle(meeting: LiveMeeting | null): string {
   return !title || /^live class$/i.test(title) ? 'Live Class Session' : title
 }
 
-/** Deep link a student can open directly: .../student-hub/?note=<note_id> */
+/** Deep link a student can open directly: .../students-hub/?note=<note_id> */
 export function noteShareUrl(noteId: string): string {
   const base = studentHubUrl()
   const id = cleanLine(noteId, 64)
@@ -342,7 +342,7 @@ export async function copyToClipboard(value: string): Promise<void> {
 /** Never trust the cached teacher object for ownership: writes use the id from the verified session. */
 export async function currentTeacherId(): Promise<string> {
   const { data, error } = await sb().auth.getUser()
-  if (error || !data?.user) throw new Error('Sign in again to manage Student Hub.')
+  if (error || !data?.user) throw new Error('Sign in again to manage Students-Hub.')
   return data.user.id
 }
 

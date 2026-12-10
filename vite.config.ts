@@ -8,13 +8,46 @@ import tailwindcss from '@tailwindcss/vite'
 // https://vite.dev/config/
 export default defineConfig(async ({ mode }): Promise<UserConfig> => {
   const plugins: PluginOption[] = [react(), tailwindcss()];
-  // The Student Portal is a standalone static page in the subfolder. Copy it beside the built Teacher
-  // App so `/student-hub/` works on GitHub Pages, Vercel and `vite preview` with relative asset paths.
+  // Keep both URLs live, without redirecting old installations or single-use links.
+  // Both routes serve the same portal; origin-wide session keys remain unchanged.
+  plugins.push({
+    name: 'student-hub-dev-alias',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const url = req.url ?? ''
+        for (const path of ['/student-hub', '/students-hub']) {
+          if (url === path || url.startsWith(`${path}?`)) {
+            res.writeHead(302, { Location: `${path}/${url.slice(path.length)}` })
+            res.end()
+            return
+          }
+        }
+        if (url.startsWith('/students-hub/')) req.url = `/student-hub/${url.slice('/students-hub/'.length)}`
+        next()
+      })
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const url = req.url ?? ''
+        for (const path of ['/student-hub', '/students-hub']) {
+          if (url === path || url.startsWith(`${path}?`)) {
+            res.writeHead(302, { Location: `${path}/${url.slice(path.length)}` })
+            res.end()
+            return
+          }
+        }
+        next()
+      })
+    },
+  });
   plugins.push({
     name: 'copy-student-hub',
     apply: 'build',
     async closeBundle() {
-      await cp(resolve(process.cwd(), 'student-hub'), resolve(process.cwd(), 'dist/student-hub'), { recursive: true, force: true });
+      await Promise.all(['student-hub', 'students-hub'].map((path) =>
+        cp(resolve(process.cwd(), 'student-hub'), resolve(process.cwd(), `dist/${path}`), { recursive: true, force: true })
+      ));
     },
   });
   try {

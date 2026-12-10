@@ -5,9 +5,9 @@ it is just text the office can forward or adapt.
 
 ---
 
-## Student Hub launch (send to every parent)
+## Students-Hub launch (send to every parent)
 
-> *Aadeeksha Coaching Classes* is introducing a **Student Hub** for every student — a private page
+> *Aadeeksha Coaching Classes* is introducing a **Students-Hub** for every student — a private page
 > with the live class link, class schedule and the notes shared for your batch.
 >
 > Each student gets **one personal link** from the class. Open it once, add it to your Home Screen,
@@ -29,14 +29,14 @@ it is just text the office can forward or adapt.
 ## Absence follow-up (send to a parent after a missed class)
 
 > Dear parent, this is *Aadeeksha Coaching Classes*. {student} was absent for {batch} on {date}.
-> Today's notes have been shared on the Student Hub. Please let us know if we can help with anything.
+> Today's notes have been shared on the Students-Hub. Please let us know if we can help with anything.
 
 ---
 
 ## Short version (for a busy group)
 
 > *Aadeeksha Coaching Classes* — attendance, fee statements and class notes now in one place. Students:
-> install your Student Hub from the personal link the class sent you.
+> install your Students-Hub from the personal link the class sent you.
 
 ---
 
@@ -50,6 +50,6 @@ it is just text the office can forward or adapt.
 
 - Send plain `https://…` links. WhatsApp does not render `[text](url)` and will show the brackets.
 - Use `*single asterisks*` for bold, and keep them only on the class name if the group is formal.
-- Send each Student Hub link to **one family only** — it is personal to that student and single-use.
+- Send each Students-Hub link to **one family only** — it is personal to that student and single-use.
 - Ask for one specific action ("install the Hub link today") rather than general feedback — it gets a
   far higher response rate.

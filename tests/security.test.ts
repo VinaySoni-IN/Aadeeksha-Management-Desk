@@ -62,17 +62,17 @@ describe('Security checklist that the code can enforce (SEC)', () => {
       expect(policy).toContain("form-action 'self'")
     }
     // A meta CSP cannot express frame-ancestors, so the header has to exist as well.
-    expect(headerValue('/((?!student-hub/).*)', 'Content-Security-Policy')).toContain("frame-ancestors 'none'")
+    expect(headerValue('/((?!student-hub/|students-hub/).*)', 'Content-Security-Policy')).toContain("frame-ancestors 'none'")
     expect(headerValue('/student-hub/(.*)', 'Content-Security-Policy')).toContain("frame-ancestors 'none'")
-    expect(headerValue('/((?!student-hub/).*)', 'X-Frame-Options')).toBe('DENY')
+    expect(headerValue('/((?!student-hub/|students-hub/).*)', 'X-Frame-Options')).toBe('DENY')
   })
 
   it('SEC-05 transport and sniffing headers are set for every response', () => {
-    expect(headerValue('/((?!student-hub/).*)', 'Strict-Transport-Security')).toMatch(/max-age=31536000|max-age=63072000/)
-    expect(headerValue('/((?!student-hub/).*)', 'Strict-Transport-Security')).toContain('includeSubDomains')
-    expect(headerValue('/((?!student-hub/).*)', 'X-Content-Type-Options')).toBe('nosniff')
-    expect(headerValue('/((?!student-hub/).*)', 'Referrer-Policy')).toBe('no-referrer')
-    expect(headerValue('/((?!student-hub/).*)', 'Cross-Origin-Opener-Policy')).toBe('same-origin')
+    expect(headerValue('/((?!student-hub/|students-hub/).*)', 'Strict-Transport-Security')).toMatch(/max-age=31536000|max-age=63072000/)
+    expect(headerValue('/((?!student-hub/|students-hub/).*)', 'Strict-Transport-Security')).toContain('includeSubDomains')
+    expect(headerValue('/((?!student-hub/|students-hub/).*)', 'X-Content-Type-Options')).toBe('nosniff')
+    expect(headerValue('/((?!student-hub/|students-hub/).*)', 'Referrer-Policy')).toBe('no-referrer')
+    expect(headerValue('/((?!student-hub/|students-hub/).*)', 'Cross-Origin-Opener-Policy')).toBe('same-origin')
     expect(headerValue('/student-hub/(.*)', 'X-Content-Type-Options')).toBe('nosniff')
   })
 
@@ -137,7 +137,7 @@ describe('Security checklist that the code can enforce (SEC)', () => {
     const cloud = read('src/lib/cloud.ts')
     expect(cloud).toContain('relation "|column "|constraint "|function public\\.')
     const portal = read('student-hub/portal.js')
-    expect(portal).toContain("return 'Could not load Student Hub right now. Please try again.'")
+    expect(portal).toContain("return 'Could not load Students-Hub right now. Please try again.'")
   })
 
   it('SEC-11 dependencies are pinned to real, published ranges', () => {

@@ -1,7 +1,7 @@
-/* Aadeeksha Student Hub — push-only service worker.
+/* Aadeeksha Students-Hub — push-only service worker.
  *
  * It caches nothing. The portal already fetches its data live and the teacher app owns a separate
- * worker at the site root; this one exists so a phone that installed the Student Hub can receive
+ * worker at the site root; this one exists so a phone that installed the Students-Hub can receive
  * "class is live" and "new note" alerts while the page is closed.
  *
  * The notification body arrives already scoped by the server: the fan-out only targets subscriptions
@@ -32,7 +32,7 @@ function safeUrl(value) {
   try {
     const target = new URL(raw, self.location.href)
     if (target.origin !== self.location.origin) return HOME
-    if (!target.pathname.startsWith(self.registration.scope)) return HOME
+    if (!target.pathname.startsWith(new URL(self.registration.scope).pathname)) return HOME
     return target.href
   } catch {
     return HOME
@@ -56,7 +56,7 @@ self.addEventListener('push', (event) => {
   }
 
   const title = clean(payload.title, 90) || '📣 Aadeeksha update'
-  const body = clean(payload.body, 200) || 'Your teacher has an update. Tap to open Student Hub!'
+  const body = clean(payload.body, 200) || 'Your teacher has an update. Tap to open Students-Hub!'
   const tag = clean(payload.tag, 60) || 'student-hub'
   const url = safeUrl(payload.url)
 

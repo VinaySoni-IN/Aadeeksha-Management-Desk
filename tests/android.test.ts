@@ -120,7 +120,7 @@ describe('Android APK (APK)', () => {
     expect(platforms.some((p) => p.includes('Android (Chrome'))).toBe(true)
     expect(platforms.some((p) => p.includes('iPhone'))).toBe(true)
     expect(platforms.some((p) => p.includes('Desktop'))).toBe(true)
-    expect(platforms.some((p) => p.includes('Student Hub'))).toBe(true)
+    expect(platforms.some((p) => p.includes('Students-Hub'))).toBe(true)
 
     // Every row says how, with a link — not a sentence pointing at "the docs".
     for (const [platform, how] of rows) {
@@ -142,7 +142,7 @@ describe('Android APK (APK)', () => {
       '**Install sheet**',
       '**Shortcuts**',
       '**Offline**',
-      'aadeeksha-v39',
+      'aadeeksha-v40',
       '**Android APK**',
       'separate** `localStorage`',
     ]) {

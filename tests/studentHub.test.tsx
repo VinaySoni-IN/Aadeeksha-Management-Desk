@@ -40,8 +40,8 @@ afterEach(() => {
 
 const openHub = async () => {
   render(<App />)
-  fireEvent.click(await screen.findByRole('button', { name: 'Student Hub' }))
-  await screen.findByRole('heading', { name: 'Student Hub Manager' })
+  fireEvent.click(await screen.findByRole('button', { name: 'Students-Hub' }))
+  await screen.findByRole('heading', { name: 'Students-Hub Manager' })
 }
 
 /** The start control is a date box plus a 12-hour picker, never a 24-hour field. */
@@ -76,12 +76,12 @@ const setStart = (when: Date) => {
   fireEvent.click(screen.getByRole('button', { name: d.getHours() >= 12 ? 'PM' : 'AM' }))
 }
 
-describe('Student Hub Manager (SH)', () => {
+describe('Students-Hub Manager (SH)', () => {
   it('SH-01 adds the Hub icon on the far left, keeps the original three in order, and keeps the default landing screen', async () => {
     render(<App />)
     const nav = await screen.findByRole('navigation', { name: 'Main' })
     const buttons = within(nav).getAllByRole('button')
-    expect(buttons.map((button) => button.getAttribute('aria-label') || button.textContent)).toEqual(['Student Hub', 'Present', 'Fees', 'Students'])
+    expect(buttons.map((button) => button.getAttribute('aria-label') || button.textContent)).toEqual(['Students-Hub', 'Present', 'Fees', 'Students'])
     expect(await screen.findByText('Take Attendance!')).toBeTruthy()
     expect(buttons[0].getAttribute('aria-current')).toBeNull()
     expect(buttons[1].getAttribute('aria-current')).toBe('page')
@@ -103,13 +103,13 @@ describe('Student Hub Manager (SH)', () => {
     expect(within(jee).queryByText('Aarav Sharma')).toBeNull()
   })
 
-  it('SH-02 copies the relative Student Hub link', async () => {
+  it('SH-02 copies the relative Students-Hub link', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
     await openHub()
-    fireEvent.click(screen.getByRole('button', { name: /Copy Student Hub Link/ }))
-    await waitFor(() => expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/\/student-hub\/$/)))
-    expect((await screen.findAllByText('Student Hub link copied')).length).toBeGreaterThan(0)
+    fireEvent.click(screen.getByRole('button', { name: /Copy Students-Hub Link/ }))
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/\/students-hub\/$/)))
+    expect((await screen.findAllByText('Students-Hub link copied')).length).toBeGreaterThan(0)
   })
 
   it('SH-03 schedules a class and lists it with a SCHEDULED badge', async () => {
@@ -134,7 +134,7 @@ describe('Student Hub Manager (SH)', () => {
     const file = new File(['%PDF-1.4'], 'chapter.pdf', { type: 'application/pdf' })
     Object.defineProperty(input, 'files', { configurable: true, value: [file] })
     fireEvent.change(input)
-    fireEvent.click(screen.getByRole('button', { name: /Add to Student Hub/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Add to Students-Hub/ }))
 
     await waitFor(() => expect(screen.getByText('Chapter 4 — Gravitation')).toBeTruthy())
     expect(fakeNotesFor('t1')).toHaveLength(1)
@@ -200,7 +200,7 @@ describe('Student Hub Manager (SH)', () => {
     fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Quadratic equations' } })
     fireEvent.change(screen.getByLabelText('Text note'), { target: { value: 'Discriminant and roots.' } })
     fireEvent.change(screen.getByLabelText('Folder / group'), { target: { value: 'Algebra' } })
-    fireEvent.click(screen.getByRole('button', { name: /Add to Student Hub/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Add to Students-Hub/ }))
     await waitFor(() => expect(fakeNotesFor('t1').some((n) => n.title === 'Quadratic equations' && n.batch_name === 'JEE Maths' && n.folder_name === 'Algebra')).toBe(true))
   })
 
@@ -260,7 +260,7 @@ describe('Student Hub Manager (SH)', () => {
     const buttons = await screen.findAllByRole('button', { name: /^Copy link$/ })
     fireEvent.click(buttons[0])
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(expect.stringContaining(`?note=${note.id}`)))
-    expect(writeText.mock.calls[0][0]).toMatch(/\/student-hub\/\?note=/)
+    expect(writeText.mock.calls[0][0]).toMatch(/\/students-hub\/\?note=/)
   })
 
   it('SH-12 deletes the Storage object before the note row, never the other way round', async () => {
@@ -553,7 +553,7 @@ describe('Student Hub Manager (SH)', () => {
     await openHub()
     expect(screen.getByLabelText('Start date').className).toContain('text-[16px]')
     expect(screen.getByLabelText('Class title').className).toContain('text-[16px]')
-    expect(screen.getByRole('button', { name: /Add to Student Hub/ }).className).toContain('h-[56px]')
+    expect(screen.getByRole('button', { name: /Add to Students-Hub/ }).className).toContain('h-[56px]')
   })
 
   it('SH-22 keeps every material-type label on one line beside its icon', async () => {
@@ -633,7 +633,7 @@ describe('Student Portal and RLS (SP)', () => {
     // The product is proprietary and served from Vercel only: there is no public GitHub Pages mirror.
     expect(existsSync('.github/workflows/pages.yml'), 'no public Pages deploy of the portal').toBe(false)
     expect(read('vercel.json')).toContain('/student-hub')
-    expect(read('public/sw.js')).toContain('aadeeksha-v39')
+    expect(read('public/sw.js')).toContain('aadeeksha-v40')
     expect(read('public/sw.js')).toContain("url.pathname.includes('/student-hub/')")
   })
 
@@ -646,7 +646,7 @@ describe('Student Portal and RLS (SP)', () => {
     expect(linkStateOf(undefined)).toBe('no_link')
     expect(linkStateOf({ is_activated: false, has_active_link: true })).toBe('active_link')
     expect(linkStateOf({ is_activated: true, has_active_link: true })).toBe('device_linked')
-    expect(magicLinkUrl('abc123').endsWith('/student-hub/?token=abc123')).toBe(true)
+    expect(magicLinkUrl('abc123').endsWith('/students-hub/?token=abc123')).toBe(true)
 
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
@@ -1024,7 +1024,7 @@ describe('Student Portal and RLS (SP)', () => {
     // The single click already copied the link — no second step for the teacher.
     expect(writeText).toHaveBeenCalledTimes(1)
     const token = fakeMagicLinksFor('t1')[0].token
-    expect(writeText.mock.calls[0][0]).toContain(`/student-hub/?token=${token}`)
+    expect(writeText.mock.calls[0][0]).toContain(`/students-hub/?token=${token}`)
 
     const redeemed = await sb().rpc('redeem_magic_link', { p_token: token })
     const device = (redeemed.data as { device_token: string }).device_token
@@ -1193,7 +1193,7 @@ describe('Student Portal and RLS (SP)', () => {
 
     // The stylesheet is cache-busted so the phone actually fetches the change.
     expect(html).toMatch(/styles\.css\?v=22/)
-    expect(html).toMatch(/portal\.js\?v=16/)
+    expect(html).toMatch(/portal\.js\?v=17/)
   })
 
   it('SP-11 the locked card is all left-aligned and reads as a blocked state, not a neutral card', () => {
@@ -1231,10 +1231,10 @@ describe('Student Portal and RLS (SP)', () => {
     const portal = read('student-hub/portal.js')
     // The build-config instruction must never reach a student's screen.
     expect(portal).not.toContain('Add the public URL and anon key')
-    expect(portal).toContain('Student Hub is not available on this site yet')
+    expect(portal).toContain('Students-Hub is not available on this site yet')
     // A network failure is reported as a network failure, and never as a permissions problem.
     expect(portal).toContain('We could not reach the classroom just now.')
-    expect(portal).toContain("return 'Could not load Student Hub right now. Please try again.'")
+    expect(portal).toContain("return 'Could not load Students-Hub right now. Please try again.'")
     expect(portal).not.toContain('then refresh the page')
     // The locked screen is the only thing a student without a link can see.
     expect(html).toContain('Access Restricted · Please open the personal magic login link shared by your teacher.')

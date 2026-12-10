@@ -1,5 +1,5 @@
 /* Aadeeksha service worker — offline-first app shell, works under any GitHub Pages sub-path */
-const VERSION = 'aadeeksha-v39' // Student Hub is a separate read-only page; cross-origin Supabase responses are never cached
+const VERSION = 'aadeeksha-v40' // Student Hub is a separate read-only page; cross-origin Supabase responses are never cached
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192-v21.png', './icon-512-v21.png', './icon-maskable-512-v21.png', './apple-touch-icon-v21.png', './student-icon-192-v21.png', './student-icon-512-v21.png', './student-apple-touch-icon-v21.png', './student-notify-badge-96-v2.png', './favicon-cap-32-v1.png', './favicon-cap-128-v1.png', './favicon-cap-v1.ico', './favicon-cap-v1.svg']
 
 self.addEventListener('install', (e) => {
@@ -47,7 +47,8 @@ self.addEventListener('fetch', (e) => {
   // teacher-specific Authorization header; caching them could expose one account's data to another.
   if (url.origin !== self.location.origin) return
   // The Student Portal must always read its own live page and config; never serve the Teacher App shell here.
-  if (url.pathname.includes('/student-hub/') || url.pathname.endsWith('/student-hub')) return
+  if (url.pathname.includes('/student-hub/') || url.pathname.endsWith('/student-hub') ||
+      url.pathname.includes('/students-hub/') || url.pathname.endsWith('/students-hub')) return
 
   // Page navigations: network first, fall back to cached shell when offline
   if (req.mode === 'navigate') {

@@ -67,7 +67,7 @@
       ]
     },
     {
-      "name": "Student Hub links",
+      "name": "Students-Hub links",
       "short_name": "Hub",
       "description": "Create or re-share a student's personal login link",
       "url": "./?go=hub",
@@ -148,7 +148,7 @@
       "sizes": "780x1688",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Student Hub Manager: one magic link per student"
+      "label": "Students-Hub Manager: one magic link per student"
     },
     {
       "src": "screenshots/install-invoice.png",

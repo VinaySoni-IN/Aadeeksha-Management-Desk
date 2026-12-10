@@ -22,7 +22,7 @@ Left out on purpose:
 - **No analytics, no crash reporting, no background service.** The app has `INTERNET` and nothing else.
 - **`android:allowBackup="false"`** — a teacher's roster and fee ledger are not swept into a Google Drive
   backup behind their back. Use the app's own Backup & Restore.
-- **No Student Hub inside the APK.** Students install their own portal from a magic link; the APK is the
+- **No Students-Hub inside the APK.** Students install their own portal from a magic link; the APK is the
   teacher's private app only.
 
 ## Building it
