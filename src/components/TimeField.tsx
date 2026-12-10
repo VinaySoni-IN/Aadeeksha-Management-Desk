@@ -11,13 +11,12 @@ export default function TimeField({ id = 'bf-time', value, onChange, minutes = M
   const set = (patch: Partial<Clock>) => onChange(formatClock({ ...current, ...patch }))
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0 text-white/60"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
       <select
         id={id}
         aria-label="Hour"
         value={current.hour}
         onChange={(e) => set({ hour: Number(e.target.value) })}
-        className={`${box} w-[4.5rem]`}
+        className={`${box} time-select w-[4.5rem]`}
       >
         {HOURS.map((h) => <option key={h} value={h}>{h}</option>)}
       </select>
@@ -26,7 +25,7 @@ export default function TimeField({ id = 'bf-time', value, onChange, minutes = M
         aria-label="Minute"
         value={current.minute}
         onChange={(e) => set({ minute: Number(e.target.value) })}
-        className={`${box} w-[4.25rem]`}
+        className={`${box} time-select w-[4.25rem]`}
       >
         {minuteOptions.map((m) => <option key={m} value={m}>{String(m).padStart(2, '0')}</option>)}
       </select>
