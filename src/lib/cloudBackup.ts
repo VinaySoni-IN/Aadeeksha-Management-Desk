@@ -129,7 +129,7 @@ export function initializeLocalData(teacherId: string, seed?: string): void {
   try { localStorage.setItem(key, JSON.stringify(state)) } catch { /* storage blocked: store.load will still boot */ }
 }
 
-function buildEnvelope(teacher: Teacher, state: State): CloudBackupEnvelope {
+export function buildEnvelope(teacher: Teacher, state: State): CloudBackupEnvelope {
   // The persisted document is the device's truth; the in-memory copy is a fallback for blocked storage.
   let local: State | null = null
   try { local = parseState(localStorage.getItem(dataKeyFor(teacher.id))) } catch { /* storage blocked */ }
@@ -152,7 +152,7 @@ function buildEnvelope(teacher: Teacher, state: State): CloudBackupEnvelope {
 }
 
 /** Verifies the live Supabase session against the teacher the UI is showing before any cloud call. */
-async function verifiedUserId(teacher: Teacher): Promise<string> {
+export async function verifiedUserId(teacher: Teacher): Promise<string> {
   if (!isOnline()) throw new Error('No internet connection. Your data is safe on this device; connect to the internet and try again.')
   let client
   try { client = sb() } catch (e) { throw new Error(cloudMessage(e)) }
@@ -174,7 +174,7 @@ export async function uploadCloudBackup(teacher: Teacher, state: State): Promise
 }
 
 /** Compare JSON values independent of PostgreSQL jsonb key ordering. */
-function canonical(value: unknown): string {
+export function canonical(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`
   if (isObj(value)) return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`).join(',')}}`
   return JSON.stringify(value) ?? 'null'
@@ -195,7 +195,7 @@ export async function uploadVerifiedCloudBackup(teacher: Teacher, state: State):
   return { savedAt: typeof data === 'string' ? data : envelope.savedAt, students: countStudents(envelope.state), payments: countPayments(envelope.state) }
 }
 
-function parseEnvelope(raw: unknown, userId: string, updatedAt: string): CloudBackupSummary {
+export function parseEnvelope(raw: unknown, userId: string, updatedAt: string): CloudBackupSummary {
   let value: unknown = raw
   if (typeof raw === 'string') {
     if (raw.length > MAX_BACKUP_BYTES) throw new Error('This cloud backup is too large or damaged.')

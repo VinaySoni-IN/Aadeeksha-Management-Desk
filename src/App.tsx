@@ -13,6 +13,9 @@ import type { Teacher } from './lib/auth'
 import { applyCloudBackupLocally, fetchCloudBackup, initializeLocalData, uploadVerifiedCloudBackup } from './lib/cloudBackup'
 import BackupMenu from './components/BackupMenu'
 import type { BackupBusy } from './components/BackupMenu'
+import { StartupSnapshot, RecoveryMenu } from './components/EmergencyBackup'
+import { createEmergencySnapshot, listEmergencySnapshots, recoverySummary } from './lib/emergencyBackup'
+import type { RecoverySlot } from './lib/emergencyBackup'
 import StudentsPage from './components/StudentsPage'
 import StudentHubManager from './components/StudentHubManager'
 import StudentProfile from './components/StudentProfile'
@@ -73,6 +76,14 @@ function Workspace({ teacher, onTeacher, onSignOut }: { teacher: Teacher; onTeac
   const [rateOpen, setRateOpen] = useState(false)
   const [calOpen, setCalOpen] = useState(false)
   const [confirm, setConfirm] = useState<Confirm | null>(null)
+  const [snapshotOpen, setSnapshotOpen] = useState(true)
+  const [recoveryOpen, setRecoveryOpen] = useState(false)
+  const [recoveryLoading, setRecoveryLoading] = useState(false)
+  const [recoverySlots, setRecoverySlots] = useState<RecoverySlot[]>([])
+  const [recoveryLocalOk, setRecoveryLocalOk] = useState(false)
+  const [recoveryCloudOk, setRecoveryCloudOk] = useState(false)
+  const latestState = useRef(state)
+  useEffect(() => { latestState.current = state }, [state])
   const [backupOpen, setBackupOpen] = useState(false)
   const [backupBusy, setBackupBusy] = useState<BackupBusy>(null)
   const [backupStatus, setBackupStatus] = useState<string | null>(null)
@@ -169,6 +180,42 @@ function Workspace({ teacher, onTeacher, onSignOut }: { teacher: Teacher; onTeac
       const msg = e instanceof Error ? e.message : 'Could not upload the backup. Try again.'
       setBackupError(msg); say(msg)
     } finally { setBackupBusy(null) }
+  }
+
+  const openRecovery = async () => {
+    setSnapshotOpen(false)
+    setBackupOpen(false)
+    setRecoveryOpen(true)
+    setRecoveryLoading(true)
+    try {
+      const result = await listEmergencySnapshots(teacher)
+      setRecoverySlots(result.slots)
+      setRecoveryLocalOk(result.localOk)
+      setRecoveryCloudOk(result.cloudOk)
+    } finally { setRecoveryLoading(false) }
+  }
+
+  const chooseRecovery = async (slot: RecoverySlot) => {
+    setRecoveryLoading(true)
+    let snapshot
+    try { snapshot = await recoverySummary(teacher, slot) }
+    catch (e) { setRecoveryLoading(false); say(e instanceof Error ? e.message : 'Could not read this snapshot.'); return }
+    setRecoveryLoading(false)
+    setRecoveryOpen(false)
+    ask({ title: 'Restore emergency snapshot?', lines: [
+      `Snapshot saved ${backupTime(slot.savedAt)} contains ${plural(snapshot.students, 'student')} and ${plural(snapshot.payments, 'payment')}.`,
+      'This replaces the students, attendance, fees and settings currently on this device.',
+      'A copy of your current local data is kept on this device before restoring.',
+    ], confirmLabel: 'Yes, overwrite', danger: true }, () => {
+      try {
+        const local = applyCloudBackupLocally(teacher, snapshot)
+        adoptState(local.state, local.json)
+        setBatchId(local.state.batches.some((b) => b.id === local.selectedBatchId) ? local.selectedBatchId! : local.state.batches[0]?.id ?? '')
+        setStudentTarget(null); setBatchTarget(null); setSettingsOpen(false); setWaOpen(false); setRateOpen(false); setCalOpen(false)
+        setProfileT(null); setParentAsk(null); setMsgT(null); setPaying(null)
+        say(`Emergency snapshot restored — ${plural(local.students, 'student')} and ${plural(local.payments, 'payment')}.`)
+      } catch (e) { say(e instanceof Error ? e.message : 'Could not restore the snapshot.') }
+    })
   }
 
   const beginRestore = async () => {
@@ -660,7 +707,9 @@ function Workspace({ teacher, onTeacher, onSignOut }: { teacher: Teacher; onTeac
         )}
       />
       {calSeen && <Suspense fallback={null}><CalendarSheet open={calOpen} batch={batch} date={date} marks={state.marks} locked={state.locked} onPick={setDate} onClose={() => setCalOpen(false)} /></Suspense>}
-      <BackupMenu open={backupOpen} busy={backupBusy} status={backupStatus} error={backupError} onClose={() => setBackupOpen(false)} onUpload={() => { void runUpload() }} onRestore={() => { void beginRestore() }} />
+      {snapshotOpen && <StartupSnapshot onStart={() => createEmergencySnapshot(teacher, latestState.current)} onClose={() => setSnapshotOpen(false)} onRecovery={() => { void openRecovery() }} />}
+      {recoveryOpen && <RecoveryMenu slots={recoverySlots} loading={recoveryLoading} localOk={recoveryLocalOk} cloudOk={recoveryCloudOk} onClose={() => setRecoveryOpen(false)} onSelect={(slot) => { void chooseRecovery(slot) }} />}
+      <BackupMenu onEmergency={() => { void openRecovery() }} open={backupOpen} busy={backupBusy} status={backupStatus} error={backupError} onClose={() => setBackupOpen(false)} onUpload={() => { void runUpload() }} onRestore={() => { void beginRestore() }} />
       <ConfirmDialog confirm={confirm} onCancel={() => setConfirm(null)} />
       <Toast message={toast} />
     </div>

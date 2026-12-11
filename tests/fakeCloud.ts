@@ -87,6 +87,7 @@ const db = {
   session: null as string | null,
   profiles: new Map<string, ProfileRow>(),
   backups: new Map<string, BackupRow>(),
+  emergency: new Map<string, Array<{ snapshot_id: string; saved_at: string; doc: unknown }>>(),
   meetings: [] as MeetingRow[],
   meetingSeq: 0,
   folders: [] as FolderRow[],
@@ -111,6 +112,7 @@ export function resetFakeCloud() {
   db.session = null
   db.profiles.clear()
   db.backups.clear()
+  db.emergency.clear()
   db.meetings = []
   db.meetingSeq = 0
   db.folders = []
@@ -537,6 +539,21 @@ export const fakeCloud = {
       const target = String(args.p_canonical ?? '')
       return { data: [...db.profiles.values()].some((p) => p.email_canonical === target || p.email === target), error: null }
     }
+    if (name === 'save_my_emergency_snapshot') {
+      const id = String(args.p_id ?? ''), doc = args.p_doc as { teacherId?: string } | undefined
+      if (!id || !doc || doc.teacherId !== me.id) return err('invalid snapshot', '22023')
+      const rows = db.emergency.get(me.id) ?? []
+      const existing = rows.find((row) => row.snapshot_id === id)
+      if (existing) return { data: existing.saved_at, error: null }
+      const saved_at = stampNow()
+      db.emergency.set(me.id, [{ snapshot_id: id, saved_at, doc }, ...rows].slice(0, 6))
+      return { data: saved_at, error: null }
+    }
+    if (name === 'list_my_emergency_snapshots') return { data: (db.emergency.get(me.id) ?? []).map(({ snapshot_id, saved_at }) => ({ snapshot_id, saved_at })), error: null }
+    if (name === 'read_my_emergency_snapshot') {
+      const row = (db.emergency.get(me.id) ?? []).find((item) => item.snapshot_id === args.p_id)
+      return { data: row ? [{ doc: row.doc, saved_at: row.saved_at }] : [], error: null }
+    }
     if (name === 'save_my_backup') {
       const doc = args.p_doc
       if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return err('backup must be a JSON object', '22023')
@@ -807,6 +824,7 @@ export const fakeCloud = {
     if (name === 'delete_me') {
       db.touched = true
       db.backups.delete(me.id)
+      db.emergency.delete(me.id)
       db.profiles.delete(me.id)
       db.meetings = db.meetings.filter((meeting) => meeting.teacher_id !== me.id)
       db.folders = db.folders.filter((folder) => folder.teacher_id !== me.id)

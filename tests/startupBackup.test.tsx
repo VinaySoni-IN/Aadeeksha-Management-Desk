@@ -17,8 +17,8 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks() })
 const backupCalls = (rpc: ReturnType<typeof vi.spyOn>) => rpc.mock.calls.filter(([name]) => ['save_my_backup', 'read_my_backup', 'push_state'].includes(String(name)))
 
-describe('manual-only cloud backup', () => {
-  it('does not upload, read, overwrite the cloud copy, or open a popup on startup, including StrictMode replay', async () => {
+describe('manual cloud backup remains separate from emergency snapshots', () => {
+  it('does not upload, read, overwrite the manual cloud copy, or open its menu on startup, including StrictMode replay', async () => {
     const cloud = { marker: 'newer cloud copy' }
     seedFakeBackup(teacher.id, cloud)
     const rpc = vi.spyOn(fakeCloud, 'rpc')

@@ -1,3 +1,4 @@
+import { clearLocalSnapshots } from './emergencyStore'
 /* Teacher accounts. Supabase Auth owns the account (email + password + session) and `profiles` owns
    the display name. Workspace data lives on this device under `coachdesk:data:<userId>` and is the
    source of truth; Supabase stores manually uploaded cloud backups. */
@@ -148,6 +149,8 @@ export async function deleteAccount(teacherId: string): Promise<void> {
   await purgeMyNoteFiles(teacherId)
   const { error } = await sb().rpc('delete_me')
   if (error) throw new Error(cloudMessage(error, 'Could not delete the account. Try again.'))
+  try { await clearLocalSnapshots(teacherId) } catch { /* local storage may be unavailable */ }
+  clearTeacherCache()
   clearLocalData(teacherId)
   await signOut()
 }
