@@ -3,6 +3,7 @@
    auth, profiles, backups, Student Hub tables/views, storage and the authenticated RPCs. */
 import { setCloudClient } from '../src/lib/cloud'
 import { TEACHER_CACHE } from '../src/lib/auth'
+import { canonical } from '../src/lib/cloudBackup'
 
 export interface FakeUser { id: string; email: string; password: string; name: string }
 interface ProfileRow { id: string; name: string; email: string; email_canonical?: string }
@@ -538,6 +539,21 @@ export const fakeCloud = {
     if (name === 'email_taken') {
       const target = String(args.p_canonical ?? '')
       return { data: [...db.profiles.values()].some((p) => p.email_canonical === target || p.email === target), error: null }
+    }
+    if (name === 'save_my_emergency_snapshot_if_changed') {
+      const id = String(args.p_id ?? '')
+      const doc = args.p_doc as { teacherId?: string; state?: unknown; settings?: unknown } | undefined
+      if (!id || !doc || doc.teacherId !== me.id) return err('invalid snapshot', '22023')
+      const rows = db.emergency.get(me.id) ?? []
+      const byId = rows.find((row) => row.snapshot_id === id)
+      const latest = rows[0]
+      const same = latest && canonical((latest.doc as typeof doc)?.state) === canonical(doc.state)
+        && canonical((latest.doc as typeof doc)?.settings) === canonical(doc.settings)
+      const current = byId ?? (same ? latest : undefined)
+      if (current) return { data: [{ snapshot_id: current.snapshot_id, saved_at: current.saved_at, created: false }], error: null }
+      const saved_at = stampNow()
+      db.emergency.set(me.id, [{ snapshot_id: id, saved_at, doc }, ...rows].slice(0, 6))
+      return { data: [{ snapshot_id: id, saved_at, created: true }], error: null }
     }
     if (name === 'save_my_emergency_snapshot') {
       const id = String(args.p_id ?? ''), doc = args.p_doc as { teacherId?: string } | undefined

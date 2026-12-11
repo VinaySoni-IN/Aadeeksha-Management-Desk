@@ -28,8 +28,29 @@ export async function readLocalSnapshots(teacherId: string): Promise<EmergencySn
   } finally { db.close() }
 }
 
-/** Read and replace in one transaction so concurrent tabs cannot exceed six snapshots. */
-export async function saveLocalSnapshot(teacherId: string, snapshot: EmergencySnapshot): Promise<void> {
+/** Compare and rotate atomically so concurrent tabs cannot fill identical slots. */
+export async function saveLocalSnapshotIfChanged(teacherId: string, snapshot: EmergencySnapshot, equal: (a: CloudBackupEnvelope, b: CloudBackupEnvelope) => boolean): Promise<{ snapshot: EmergencySnapshot; created: boolean }> {
+  const db = await openDb()
+  try {
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite')
+      const store = tx.objectStore(STORE)
+      const req = store.get(teacherId)
+      let result = { snapshot, created: true }
+      req.onsuccess = () => {
+        const rows: EmergencySnapshot[] = Array.isArray(req.result) ? req.result : []
+        if (rows[0] && equal(rows[0].doc, snapshot.doc)) result = { snapshot: rows[0], created: false }
+        else store.put([snapshot, ...rows.filter((row) => row.id !== snapshot.id)].slice(0, 6), teacherId)
+      }
+      tx.oncomplete = () => resolve(result)
+      tx.onabort = tx.onerror = () => reject(tx.error ?? new Error('Cannot save local snapshot.'))
+    })
+  } finally { db.close() }
+}
+
+/** The same content may already be in the cloud under a different id (another device). */
+export async function reconcileLocalSnapshot(teacherId: string, localId: string, cloudId: string): Promise<void> {
+  if (localId === cloudId) return
   const db = await openDb()
   try {
     await new Promise<void>((resolve, reject) => {
@@ -38,11 +59,11 @@ export async function saveLocalSnapshot(teacherId: string, snapshot: EmergencySn
       const req = store.get(teacherId)
       req.onsuccess = () => {
         const rows: EmergencySnapshot[] = Array.isArray(req.result) ? req.result : []
-        const next = [snapshot, ...rows.filter((row) => row.id !== snapshot.id)].slice(0, 6)
-        store.put(next, teacherId)
+        const local = rows.find((row) => row.id === localId)
+        if (local) store.put(rows.filter((row) => row.id !== cloudId).map((row) => row.id === localId ? { ...row, id: cloudId } : row), teacherId)
       }
       tx.oncomplete = () => resolve()
-      tx.onabort = tx.onerror = () => reject(tx.error ?? new Error('Cannot save local snapshot.'))
+      tx.onabort = tx.onerror = () => reject(tx.error ?? new Error('Cannot reconcile local snapshots.'))
     })
   } finally { db.close() }
 }

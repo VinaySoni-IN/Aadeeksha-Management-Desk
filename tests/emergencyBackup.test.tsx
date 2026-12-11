@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../src/App'
 import { StartupSnapshot } from '../src/components/EmergencyBackup'
 import { dataKeyFor } from '../src/lib/auth'
-import { createEmergencySnapshot, listEmergencySnapshots, recoverySummary } from '../src/lib/emergencyBackup'
+import { buildEnvelope } from '../src/lib/cloudBackup'
+import { createEmergencySnapshot, listEmergencySnapshots, recoverySummary, sameSnapshotContent } from '../src/lib/emergencyBackup'
 import { clearLocalSnapshots, readLocalSnapshots } from '../src/lib/emergencyStore'
 import { seedJson } from '../src/lib/store'
 import { fakeBackupFor, fakeCloud, seedFakeBackup, seedFakeUser, setFakeSession } from './fakeCloud'
@@ -22,7 +23,7 @@ describe('emergency snapshots', () => {
     for (let i = 1; i <= 7; i++) {
       const json = seedJson(true, `Centre ${i}`)
       localStorage.setItem(key, json)
-      expect(await createEmergencySnapshot(teacher, JSON.parse(json))).toEqual({ local: true, cloud: true })
+      expect(await createEmergencySnapshot(teacher, JSON.parse(json))).toEqual({ local: true, cloud: true, unchanged: false })
     }
     const local = await readLocalSnapshots(teacher.id)
     expect(local).toHaveLength(6)
@@ -34,6 +35,97 @@ describe('emergency snapshots', () => {
     expect((await recoverySummary(teacher, result.slots[0])).state.centre).toBe('Centre 7')
     expect(fakeBackupFor(teacher.id)).toEqual(manual)
     expect(await readLocalSnapshots('different-teacher')).toEqual([])
+  })
+
+  it('does not consume slots when content is unchanged across repeated starts', async () => {
+    const json = seedJson(true, 'Same workspace')
+    localStorage.setItem(key, json)
+    expect(await createEmergencySnapshot(teacher, JSON.parse(json))).toEqual({ local: true, cloud: true, unchanged: false })
+    const first = (await readLocalSnapshots(teacher.id))[0]
+    const rpc = vi.spyOn(fakeCloud, 'rpc')
+    for (let i = 0; i < 8; i++) expect(await createEmergencySnapshot(teacher, JSON.parse(json))).toEqual({ local: true, cloud: true, unchanged: true })
+    const local = await readLocalSnapshots(teacher.id)
+    expect(local).toHaveLength(1)
+    expect(local[0].id).toBe(first.id)
+    expect((await listEmergencySnapshots(teacher)).slots).toHaveLength(1)
+    expect(rpc.mock.calls.filter(([name]) => name === 'save_my_emergency_snapshot_if_changed')).toHaveLength(0)
+  })
+
+  it('includes teacher settings in change detection but ignores unrelated storage', async () => {
+    const json = seedJson(true, 'Settings centre')
+    localStorage.setItem(key, json)
+    await createEmergencySnapshot(teacher, JSON.parse(json))
+    localStorage.setItem('coachdesk:pref:another:theme', 'blue')
+    expect((await createEmergencySnapshot(teacher, JSON.parse(json))).unchanged).toBe(true)
+    localStorage.setItem('coachdesk:pref:t1:theme', 'gold')
+    expect((await createEmergencySnapshot(teacher, JSON.parse(json))).unchanged).toBe(false)
+    expect((await listEmergencySnapshots(teacher)).slots).toHaveLength(2)
+  })
+
+  it('retries an offline cloud copy on the next start without making duplicate local slots', async () => {
+    const json = seedJson(true, 'Offline retry')
+    localStorage.setItem(key, json)
+    const rpc = fakeCloud.rpc
+    const spy = vi.spyOn(fakeCloud, 'rpc').mockImplementation((name, args) => name === 'save_my_emergency_snapshot_if_changed'
+      ? Promise.resolve({ data: null, error: { message: 'offline' } }) : rpc(name, args))
+    expect(await createEmergencySnapshot(teacher, JSON.parse(json))).toEqual({ local: true, cloud: false, unchanged: false })
+    const first = (await readLocalSnapshots(teacher.id))[0]
+    spy.mockRestore()
+    expect(await createEmergencySnapshot(teacher, JSON.parse(json))).toEqual({ local: true, cloud: true, unchanged: false })
+    expect((await readLocalSnapshots(teacher.id)).map((slot) => slot.id)).toEqual([first.id])
+    expect(await createEmergencySnapshot(teacher, JSON.parse(json))).toEqual({ local: true, cloud: true, unchanged: true })
+    expect((await listEmergencySnapshots(teacher)).slots).toHaveLength(1)
+  })
+
+  it('reuses an existing identical cloud snapshot on a fresh device', async () => {
+    const json = seedJson(true, 'Shared centre')
+    localStorage.setItem(key, json)
+    await createEmergencySnapshot(teacher, JSON.parse(json))
+    const first = (await readLocalSnapshots(teacher.id))[0]
+    await clearLocalSnapshots(teacher.id)
+    expect(await createEmergencySnapshot(teacher, JSON.parse(json))).toEqual({ local: true, cloud: true, unchanged: false })
+    expect((await readLocalSnapshots(teacher.id))[0].id).toBe(first.id)
+    const result = await listEmergencySnapshots(teacher)
+    expect(result.slots).toHaveLength(1)
+    expect(result.slots[0].local && result.slots[0].cloud).toBe(true)
+  })
+
+  it('does not rotate the cloud when an unchanged device has an older snapshot than another device', async () => {
+    const local = seedJson(true, 'Device A')
+    localStorage.setItem(key, local)
+    await createEmergencySnapshot(teacher, JSON.parse(local))
+    const other = seedJson(true, 'Device B')
+    localStorage.setItem(key, other)
+    const doc = buildEnvelope(teacher, JSON.parse(other))
+    const saved = await fakeCloud.rpc('save_my_emergency_snapshot_if_changed', { p_id: crypto.randomUUID(), p_doc: doc })
+    expect(saved.error).toBeNull()
+    localStorage.setItem(key, local)
+    const rpc = vi.spyOn(fakeCloud, 'rpc')
+    expect(await createEmergencySnapshot(teacher, JSON.parse(local))).toEqual({ local: true, cloud: true, unchanged: true })
+    expect(rpc.mock.calls.filter(([name]) => name === 'save_my_emergency_snapshot_if_changed')).toHaveLength(0)
+    expect((await listEmergencySnapshots(teacher)).slots).toHaveLength(2)
+  })
+
+  it('ignores metadata and object-key order but detects actual changes', () => {
+    const json = seedJson(true, 'Stable centre')
+    localStorage.setItem(key, json)
+    const a = buildEnvelope(teacher, JSON.parse(json))
+    const b = structuredClone(a)
+    b.savedAt = '2001-01-01T00:00:00.000Z'
+    b.clientId = 'another-device'
+    b.state = Object.fromEntries(Object.entries(b.state).reverse()) as typeof b.state
+    expect(sameSnapshotContent(a, b)).toBe(true)
+    b.state.centre = 'Changed centre'
+    expect(sameSnapshotContent(a, b)).toBe(false)
+  })
+
+  it('does not fill extra slots when identical starts happen together', async () => {
+    const json = seedJson(true, 'Concurrent centre')
+    localStorage.setItem(key, json)
+    const results = await Promise.all(Array.from({ length: 4 }, () => createEmergencySnapshot(teacher, JSON.parse(json))))
+    expect(results.every((result) => result.local && result.cloud)).toBe(true)
+    expect(await readLocalSnapshots(teacher.id)).toHaveLength(1)
+    expect((await listEmergencySnapshots(teacher)).slots).toHaveLength(1)
   })
 
   it('recovers a cloud-only snapshot on a new device without first overwriting current data', async () => {
@@ -58,7 +150,7 @@ describe('emergency snapshots', () => {
     const current = seedJson(true, 'Current workspace')
     localStorage.setItem(key, current)
     render(<App />)
-    expect(await screen.findByText(/Snapshot saved on this device and in the cloud/, {}, { timeout: 8000 })).toBeTruthy()
+    expect(await screen.findByText(/Saved on device and cloud/, {}, { timeout: 8000 })).toBeTruthy()
     expect(JSON.parse(localStorage.getItem(key)!).centre).toBe('Current workspace')
     expect((await listEmergencySnapshots(teacher)).slots).toHaveLength(2)
   }, 10000)
@@ -77,9 +169,9 @@ describe('emergency snapshots', () => {
     const json = seedJson(true, 'Offline centre')
     localStorage.setItem(key, json)
     const rpc = fakeCloud.rpc
-    vi.spyOn(fakeCloud, 'rpc').mockImplementation((name, args) => name === 'save_my_emergency_snapshot' || name === 'list_my_emergency_snapshots'
+    vi.spyOn(fakeCloud, 'rpc').mockImplementation((name, args) => name === 'save_my_emergency_snapshot_if_changed' || name === 'list_my_emergency_snapshots'
       ? Promise.resolve({ data: null, error: { message: 'offline' } }) : rpc(name, args))
-    expect(await createEmergencySnapshot(teacher, JSON.parse(json))).toEqual({ local: true, cloud: false })
+    expect(await createEmergencySnapshot(teacher, JSON.parse(json))).toEqual({ local: true, cloud: false, unchanged: false })
     const list = await listEmergencySnapshots(teacher)
     expect(list.cloudOk).toBe(false)
     expect(list.slots).toHaveLength(1)
@@ -110,6 +202,15 @@ describe('emergency snapshots', () => {
     expect(sql).not.toMatch(/service_role/i)
   })
 
+  it('the change-detection migration locks per account and compares only recoverable content', () => {
+    const sql = readFileSync('supabase/migrations/20261211050000_emergency_snapshot_changes.sql', 'utf8')
+    expect(sql).toContain('pg_advisory_xact_lock')
+    expect(sql).toContain("latest.doc->'state' = p_doc->'state'")
+    expect(sql).toContain("latest.doc->'settings' = p_doc->'settings'")
+    expect(sql).toContain('revoke all on function public.save_my_emergency_snapshot_if_changed(uuid, jsonb) from public, anon, authenticated')
+    expect(sql).not.toMatch(/service_role/i)
+  })
+
   it('stops the snapshot when the red button is pressed before five seconds', async () => {
     vi.useFakeTimers()
     const start = vi.fn().mockResolvedValue({ local: true, cloud: true }), close = vi.fn()
@@ -132,7 +233,30 @@ describe('emergency snapshots', () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(1) })
     expect(start).toHaveBeenCalledOnce()
     expect(recovery).not.toHaveBeenCalled()
-    expect(screen.getByText(/Snapshot saved on this device and in the cloud/)).toBeTruthy()
+    expect(screen.getByText(/Saved on device and cloud/)).toBeTruthy()
+  })
+
+  it('shows a completion tick only after both backups succeed; partial failures remain warnings', async () => {
+    vi.useFakeTimers()
+    let finish!: (value: { local: boolean; cloud: boolean; unchanged?: boolean }) => void
+    const pending = new Promise<{ local: boolean; cloud: boolean; unchanged?: boolean }>((resolve) => { finish = resolve })
+    const view = render(<StartupSnapshot onStart={() => pending} onClose={vi.fn()} onRecovery={vi.fn()} />)
+    expect(screen.getByText('Preparing backup')).toBeTruthy()
+    expect(screen.getByText('Starts in 5 seconds')).toBeTruthy()
+    expect(document.querySelector('.snapshot-success-mark')).toBeNull()
+    await act(async () => { await vi.advanceTimersByTimeAsync(5000) })
+    expect(screen.getByText('Checking backup')).toBeTruthy()
+    expect(document.querySelector('.snapshot-success-mark')).toBeNull()
+    await act(async () => { finish({ local: true, cloud: false }); await pending })
+    expect(screen.getByText('Backup incomplete')).toBeTruthy()
+    expect(screen.getByText('Device saved · Cloud unverified')).toBeTruthy()
+    expect(document.querySelector('.snapshot-success-mark')).toBeNull()
+    view.unmount()
+    render(<StartupSnapshot onStart={async () => ({ local: true, cloud: true, unchanged: true })} onClose={vi.fn()} onRecovery={vi.fn()} />)
+    await act(async () => { await vi.advanceTimersByTimeAsync(5000) })
+    expect(screen.getByText('Up to date')).toBeTruthy()
+    expect(screen.getByText('No changes since your last backup.')).toBeTruthy()
+    expect(document.querySelector('.snapshot-success-mark')).toBeTruthy()
   })
 
   it('only replaces current local data after explicitly selecting and confirming a snapshot', async () => {
