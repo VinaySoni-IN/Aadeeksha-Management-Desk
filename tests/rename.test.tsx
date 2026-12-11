@@ -29,7 +29,7 @@ describe('App renamed to "Aadeeksha" (RN)', () => {
   })
   it('RN-03 the service worker uses a new cache name and never caches teacher-specific Supabase responses', () => {
     const sw = read('public/sw.js')
-    expect(sw).toMatch(/const VERSION = 'aadeeksha-v47'/)
+    expect(sw).toMatch(/const VERSION = 'aadeeksha-v48'/)
     expect(sw).toMatch(/url\.origin !== self\.location\.origin\) return/)
   })
   it('RN-04 no user-facing "Coaching Desk" or "Coaching Sathi" is left in the app (only the internal upgrade constants and storage keys)', () => {

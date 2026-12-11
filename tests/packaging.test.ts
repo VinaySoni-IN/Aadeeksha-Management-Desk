@@ -84,13 +84,13 @@ describe('Product packaging (PP)', () => {
     const readme = read('README.md')
     expect(readme).toMatch(/^# Aadeeksha Coaching Classes — Institution Management Desk/m)
     expect(readme).toContain('Proprietary')
-    expect(readme).toContain('manual cloud backup when you choose.')
+    expect(readme).toContain('emergency snapshots and manual cloud backup.')
     // One call to action, between the badges and the first section, pointing at the production app.
     expect(readme, 'an "Open Aadeeksha" button').toMatch(
       new RegExp(`<a href="${APP.replace(/[./]/g, '\\$&')}"><img src="docs/apps/open-app\\.png" alt="Open Aadeeksha" height="\\d+"></a>`),
     )
     const cta = readme.indexOf('docs/apps/open-app.png')
-    expect(cta, 'the call to action comes after the intro').toBeGreaterThan(readme.indexOf('manual cloud backup when you choose.'))
+    expect(cta, 'the call to action comes after the intro').toBeGreaterThan(readme.indexOf('emergency snapshots and manual cloud backup.'))
     expect(cta, 'just below the last badge').toBeGreaterThan(readme.indexOf('[![Licence: proprietary]'))
     expect(cta, 'and above the first section').toBeLessThan(readme.indexOf('## Two apps, one class'))
 

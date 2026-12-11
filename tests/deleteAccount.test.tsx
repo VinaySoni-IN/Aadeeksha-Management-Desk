@@ -3,6 +3,8 @@ import { render, screen, fireEvent, cleanup, waitFor, within } from '@testing-li
 import App from '../src/App'
 import { cachedTeacher, dataKeyFor } from '../src/lib/auth'
 import { seedJson } from '../src/lib/store'
+import { createEmergencySnapshot } from '../src/lib/emergencyBackup'
+import { readLocalSnapshots } from '../src/lib/emergencyStore'
 import { fakeBackupFor, fakeCloud, seedFakeBackup } from './fakeCloud'
 
 const KEY = dataKeyFor('t1')
@@ -19,7 +21,10 @@ afterEach(() => { cleanup(); vi.restoreAllMocks() })
 describe('Delete account (DA)', () => {
   it('DA-01 requires typing DELETE, then wipes local data and the teacher\'s rows from the database', async () => {
     const rpc = vi.spyOn(fakeCloud, 'rpc')
+    await createEmergencySnapshot(TEACHER, JSON.parse(localStorage.getItem(KEY)!))
+    expect(await readLocalSnapshots('t1')).toHaveLength(1)
     render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Stop backup' }))
 
     fireEvent.click(await screen.findByRole('button', { name: /^Students$/ }))
     fireEvent.click(await screen.findByRole('button', { name: 'Account and settings' }))
@@ -39,7 +44,7 @@ describe('Delete account (DA)', () => {
     fireEvent.click(confirm)
     await waitFor(() => expect(rpc.mock.calls.some(([name]) => name === 'delete_me')).toBe(true))
     expect(fakeBackupFor('t1')).toBeNull()
-    expect(localStorage.getItem(KEY)).toBeNull()
-    expect(cachedTeacher()).toBeNull()
+    await waitFor(() => { expect(localStorage.getItem(KEY)).toBeNull(); expect(cachedTeacher()).toBeNull() })
+    expect(await readLocalSnapshots('t1')).toEqual([])
   })
 })

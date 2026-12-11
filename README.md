@@ -6,7 +6,7 @@ phone — plus the read-only **Students-Hub** the class installs from a personal
 
 An offline-first, installable PWA built for a phone, not a dashboard. One teacher, one hand, 40 students,
 a 3G connection and a laptop that is never opened. Everything a class needs works with the screen locked
-in a pocket: the data lives on the device, with a manual cloud backup when you choose.
+in a pocket: the data lives on the device, with emergency snapshots and manual cloud backup.
 
 This is proprietary software written for Aadeeksha Coaching Classes. It is **not open source**: the
 source is not licensed for copying, redistribution or reuse — see [LICENSE](LICENSE) and the
@@ -128,9 +128,16 @@ Supabase, and **no demo login is published here** — creating an account takes 
 - **Manual cloud Backup & Restore** — the cloud button beside `+` opens exactly two actions:
   *Upload Backup (Sync to Cloud)* and *Download &amp; Overwrite (Restore Data)*. Upload replaces the
   cloud copy with this device's snapshot and verifies it; restore asks for confirmation before replacing
-  local data. Nothing uploads automatically on startup, so back up manually after changes. Each backup is
+  local data. This manual copy is separate from emergency snapshots. Each backup is
   tied to the signed-in teacher and guarded by row-level security
   (`src/lib/cloudBackup.ts`, `src/components/BackupMenu.tsx`, `supabase/migrations/`).
+- **Emergency snapshots** — at startup a five-second countdown offers a red **Stop backup** button.
+  Otherwise the app creates one snapshot on the device and attempts a verified cloud copy, rotating the
+  oldest of six in each location. Empty workspaces are skipped to protect existing backups. Offline or
+  failed cloud copies are reported and are not automatically retried. From **Backup & Cloud → Emergency
+  recovery**, choose one of the six newest snapshots and confirm before replacing current device data.
+  **Recovery never starts automatically.** Cloud snapshots require the emergency snapshot migration in
+  `supabase/migrations/20261211040000_emergency_snapshots.sql` to be applied before deployment.
 - **File backup & restore** — JSON export/import of a teacher's whole dataset (`src/lib/backup.ts`).
 - **Teacher accounts** — Supabase Auth handles email + password, session restore, password reset and
   the profile name. Each teacher's workspace lives under their own `coachdesk:data:<userId>` key; no
@@ -181,7 +188,7 @@ What is in place behind those five rows:
 - **Shortcuts** — long-press the installed icon for **Attendance**, **Fees**, **Students** or **Hub**;
   `web+aadeeksha:` links do the same, opening a `.json` backup goes straight to the restore confirmation,
   and the Android share sheet fills "Add student" from a shared contact.
-- **Offline** — the service worker (`aadeeksha-v47`) precaches the app shell and serves it in
+- **Offline** — the service worker (`aadeeksha-v48`) precaches the app shell and serves it in
   aeroplane mode: navigations network-first, assets stale-while-revalidate, Supabase responses never cached,
   and old caches deleted on activate so nobody is pinned to the first version they loaded.
 - **Updates** — a deploy lands on the next launch with nothing reloading under a half-marked day.

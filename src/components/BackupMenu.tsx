@@ -11,10 +11,11 @@ interface Props {
   onClose: () => void
   onUpload: () => void
   onRestore: () => void
+  onEmergency: () => void
 }
 
 /** Manual upload and restore actions, with progress and confirmation feedback. */
-export default function BackupMenu({ open, busy, status, error, onClose, onUpload, onRestore }: Props) {
+export default function BackupMenu({ open, busy, status, error, onClose, onUpload, onRestore, onEmergency }: Props) {
   const disabled = busy !== null
   const close = () => { if (!disabled) onClose() }
   return (
@@ -37,7 +38,7 @@ export default function BackupMenu({ open, busy, status, error, onClose, onUploa
               <div className="mb-4 flex items-start justify-between gap-3">
                 <div>
                   <h2 className="font-display text-[22px] font-semibold leading-tight">Backup &amp; Cloud</h2>
-                  <p className="mt-1 text-[12.5px] leading-snug text-white/65">Backups are manual. Upload replaces the cloud copy; restore always requires confirmation.</p>
+                  <p className="mt-1 text-[12.5px] leading-snug text-white/65">Manual backups and emergency snapshots are separate. Restore always requires confirmation.</p>
                 </div>
                 <button onClick={close} disabled={disabled} aria-label="Close backup menu" className="glass glass-btn grid h-10 w-10 shrink-0 place-items-center rounded-full disabled:opacity-40"><X size={18} className="relative z-10" /></button>
               </div>
@@ -69,6 +70,8 @@ export default function BackupMenu({ open, busy, status, error, onClose, onUploa
                   </span>
                 </button>
               </div>
+
+              <button type="button" onClick={onEmergency} disabled={disabled} className="relative z-10 mt-3 h-12 w-full rounded-2xl border border-white/20 bg-white/8 text-sm font-semibold disabled:opacity-50">Emergency recovery</button>
 
               {busy === 'upload' && <p role="status" className="relative z-10 mt-3 rounded-2xl bg-white/10 px-4 py-2.5 text-[13px] font-semibold text-white">Uploading and verifying your cloud backup…</p>}
               {status && <p role="status" className="relative z-10 mt-3 rounded-2xl bg-present/12 px-4 py-2.5 text-[13px] text-present ring-1 ring-present/30">{status}</p>}

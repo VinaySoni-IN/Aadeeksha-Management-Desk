@@ -18,7 +18,7 @@ describe('Onboarding banner', () => {
     expect(banner.className).toContain('rounded-xl')
     expect(banner.className).not.toMatch(/shadow|object-cover/)
     expect(screen.getByRole('heading', { name: 'Aadeeksha' })).toBeTruthy()
-    expect(form.textContent).toContain('manually upload a backup')
+    expect(form.textContent).toContain('recovery always requires your confirmation')
     expect(form.textContent).not.toContain('On startup, a backup')
   })
 

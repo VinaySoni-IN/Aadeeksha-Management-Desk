@@ -7,7 +7,8 @@ if (typeof Element !== 'undefined') {
 
 // Every test talks to an in-memory Supabase stand-in (auth + manual backup RPCs) instead of a live project.
 import { beforeEach } from 'vitest'
+import { IDBFactory } from 'fake-indexeddb'
 import { installFakeCloud, resetFakeCloud } from './fakeCloud'
 
 installFakeCloud()
-beforeEach(() => { resetFakeCloud() })
+beforeEach(() => { resetFakeCloud(); Object.defineProperty(globalThis, 'indexedDB', { configurable: true, value: new IDBFactory() }) })

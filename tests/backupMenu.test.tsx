@@ -22,7 +22,7 @@ afterEach(() => { cleanup(); vi.restoreAllMocks() })
 describe('Backup popup (BM)', () => {
   it('BM-01 the popup has exactly the two requested options', () => {
     const upload = vi.fn(), restore = vi.fn()
-    render(<BackupMenu open busy={null} status={null} error={null} onClose={() => {}} onUpload={upload} onRestore={restore} />)
+    render(<BackupMenu open busy={null} status={null} error={null} onClose={() => {}} onUpload={upload} onRestore={restore} onEmergency={() => {}} />)
     const menu = screen.getByRole('menu', { name: 'Cloud backup options' })
     const options = within(menu).getAllByRole('menuitem')
     expect(options).toHaveLength(2)
