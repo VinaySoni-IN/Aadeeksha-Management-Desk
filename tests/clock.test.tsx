@@ -130,6 +130,7 @@ describe('Schedule five-minute clock', () => {
     render(<Host />)
     fireEvent.click(screen.getByRole('button', { name: /^Class time,/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Choose minute' }))
+    expect(screen.getByText('Choose an minute')).toBeTruthy()
     const five = screen.getByRole('button', { name: 'Minute 05' })
     const ten = screen.getByRole('button', { name: 'Minute 10' })
     expect(five.textContent).toBe('1')

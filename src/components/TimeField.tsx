@@ -51,7 +51,7 @@ function ClockPicker({ initial, minutes, onCancel, onSave }: { initial: Clock; m
             {(['AM', 'PM'] as Meridiem[]).map((meridiem) => <button key={meridiem} type="button" aria-pressed={draft.meridiem === meridiem} onClick={() => setDraft((current) => ({ ...current, meridiem }))} className={`rounded-lg px-2 py-1 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${draft.meridiem === meridiem ? 'bg-emerald-300 text-[#10264b]' : 'text-white/65'}`}>{meridiem}</button>)}
           </div>
         </div>
-        <p aria-live="polite" className="mt-3 text-center text-xs text-white/65">{stage === 'hour' ? 'Choose an hour' : 'Choose minutes · 1 = 05, 2 = 10'}</p>
+        <p aria-live="polite" className="mt-3 text-center text-xs text-white/65">{stage === 'hour' ? 'Choose an hour' : 'Choose an minute'}</p>
         <div role="group" aria-label={stage === 'hour' ? 'Hours on clock' : 'Minutes on clock'} className="relative mx-auto mt-2 h-[240px] w-[240px] rounded-full bg-white/10">
           <svg aria-hidden="true" viewBox="0 0 240 240" className="pointer-events-none absolute inset-0 h-full w-full">
             <line x1="120" y1="120" x2={x} y2={y} stroke="#6ee7b7" strokeWidth="2" />
