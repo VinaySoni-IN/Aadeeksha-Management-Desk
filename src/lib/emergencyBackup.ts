@@ -1,34 +1,68 @@
 import { buildEnvelope, canonical, parseEnvelope, verifiedUserId } from './cloudBackup'
-import type { CloudBackupSummary } from './cloudBackup'
+import type { CloudBackupEnvelope, CloudBackupSummary } from './cloudBackup'
 import { sb } from './cloud'
 import type { Teacher } from './auth'
 import type { State } from './store'
-import { readLocalSnapshots, saveLocalSnapshot } from './emergencyStore'
+import { readLocalSnapshots, reconcileLocalSnapshot, saveLocalSnapshotIfChanged } from './emergencyStore'
 import type { EmergencySnapshot } from './emergencyStore'
 
 export interface RecoverySlot { id: string; savedAt: string; doc?: EmergencySnapshot['doc']; local: boolean; cloud: boolean }
 
-/** A snapshot is saved independently in both places; failures are reported, never treated as success. */
-export async function createEmergencySnapshot(teacher: Teacher, state: State): Promise<{ local: boolean; cloud: boolean; skipped?: boolean }> {
+/** Only recoverable content counts as a change; timestamps and client ids do not. */
+export function sameSnapshotContent(a: CloudBackupEnvelope, b: CloudBackupEnvelope): boolean {
+  try {
+    if (!a || !b || a.teacherId !== b.teacherId || a.app !== b.app || a.kind !== b.kind) return false
+    const content = (doc: CloudBackupEnvelope) => JSON.parse(JSON.stringify({ state: doc.state, settings: doc.settings }))
+    return canonical(content(a)) === canonical(content(b))
+  } catch { return false }
+}
+
+/** Each location compares its latest snapshot independently. Missing cloud copies are retried. */
+export async function createEmergencySnapshot(teacher: Teacher, state: State): Promise<{ local: boolean; cloud: boolean; skipped?: boolean; unchanged?: boolean }> {
   const doc = buildEnvelope(teacher, state)
-  // Check the actual persisted snapshot, not a potentially stale in-memory state.
-  // Never rotate valuable snapshots with a blank, freshly signed-in device.
   const current = doc.state
+  // Protect existing recovery history from blank newly signed-in devices.
   if (!current.batches.length && !current.txns.length && !current.adjustments.length && !current.charges.length && !Object.keys(current.marks).length) return { local: false, cloud: false, skipped: true }
   const snapshot: EmergencySnapshot = { id: crypto.randomUUID(), savedAt: doc.savedAt, doc }
+  const localSave = saveLocalSnapshotIfChanged(teacher.id, snapshot, sameSnapshotContent)
   const cloud = (async () => {
+    // If this unchanged device snapshot still exists in the cloud, reuse it even when another
+    // device has written a newer snapshot. This avoids rotating history on a stale device.
+    const localCopy = await localSave.catch(() => null)
     await verifiedUserId(teacher)
-    const saved = await sb().rpc('save_my_emergency_snapshot', { p_id: snapshot.id, p_doc: doc })
-    if (saved.error) throw saved.error
-    const readback = await sb().rpc('read_my_emergency_snapshot', { p_id: snapshot.id })
-    if (readback.error || !Array.isArray(readback.data)) throw new Error('Cloud snapshot verification failed.')
+    if (localCopy && !localCopy.created) {
+      const existing = await sb().rpc('read_my_emergency_snapshot', { p_id: localCopy.snapshot.id })
+      if (existing.error || !Array.isArray(existing.data)) throw new Error('Cloud snapshot verification failed.')
+      if (existing.data[0]) {
+        parseEnvelope(existing.data[0].doc, teacher.id, existing.data[0].saved_at)
+        if (!sameSnapshotContent(existing.data[0].doc, doc)) throw new Error('Cloud snapshot could not be verified.')
+        return { id: localCopy.snapshot.id, created: false }
+      }
+    }
+    const saved = await sb().rpc('save_my_emergency_snapshot_if_changed', { p_id: localCopy?.snapshot.id ?? snapshot.id, p_doc: doc })
+    if (saved.error || !Array.isArray(saved.data) || !saved.data[0]) throw new Error('Cloud snapshot could not be saved.')
+    const row = saved.data[0] as { snapshot_id?: unknown; created?: unknown }
+    if (typeof row.snapshot_id !== 'string' || typeof row.created !== 'boolean') throw new Error('Cloud snapshot response is invalid.')
+    const readback = await sb().rpc('read_my_emergency_snapshot', { p_id: row.snapshot_id })
+    if (readback.error || !Array.isArray(readback.data) || !readback.data[0]) throw new Error('Cloud snapshot verification failed.')
     const match = readback.data[0]
-    if (!match) throw new Error('Cloud snapshot could not be verified.')
     parseEnvelope(match.doc, teacher.id, match.saved_at)
-    if (canonical(JSON.parse(JSON.stringify(match.doc))) !== canonical(JSON.parse(JSON.stringify(doc)))) throw new Error('Cloud snapshot could not be verified.')
+    if (!sameSnapshotContent(match.doc, doc)) throw new Error('Cloud snapshot could not be verified.')
+    return { id: row.snapshot_id, created: row.created }
   })()
-  const [localResult, cloudResult] = await Promise.allSettled([saveLocalSnapshot(teacher.id, snapshot), cloud])
-  return { local: localResult.status === 'fulfilled', cloud: cloudResult.status === 'fulfilled' }
+  const [localResult, cloudResult] = await Promise.allSettled([localSave, cloud])
+  let local = localResult.status === 'fulfilled'
+  const cloudOk = cloudResult.status === 'fulfilled'
+  // If the same content already existed on another device, use its id locally as well.
+  if (localResult.status === 'fulfilled' && cloudResult.status === 'fulfilled') {
+    try { await reconcileLocalSnapshot(teacher.id, localResult.value.snapshot.id, cloudResult.value.id) }
+    catch { local = false }
+  }
+  return {
+    local,
+    cloud: cloudOk,
+    unchanged: local && cloudOk && localResult.status === 'fulfilled' && cloudResult.status === 'fulfilled' && !localResult.value.created && !cloudResult.value.created,
+  }
 }
 
 /** List six newest distinct snapshots. A failed source is explicitly reported, never called empty. */

@@ -131,13 +131,14 @@ Supabase, and **no demo login is published here** — creating an account takes 
   local data. This manual copy is separate from emergency snapshots. Each backup is
   tied to the signed-in teacher and guarded by row-level security
   (`src/lib/cloudBackup.ts`, `src/components/BackupMenu.tsx`, `supabase/migrations/`).
-- **Emergency snapshots** — at startup a five-second countdown offers a red **Stop backup** button.
-  Otherwise the app creates one snapshot on the device and attempts a verified cloud copy, rotating the
-  oldest of six in each location. Empty workspaces are skipped to protect existing backups. Offline or
-  failed cloud copies are reported and are not automatically retried. From **Backup & Cloud → Emergency
-  recovery**, choose one of the six newest snapshots and confirm before replacing current device data.
-  **Recovery never starts automatically.** Cloud snapshots require the emergency snapshot migration in
-  `supabase/migrations/20261211040000_emergency_snapshots.sql` to be applied before deployment.
+- **Emergency snapshots** — at startup a five-second circular countdown offers a red **Stop backup**
+  button. The app compares recoverable data and settings before using a new slot; unchanged snapshots
+  do not rotate the six-slot history. A verified cloud copy and a device copy are kept separately from
+  manual backup. Failed cloud copies are reported and retried on a later startup unless stopped. Empty
+  workspaces are skipped to protect existing backups. Use **Backup & Cloud → Emergency recovery** to
+  choose a snapshot and confirm before replacing current device data. **Recovery never starts automatically.**
+  Apply both emergency snapshot migrations, including
+  `supabase/migrations/20261211050000_emergency_snapshot_changes.sql`, before deploying this client.
 - **File backup & restore** — JSON export/import of a teacher's whole dataset (`src/lib/backup.ts`).
 - **Teacher accounts** — Supabase Auth handles email + password, session restore, password reset and
   the profile name. Each teacher's workspace lives under their own `coachdesk:data:<userId>` key; no
@@ -188,7 +189,7 @@ What is in place behind those five rows:
 - **Shortcuts** — long-press the installed icon for **Attendance**, **Fees**, **Students** or **Hub**;
   `web+aadeeksha:` links do the same, opening a `.json` backup goes straight to the restore confirmation,
   and the Android share sheet fills "Add student" from a shared contact.
-- **Offline** — the service worker (`aadeeksha-v48`) precaches the app shell and serves it in
+- **Offline** — the service worker (`aadeeksha-v49`) precaches the app shell and serves it in
   aeroplane mode: navigations network-first, assets stale-while-revalidate, Supabase responses never cached,
   and old caches deleted on activate so nobody is pinned to the first version they loaded.
 - **Updates** — a deploy lands on the next launch with nothing reloading under a half-marked day.
