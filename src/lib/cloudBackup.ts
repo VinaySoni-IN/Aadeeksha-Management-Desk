@@ -1,6 +1,6 @@
 /* Cloud Backup & Restore.
 
-   Local storage is the source of truth. Startup and manual uploads use the same authenticated RPC. The cloud
+   Local storage is the source of truth. Manual uploads use an authenticated RPC. The cloud
    stores one replaceable envelope per authenticated teacher in `public.cloud_backups`; `auth.uid()` and
    RLS decide whose row it is, never a user id supplied by the UI.
 

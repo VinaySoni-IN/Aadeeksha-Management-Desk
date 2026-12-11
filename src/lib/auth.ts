@@ -1,6 +1,6 @@
 /* Teacher accounts. Supabase Auth owns the account (email + password + session) and `profiles` owns
    the display name. Workspace data lives on this device under `coachdesk:data:<userId>` and is the
-   source of truth; Supabase stores startup and manual cloud backups. */
+   source of truth; Supabase stores manually uploaded cloud backups. */
 import { canonicalEmail, checkEmail } from './email'
 import { cloudMessage, sb } from './cloud'
 import { purgeMyNoteFiles } from './studentHub'

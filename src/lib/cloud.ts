@@ -1,5 +1,5 @@
 /* Supabase client. Accounts live in Supabase Auth, but the workspace data is local-first: the browser is
-   the source of truth and the cloud is touched by a startup backup and explicit actions such as Backup & Restore and the
+   the source of truth and the cloud is touched by explicit actions such as Backup & Restore and the
    Student Hub Manager. The checked-in public config is shared by the root app and student-hub/ so both
    use the same backend on static hosts; VITE_ variables can override it for a different project. */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'

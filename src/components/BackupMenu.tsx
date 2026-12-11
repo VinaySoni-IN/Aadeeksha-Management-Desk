@@ -11,11 +11,10 @@ interface Props {
   onClose: () => void
   onUpload: () => void
   onRestore: () => void
-  onInteract?: () => void
 }
 
-/** The same panel shows startup backup progress and the two manual actions. */
-export default function BackupMenu({ open, busy, status, error, onClose, onUpload, onRestore, onInteract }: Props) {
+/** Manual upload and restore actions, with progress and confirmation feedback. */
+export default function BackupMenu({ open, busy, status, error, onClose, onUpload, onRestore }: Props) {
   const disabled = busy !== null
   const close = () => { if (!disabled) onClose() }
   return (
@@ -25,13 +24,11 @@ export default function BackupMenu({ open, busy, status, error, onClose, onUploa
           data-modal
           className="fixed inset-0 z-[70] flex items-end justify-center bg-black/65 px-3 pb-3 backdrop-blur-[3px]"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-          onPointerDownCapture={() => onInteract?.()}
           onClick={close}
         >
           <motion.div
             role="dialog" aria-modal="true" aria-label="Backup and restore" aria-busy={disabled}
-            onClick={(e) => { e.stopPropagation(); onInteract?.() }}
-            onKeyDown={() => onInteract?.()}
+            onClick={(e) => e.stopPropagation()}
             initial={{ y: 420 }} animate={{ y: 0 }} exit={{ y: 420 }}
             transition={{ type: 'spring', stiffness: 340, damping: 32 }}
             className="glass glass-deep w-full max-w-md rounded-[34px] p-5"
@@ -40,7 +37,7 @@ export default function BackupMenu({ open, busy, status, error, onClose, onUploa
               <div className="mb-4 flex items-start justify-between gap-3">
                 <div>
                   <h2 className="font-display text-[22px] font-semibold leading-tight">Backup &amp; Cloud</h2>
-                  <p className="mt-1 text-[12.5px] leading-snug text-white/65">A backup uploads on startup, replacing the cloud copy. Restore always requires confirmation.</p>
+                  <p className="mt-1 text-[12.5px] leading-snug text-white/65">Backups are manual. Upload replaces the cloud copy; restore always requires confirmation.</p>
                 </div>
                 <button onClick={close} disabled={disabled} aria-label="Close backup menu" className="glass glass-btn grid h-10 w-10 shrink-0 place-items-center rounded-full disabled:opacity-40"><X size={18} className="relative z-10" /></button>
               </div>
