@@ -13,9 +13,6 @@ import type { Teacher } from './lib/auth'
 import { applyCloudBackupLocally, fetchCloudBackup, initializeLocalData, uploadVerifiedCloudBackup } from './lib/cloudBackup'
 import BackupMenu from './components/BackupMenu'
 import type { BackupBusy } from './components/BackupMenu'
-import BackupNudge from './components/BackupNudge'
-import { awayFor, nudgedKey, readStamp, seenKey, shouldNudge, writeStamp } from './lib/backupNudge'
-import { cloudConfigured } from './lib/cloud'
 import StudentsPage from './components/StudentsPage'
 import StudentHubManager from './components/StudentHubManager'
 import StudentProfile from './components/StudentProfile'
@@ -76,16 +73,11 @@ function Workspace({ teacher, onTeacher, onSignOut }: { teacher: Teacher; onTeac
   const [rateOpen, setRateOpen] = useState(false)
   const [calOpen, setCalOpen] = useState(false)
   const [confirm, setConfirm] = useState<Confirm | null>(null)
-  const [backupOpen, setBackupOpen] = useState(true)
-  const [backupBusy, setBackupBusy] = useState<BackupBusy>('upload')
+  const [backupOpen, setBackupOpen] = useState(false)
+  const [backupBusy, setBackupBusy] = useState<BackupBusy>(null)
   const [backupStatus, setBackupStatus] = useState<string | null>(null)
   const [backupError, setBackupError] = useState<string | null>(null)
-  const [startupUntouched, setStartupUntouched] = useState(true)
-  const [startupVerified, setStartupVerified] = useState(false)
-  const startupStarted = useRef(false)
-  const openBackup = () => { setStartupUntouched(false); setBackupStatus(null); setBackupError(null); setBackupOpen(true) }
-  // Set once, after the first paint, when the teacher is returning from a long absence. Holds the wording.
-  const [nudgeAway, setNudgeAway] = useState<string | null>(null)
+  const openBackup = () => { setBackupStatus(null); setBackupError(null); setBackupOpen(true) }
   // Each confirmation can run its action at most once, however many times the button is tapped.
   const ask = (c: Omit<Confirm, 'run'>, fn: () => void) => {
     let used = false
@@ -118,39 +110,6 @@ function Workspace({ teacher, onTeacher, onSignOut }: { teacher: Teacher; onTeac
     const idle = (window as unknown as { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback
     const run = () => { void loadWa(); void loadCal(); void loadSettings() }
     if (idle) idle(run); else setTimeout(run, 1500)
-  }, [])
-  // Welcome-back backup reminder: one quiet check after the screen is painted, never a timer running in the
-  // background. `bootState` freezes the data question so this effect can run exactly once per mount.
-  const bootState = useRef(state)
-  useEffect(() => {
-    const id = teacher.id
-    let alive = true
-    const check = () => {
-      if (!alive) return
-      const now = Date.now()
-      const lastSeen = readStamp(seenKey(id))
-      const lastNudge = readStamp(nudgedKey(id))
-      const hasData = bootState.current.batches.some((b) => b.students.length > 0)
-      if (shouldNudge({ now, lastSeen, lastNudge, hasData, canBackup: cloudConfigured() })) {
-        writeStamp(nudgedKey(id), now)
-        setNudgeAway(awayFor(now, lastSeen))
-      }
-      writeStamp(seenKey(id), now)
-    }
-    const idle = (window as unknown as { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback
-    const handle = idle ? idle(check) : setTimeout(check, 700)
-    // The gap is measured from the last time this workspace was closed, not from when it was first opened.
-    // Deliberately not a visibility/online listener: nothing in this app reacts to the network or a
-    // backgrounded tab. The startup upload is a separate one-time snapshot.
-    const markSeen = () => writeStamp(seenKey(id), Date.now())
-    window.addEventListener('pagehide', markSeen)
-    return () => {
-      alive = false
-      if (!idle) clearTimeout(handle as ReturnType<typeof setTimeout>)
-      window.removeEventListener('pagehide', markSeen)
-    }
-    // Runs once per workspace mount; the teacher id cannot change without a remount.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => { if (batch.id !== '__none') localStorage.setItem(BATCH_KEY, batch.id) }, [batch.id, BATCH_KEY])
   const restore = (b: ParsedBackup) => ask(
@@ -198,25 +157,6 @@ function Workspace({ teacher, onTeacher, onSignOut }: { teacher: Teacher; onTeac
     // Runs once per workspace mount: the launch note is already consumed by then.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-
-  // Run once per workspace mount, even under StrictMode's development effect replay.
-  useEffect(() => {
-    if (startupStarted.current) return
-    startupStarted.current = true
-    void uploadVerifiedCloudBackup(teacher, bootState.current).then((r) => {
-      setBackupStatus(`Backup verified — ${plural(r.students, 'student')} and ${plural(r.payments, 'payment')} saved to cloud.`)
-      setStartupVerified(true)
-    }).catch((e: unknown) => {
-      setBackupError(e instanceof Error ? e.message : 'Could not upload the startup backup. Try again.')
-    }).finally(() => setBackupBusy(null))
-    // The snapshot is intentionally taken only on opening the workspace, not on edits.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-  useEffect(() => {
-    if (!startupVerified || !startupUntouched || !backupOpen || backupBusy || backupError) return
-    const timer = setTimeout(() => setBackupOpen(false), 5000)
-    return () => clearTimeout(timer)
-  }, [startupVerified, startupUntouched, backupOpen, backupBusy, backupError])
 
   const runUpload = async () => {
     if (backupBusy) return
@@ -720,13 +660,7 @@ function Workspace({ teacher, onTeacher, onSignOut }: { teacher: Teacher; onTeac
         )}
       />
       {calSeen && <Suspense fallback={null}><CalendarSheet open={calOpen} batch={batch} date={date} marks={state.marks} locked={state.locked} onPick={setDate} onClose={() => setCalOpen(false)} /></Suspense>}
-      <BackupNudge
-        open={nudgeAway !== null && !backupOpen}
-        away={nudgeAway ?? ''}
-        onBackup={() => { setNudgeAway(null); void runUpload() }}
-        onDismiss={() => setNudgeAway(null)}
-      />
-      <BackupMenu open={backupOpen} busy={backupBusy} status={backupStatus} error={backupError} onClose={() => setBackupOpen(false)} onInteract={() => setStartupUntouched(false)} onUpload={() => { void runUpload() }} onRestore={() => { void beginRestore() }} />
+      <BackupMenu open={backupOpen} busy={backupBusy} status={backupStatus} error={backupError} onClose={() => setBackupOpen(false)} onUpload={() => { void runUpload() }} onRestore={() => { void beginRestore() }} />
       <ConfirmDialog confirm={confirm} onCancel={() => setConfirm(null)} />
       <Toast message={toast} />
     </div>

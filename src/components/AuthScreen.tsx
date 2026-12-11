@@ -134,7 +134,7 @@ export default function AuthScreen({ onAuth, note }: { onAuth: (t: Teacher, seed
 
           <p className="mt-4 flex items-start gap-2 text-[12px] leading-relaxed text-white/65">
             <ShieldCheck size={15} className="mt-0.5 shrink-0" />
-            Your data lives on this device. On startup, a backup replaces the cloud copy, even on a new device. Back up again after making changes.
+            Your data lives on this device. Use Backup &amp; Cloud to manually upload a backup or restore one from your account.
           </p>
         </div>
       </motion.form>

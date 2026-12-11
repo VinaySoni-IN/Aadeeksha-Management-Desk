@@ -5,7 +5,7 @@ import BackupMenu from '../src/components/BackupMenu'
 import { cachedTeacher, dataKeyFor } from '../src/lib/auth'
 import { NO_BACKUP_MESSAGE, uploadCloudBackup } from '../src/lib/cloudBackup'
 import { seedJson } from '../src/lib/store'
-import { fakeBackupFor, fakeCloud, seedFakeBackup } from './fakeCloud'
+import { fakeBackupFor, fakeCloud } from './fakeCloud'
 import { batch, makeState, stu } from './helpers'
 
 const KEY = dataKeyFor('t1')
@@ -35,7 +35,6 @@ describe('Backup popup (BM)', () => {
   it('BM-02 the cloud button sits beside + on the home screen and a new teacher gets a clear no-backup error', async () => {
     seedAccount()
     render(<App />)
-    await screen.findByText(/Backup verified/ )
     const original = fakeCloud.rpc
     vi.spyOn(fakeCloud, 'rpc').mockImplementation((name, args) => name === 'read_my_backup' ? Promise.resolve({ data: [], error: null }) : original(name, args))
     fireEvent.click(await screen.findByRole('button', { name: 'Backup and restore' }))
@@ -61,12 +60,9 @@ describe('Backup popup (BM)', () => {
     const cloud = makeState({ centre: 'Cloud Centre', batches: [batch({ students: [stu('cloud', 'Cloud Kid', '01')] })] })
     localStorage.setItem(KEY, JSON.stringify(cloud))
     await uploadCloudBackup(teacher, cloud)
-    const cloudDoc = fakeBackupFor(teacher.id)
     localStorage.setItem(KEY, seedJson(true, 'Bright Minds'))
 
     render(<App />)
-    await screen.findByText(/Backup verified/)
-    seedFakeBackup(teacher.id, cloudDoc) // Another device uploads after startup.
     fireEvent.click(await screen.findByRole('button', { name: 'Backup and restore' }))
     fireEvent.click(await screen.findByRole('menuitem', { name: /Download & Overwrite/ }))
     const dialog = await screen.findByRole('alertdialog')
@@ -79,14 +75,11 @@ describe('Backup popup (BM)', () => {
     expect(await screen.findAllByText(/Cloud backup restored/)).not.toHaveLength(0)
   })
 
-  it('BM-05 opening uploads once and editing attendance never triggers a cloud backup RPC', async () => {
+  it('BM-05 opening and editing attendance never trigger a cloud backup RPC', async () => {
     seedAccount()
     const rpc = vi.spyOn(fakeCloud, 'rpc')
     render(<App />)
-    await screen.findByText(/Backup verified/)
-    expect(rpc.mock.calls.filter(([name]) => name === 'save_my_backup')).toHaveLength(1)
-    expect(rpc.mock.calls.filter(([name]) => name === 'read_my_backup')).toHaveLength(1)
-    rpc.mockClear()
+    await screen.findByRole('button', { name: 'Mark present (swipe left)' })
     fireEvent.click(screen.getByRole('button', { name: 'Mark present (swipe left)' }))
     await waitFor(() => expect(Object.keys(JSON.parse(localStorage.getItem(KEY) as string).marks)).not.toHaveLength(0))
     const cloudCalls = rpc.mock.calls.filter(([name]) => ['save_my_backup', 'read_my_backup', 'push_state'].includes(String(name)))

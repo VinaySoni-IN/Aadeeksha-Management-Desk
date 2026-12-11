@@ -18,7 +18,8 @@ describe('Onboarding banner', () => {
     expect(banner.className).toContain('rounded-xl')
     expect(banner.className).not.toMatch(/shadow|object-cover/)
     expect(screen.getByRole('heading', { name: 'Aadeeksha' })).toBeTruthy()
-    expect(form.textContent).toContain('On startup, a backup replaces the cloud copy')
+    expect(form.textContent).toContain('manually upload a backup')
+    expect(form.textContent).not.toContain('On startup, a backup')
   })
 
   it('uses the same full banner on the student access screen without changing the launcher icon', () => {
