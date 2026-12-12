@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { AlertTriangle, Check, ShieldAlert, Sparkles } from 'lucide-react'
+import { AlertTriangle, Check, ShieldAlert } from 'lucide-react'
 import type { RecoverySlot } from '../lib/emergencyBackup'
 
 function trapDialog(event: KeyboardEvent<HTMLDivElement>, onClose: () => void) {
@@ -54,16 +54,29 @@ export function StartupSnapshot({ onStart, onClose, onRecovery }: { onStart: () 
   }
   const title = phase === 'waiting' ? 'Preparing backup' : phase === 'saving' ? 'Checking backup' : result?.skipped ? 'Nothing to back up' : complete ? (result?.unchanged ? 'Up to date' : 'Backup complete') : 'Backup incomplete'
   const detail = phase === 'waiting' ? `Starts in ${seconds} seconds` : phase === 'saving' ? 'Please wait…' : result?.skipped ? 'Your existing backups are safe.' : complete ? (result?.unchanged ? 'No changes since your last backup.' : 'Saved on device and cloud.') : result?.local ? 'Device saved · Cloud unverified' : result?.cloud ? 'Cloud saved · Device unavailable' : 'Device and cloud unavailable.'
-  return createPortal(<div data-modal className={`snapshot-backdrop fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm ${leaving ? 'snapshot-leaving' : ''}`}>
-    <div ref={dialog} onKeyDown={(e) => trapDialog(e, closeDialog)} role="dialog" aria-modal="true" aria-labelledby="snapshot-title" className="snapshot-card w-full max-w-sm rounded-[32px] border border-white/15 px-6 py-7 text-center text-white shadow-2xl">
+  return createPortal(<div data-modal className={`snapshot-backdrop fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-4 ${leaving ? 'snapshot-leaving' : ''}`}>
+    <div ref={dialog} onKeyDown={(e) => trapDialog(e, closeDialog)} role="dialog" aria-modal="true" aria-labelledby="snapshot-title" className="snapshot-card w-full max-w-sm rounded-[32px] border border-white/15 px-6 py-7 text-center text-white">
       <div className={`snapshot-emblem relative mx-auto grid h-32 w-32 place-items-center ${complete ? 'snapshot-complete' : ''}`} aria-hidden="true">
-        <div className="snapshot-glow" />
         <svg viewBox="0 0 100 100" className={`absolute inset-0 h-full w-full ${phase === 'saving' ? 'snapshot-spinner' : ''}`}>
           <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="4" />
           <circle key={phase} cx="50" cy="50" r="42" pathLength="100" fill="none" stroke={warning ? '#fbbf24' : '#6ee7b7'} strokeWidth="4" strokeLinecap="round" transform="rotate(-90 50 50)" className={phase === 'waiting' ? 'snapshot-countdown-ring' : phase === 'saving' ? 'snapshot-spinner-ring' : complete ? 'snapshot-done-ring' : ''} />
         </svg>
         {phase === 'waiting' && <span className="relative text-3xl font-semibold tabular-nums text-white">{seconds}</span>}
-        {complete && <><Check size={45} strokeWidth={2.5} className="snapshot-success-mark relative text-emerald-300" /><Sparkles size={23} className="snapshot-spark snapshot-spark-one text-amber-200" /><Sparkles size={16} className="snapshot-spark snapshot-spark-two text-emerald-200" /></>}
+        {complete && <>
+          <Check size={45} strokeWidth={2.5} className="snapshot-success-mark relative text-emerald-300" />
+          <svg viewBox="0 0 164 128" className="snapshot-burst" fill="none" stroke="#a7f3d0" strokeWidth="2.5" strokeLinecap="round">
+            <g className="snapshot-burst-left">
+              <line x1="5" y1="40" x2="13" y2="45" />
+              <line x1="2" y1="64" x2="12" y2="64" />
+              <line x1="5" y1="88" x2="13" y2="83" />
+            </g>
+            <g className="snapshot-burst-right">
+              <line x1="151" y1="45" x2="159" y2="40" />
+              <line x1="152" y1="64" x2="162" y2="64" />
+              <line x1="151" y1="83" x2="159" y2="88" />
+            </g>
+          </svg>
+        </>}
         {(warning || result?.skipped) && <AlertTriangle size={34} className={warning ? 'relative text-amber-300' : 'relative text-white/60'} />}
       </div>
       <h2 id="snapshot-title" className="mt-4 text-xl font-semibold tracking-tight">{title}</h2>

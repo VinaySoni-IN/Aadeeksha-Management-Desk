@@ -53,32 +53,29 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
 }
 input:disabled::-webkit-calendar-picker-indicator { cursor: not-allowed; }
 
-/* Startup snapshot: progress and sparkles are decorative; the status text communicates the result. */
-.snapshot-card {
-  background: radial-gradient(ellipse at 50% -15%, rgba(63, 132, 142, .27), transparent 58%), linear-gradient(155deg, #142f56, #0b1c3d);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 24px 70px rgba(0,0,0,.45);
-}
-.snapshot-glow { position: absolute; inset: 16%; border-radius: 50%; background: radial-gradient(circle, rgba(52,211,153,.16), transparent 70%); }
+/* The burst and progress are decorative; the status text communicates the backup result. */
+.snapshot-card { background: #112646; }
 .snapshot-countdown-ring { stroke-dasharray: 100; animation: snapshot-ring 5s linear both; }
 .snapshot-spinner { animation: snapshot-spin 1s linear infinite; }
 .snapshot-spinner-ring { stroke-dasharray: 28 72; }
 .snapshot-done-ring { stroke-dasharray: 100; animation: snapshot-ring .55s ease-out both; }
 .snapshot-success-mark { animation: snapshot-check-in .4s .22s cubic-bezier(.2,1.4,.4,1) both; }
-.snapshot-spark { position: absolute; opacity: 0; animation: snapshot-sparkle .9s .42s ease-out both; }
-.snapshot-spark-one { top: 2%; right: 2%; }
-.snapshot-spark-two { bottom: 8%; left: 0; animation-delay: .57s; }
+.snapshot-burst { position: absolute; width: 128.125%; height: 100%; max-width: none; pointer-events: none; }
+.snapshot-burst-left, .snapshot-burst-right { opacity: 0; animation-duration: .9s; animation-delay: .4s; animation-timing-function: ease-out; animation-fill-mode: both; }
+.snapshot-burst-left { animation-name: snapshot-burst-left; }
+.snapshot-burst-right { animation-name: snapshot-burst-right; }
 .snapshot-leaving { animation: snapshot-fade-out .3s ease-in both; }
 .snapshot-leaving .snapshot-card { animation: snapshot-card-out .3s ease-in both; }
 @keyframes snapshot-ring { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 @keyframes snapshot-spin { to { transform: rotate(360deg); } }
 @keyframes snapshot-check-in { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: scale(1); } }
-@keyframes snapshot-sparkle { 0% { opacity: 0; transform: scale(.2) rotate(-25deg); } 40% { opacity: 1; transform: scale(1.15) rotate(0); } 100% { opacity: .8; transform: scale(1); } }
+@keyframes snapshot-burst-left { 0% { opacity: 0; transform: translateX(6px); } 35%, 65% { opacity: 1; } 100% { opacity: 0; transform: translateX(-3px); } }
+@keyframes snapshot-burst-right { 0% { opacity: 0; transform: translateX(-6px); } 35%, 65% { opacity: 1; } 100% { opacity: 0; transform: translateX(3px); } }
 @keyframes snapshot-fade-out { to { opacity: 0; } }
 @keyframes snapshot-card-out { to { transform: translateY(-12px) scale(.96); } }
 @media (prefers-reduced-motion: reduce) {
   .snapshot-countdown-ring, .snapshot-spinner, .snapshot-done-ring, .snapshot-success-mark,
-  .snapshot-spark, .snapshot-leaving, .snapshot-leaving .snapshot-card { animation: none; }
-  .snapshot-spark { opacity: .8; }
+  .snapshot-burst-left, .snapshot-burst-right, .snapshot-leaving, .snapshot-leaving .snapshot-card { animation: none; }
 }
 
 /* ---------- Liquid glass ---------- */
