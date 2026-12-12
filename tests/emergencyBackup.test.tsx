@@ -259,6 +259,64 @@ describe('emergency snapshots', () => {
     expect(document.querySelector('.snapshot-success-mark')).toBeTruthy()
   })
 
+  it('shows sparkles and closes only after verified completion and the exit movement', async () => {
+    vi.useFakeTimers()
+    let finish!: (value: { local: boolean; cloud: boolean }) => void
+    const pending = new Promise<{ local: boolean; cloud: boolean }>((resolve) => { finish = resolve })
+    const close = vi.fn(), recovery = vi.fn()
+    render(<StrictMode><StartupSnapshot onStart={() => pending} onClose={close} onRecovery={recovery} /></StrictMode>)
+    await act(async () => { await vi.advanceTimersByTimeAsync(15000) })
+    expect(screen.getByText('Checking backup')).toBeTruthy()
+    expect(close).not.toHaveBeenCalled()
+    await act(async () => { finish({ local: true, cloud: true }); await pending })
+    expect(document.querySelectorAll('.snapshot-spark')).toHaveLength(2)
+    await act(async () => { await vi.advanceTimersByTimeAsync(2099) })
+    expect(close).not.toHaveBeenCalled()
+    expect(document.querySelector('.snapshot-leaving')).toBeNull()
+    await act(async () => { await vi.advanceTimersByTimeAsync(1) })
+    expect(document.querySelector('.snapshot-leaving')).toBeTruthy()
+    await act(async () => { await vi.advanceTimersByTimeAsync(300) })
+    expect(close).toHaveBeenCalledOnce()
+    expect(recovery).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    { local: true, cloud: false, label: 'Backup incomplete' },
+    { local: false, cloud: false, skipped: true, label: 'Nothing to back up' },
+  ])('keeps $label visible rather than closing automatically', async ({ label, ...result }) => {
+    vi.useFakeTimers()
+    const close = vi.fn()
+    render(<StartupSnapshot onStart={async () => result} onClose={close} onRecovery={vi.fn()} />)
+    await act(async () => { await vi.advanceTimersByTimeAsync(5000) })
+    expect(screen.getByText(label)).toBeTruthy()
+    await act(async () => { await vi.advanceTimersByTimeAsync(10000) })
+    expect(close).not.toHaveBeenCalled()
+    expect(screen.getByText(label)).toBeTruthy()
+  })
+
+  it('cleans up the success timer if the dialog closes or recovery is selected', async () => {
+    vi.useFakeTimers()
+    const close = vi.fn(), recovery = vi.fn()
+    const view = render(<StartupSnapshot onStart={async () => ({ local: true, cloud: true })} onClose={close} onRecovery={recovery} />)
+    await act(async () => { await vi.advanceTimersByTimeAsync(5000) })
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    await act(async () => { await vi.advanceTimersByTimeAsync(3000) })
+    expect(close).toHaveBeenCalledOnce()
+    view.unmount()
+    const next = render(<StartupSnapshot onStart={async () => ({ local: true, cloud: true })} onClose={close} onRecovery={recovery} />)
+    await act(async () => { await vi.advanceTimersByTimeAsync(5000) })
+    fireEvent.click(screen.getByRole('button', { name: 'Emergency recovery' }))
+    next.unmount()
+    await act(async () => { await vi.advanceTimersByTimeAsync(3000) })
+    expect(recovery).toHaveBeenCalledOnce()
+    expect(close).toHaveBeenCalledOnce()
+  })
+
+  it('provides reduced-motion alternatives for the progress, sparkle and exit', () => {
+    const css = readFileSync('src/index.css', 'utf8')
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.snapshot-countdown-ring[\s\S]*?\.snapshot-spark[\s\S]*?animation: none/)
+  })
+
   it('only replaces current local data after explicitly selecting and confirming a snapshot', async () => {
     const original = seedJson(true, 'Snapshot centre')
     localStorage.setItem(key, original)
