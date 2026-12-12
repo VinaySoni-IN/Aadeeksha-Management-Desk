@@ -259,7 +259,7 @@ describe('emergency snapshots', () => {
     expect(document.querySelector('.snapshot-success-mark')).toBeTruthy()
   })
 
-  it('shows sparkles and closes only after verified completion and the exit movement', async () => {
+  it('shows a three-line burst on each side and closes only after verified completion', async () => {
     vi.useFakeTimers()
     let finish!: (value: { local: boolean; cloud: boolean }) => void
     const pending = new Promise<{ local: boolean; cloud: boolean }>((resolve) => { finish = resolve })
@@ -269,7 +269,9 @@ describe('emergency snapshots', () => {
     expect(screen.getByText('Checking backup')).toBeTruthy()
     expect(close).not.toHaveBeenCalled()
     await act(async () => { finish({ local: true, cloud: true }); await pending })
-    expect(document.querySelectorAll('.snapshot-spark')).toHaveLength(2)
+    expect(document.querySelectorAll('.snapshot-burst-left line')).toHaveLength(3)
+    expect(document.querySelectorAll('.snapshot-burst-right line')).toHaveLength(3)
+    expect(document.querySelector('.snapshot-glow')).toBeNull()
     await act(async () => { await vi.advanceTimersByTimeAsync(2099) })
     expect(close).not.toHaveBeenCalled()
     expect(document.querySelector('.snapshot-leaving')).toBeNull()
@@ -312,9 +314,9 @@ describe('emergency snapshots', () => {
     expect(close).toHaveBeenCalledOnce()
   })
 
-  it('provides reduced-motion alternatives for the progress, sparkle and exit', () => {
+  it('provides reduced-motion alternatives for the progress, burst and exit', () => {
     const css = readFileSync('src/index.css', 'utf8')
-    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.snapshot-countdown-ring[\s\S]*?\.snapshot-spark[\s\S]*?animation: none/)
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.snapshot-countdown-ring[\s\S]*?\.snapshot-burst-left[\s\S]*?animation: none/)
   })
 
   it('only replaces current local data after explicitly selecting and confirming a snapshot', async () => {

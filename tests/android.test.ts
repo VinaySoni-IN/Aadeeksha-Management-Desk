@@ -142,7 +142,7 @@ describe('Android APK (APK)', () => {
       '**Install sheet**',
       '**Shortcuts**',
       '**Offline**',
-      'aadeeksha-v50',
+      'aadeeksha-v51',
       '**Android APK**',
       'separate** `localStorage`',
     ]) {
