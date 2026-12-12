@@ -132,7 +132,8 @@ Supabase, and **no demo login is published here** — creating an account takes 
   tied to the signed-in teacher and guarded by row-level security
   (`src/lib/cloudBackup.ts`, `src/components/BackupMenu.tsx`, `supabase/migrations/`).
 - **Emergency snapshots** — at startup a five-second circular countdown offers a red **Stop backup**
-  button. The app compares recoverable data and settings before using a new slot; unchanged snapshots
+  button. After both copies are verified, the completion animation closes automatically; warnings remain visible.
+  The app compares recoverable data and settings before using a new slot; unchanged snapshots
   do not rotate the six-slot history. A verified cloud copy and a device copy are kept separately from
   manual backup. Failed cloud copies are reported and retried on a later startup unless stopped. Empty
   workspaces are skipped to protect existing backups. Use **Backup & Cloud → Emergency recovery** to
@@ -189,7 +190,7 @@ What is in place behind those five rows:
 - **Shortcuts** — long-press the installed icon for **Attendance**, **Fees**, **Students** or **Hub**;
   `web+aadeeksha:` links do the same, opening a `.json` backup goes straight to the restore confirmation,
   and the Android share sheet fills "Add student" from a shared contact.
-- **Offline** — the service worker (`aadeeksha-v49`) precaches the app shell and serves it in
+- **Offline** — the service worker (`aadeeksha-v50`) precaches the app shell and serves it in
   aeroplane mode: navigations network-first, assets stale-while-revalidate, Supabase responses never cached,
   and old caches deleted on activate so nobody is pinned to the first version they loaded.
 - **Updates** — a deploy lands on the next launch with nothing reloading under a half-marked day.

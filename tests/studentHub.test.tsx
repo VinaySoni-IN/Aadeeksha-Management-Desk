@@ -674,7 +674,7 @@ describe('Student Portal and RLS (SP)', () => {
     // The product is proprietary and served from Vercel only: there is no public GitHub Pages mirror.
     expect(existsSync('.github/workflows/pages.yml'), 'no public Pages deploy of the portal').toBe(false)
     expect(read('vercel.json')).toContain('/student-hub')
-    expect(read('public/sw.js')).toContain('aadeeksha-v49')
+    expect(read('public/sw.js')).toContain('aadeeksha-v50')
     expect(read('public/sw.js')).toContain("url.pathname.includes('/student-hub/')")
   })
 
