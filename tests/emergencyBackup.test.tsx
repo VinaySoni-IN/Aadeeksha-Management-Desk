@@ -243,6 +243,10 @@ describe('emergency snapshots', () => {
     const view = render(<StartupSnapshot onStart={() => pending} onClose={vi.fn()} onRecovery={vi.fn()} />)
     expect(screen.getByText('Preparing backup')).toBeTruthy()
     expect(screen.getByText('Starts in 5 seconds')).toBeTruthy()
+    const summary = document.querySelector('.snapshot-summary')!
+    expect(summary.querySelector('.snapshot-emblem')).toBeTruthy()
+    expect(summary.querySelector('.snapshot-divider[aria-hidden=true]')).toBeTruthy()
+    expect(summary.querySelector('#snapshot-title')?.textContent).toBe('Preparing backup')
     expect(document.querySelector('.snapshot-success-mark')).toBeNull()
     await act(async () => { await vi.advanceTimersByTimeAsync(5000) })
     expect(screen.getByText('Checking backup')).toBeTruthy()
