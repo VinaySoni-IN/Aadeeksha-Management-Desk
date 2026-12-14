@@ -243,6 +243,7 @@ describe('emergency snapshots', () => {
     const view = render(<StartupSnapshot onStart={() => pending} onClose={vi.fn()} onRecovery={vi.fn()} />)
     expect(screen.getByText('Preparing backup')).toBeTruthy()
     expect(screen.getByText('Starts in 5 seconds')).toBeTruthy()
+    expect(screen.getByText('A new snapshot is saved only when data changes. Nothing is restored automatically.')).toBeTruthy()
     const summary = document.querySelector('.snapshot-summary')!
     expect(summary.querySelector('.snapshot-emblem')).toBeTruthy()
     expect(summary.querySelector('.snapshot-divider[aria-hidden=true]')).toBeTruthy()
@@ -250,16 +251,19 @@ describe('emergency snapshots', () => {
     expect(document.querySelector('.snapshot-success-mark')).toBeNull()
     await act(async () => { await vi.advanceTimersByTimeAsync(5000) })
     expect(screen.getByText('Checking backup')).toBeTruthy()
+    expect(screen.getByText('Checking for changes and verifying your backup copies.')).toBeTruthy()
     expect(document.querySelector('.snapshot-success-mark')).toBeNull()
     await act(async () => { finish({ local: true, cloud: false }); await pending })
     expect(screen.getByText('Backup incomplete')).toBeTruthy()
     expect(screen.getByText('Device saved · Cloud unverified')).toBeTruthy()
+    expect(screen.getByText('Check your connection. The cloud copy can be retried next startup.')).toBeTruthy()
     expect(document.querySelector('.snapshot-success-mark')).toBeNull()
     view.unmount()
     render(<StartupSnapshot onStart={async () => ({ local: true, cloud: true, unchanged: true })} onClose={vi.fn()} onRecovery={vi.fn()} />)
     await act(async () => { await vi.advanceTimersByTimeAsync(5000) })
     expect(screen.getByText('Up to date')).toBeTruthy()
     expect(screen.getByText('No changes since your last backup.')).toBeTruthy()
+    expect(screen.getByText('View saved snapshots in Emergency recovery.')).toBeTruthy()
     expect(document.querySelector('.snapshot-success-mark')).toBeTruthy()
   })
 
@@ -298,6 +302,20 @@ describe('emergency snapshots', () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(10000) })
     expect(close).not.toHaveBeenCalled()
     expect(screen.getByText(label)).toBeTruthy()
+  })
+
+  it.each([
+    { local: false, cloud: true, message: 'Check device storage and try again next startup.' },
+    { local: false, cloud: false, message: 'Check your connection and device storage, then try again next startup.' },
+    { local: false, cloud: false, skipped: true, message: 'Empty workspaces are not backed up.' },
+  ])('explains the result and next step: $message', async ({ message, ...result }) => {
+    vi.useFakeTimers()
+    const close = vi.fn()
+    render(<StartupSnapshot onStart={async () => result} onClose={close} onRecovery={vi.fn()} />)
+    await act(async () => { await vi.advanceTimersByTimeAsync(5000) })
+    expect(screen.getByText(message)).toBeTruthy()
+    await act(async () => { await vi.advanceTimersByTimeAsync(3000) })
+    expect(close).not.toHaveBeenCalled()
   })
 
   it('cleans up the success timer if the dialog closes or recovery is selected', async () => {
