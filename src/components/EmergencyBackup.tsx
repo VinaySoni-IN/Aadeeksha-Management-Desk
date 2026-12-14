@@ -53,7 +53,20 @@ export function StartupSnapshot({ onStart, onClose, onRecovery }: { onStart: () 
     if (!closed.current) { closed.current = true; onClose() }
   }
   const title = phase === 'waiting' ? 'Preparing backup' : phase === 'saving' ? 'Checking backup' : result?.skipped ? 'Nothing to back up' : complete ? (result?.unchanged ? 'Up to date' : 'Backup complete') : 'Backup incomplete'
-  const detail = phase === 'waiting' ? `Starts in ${seconds} seconds` : phase === 'saving' ? 'Please wait…' : result?.skipped ? 'Your existing backups are safe.' : complete ? (result?.unchanged ? 'No changes since your last backup.' : 'Saved on device and cloud.') : result?.local ? 'Device saved · Cloud unverified' : result?.cloud ? 'Cloud saved · Device unavailable' : 'Device and cloud unavailable.'
+  const detail = phase === 'waiting' ? `Starts in ${seconds} seconds` : phase === 'saving' ? 'Please wait…' : result?.skipped ? 'Your existing backups are safe.' : complete ? (result?.unchanged ? 'No changes since your last backup.' : 'Saved on device and cloud.') : result?.local ? 'Device saved · Cloud unverified' : result?.cloud ? 'Cloud saved · Device unavailable' : 'Device unavailable · Cloud unverified'
+  const explanation = phase === 'waiting'
+    ? 'A new snapshot is saved only when data changes. Nothing is restored automatically.'
+    : phase === 'saving'
+      ? 'Checking for changes and verifying your backup copies.'
+      : result?.skipped
+        ? 'Empty workspaces are not backed up.'
+        : complete
+          ? 'View saved snapshots in Emergency recovery.'
+          : result?.local
+            ? 'Check your connection. The cloud copy can be retried next startup.'
+            : result?.cloud
+              ? 'Check device storage and try again next startup.'
+              : 'Check your connection and device storage, then try again next startup.'
   return createPortal(<div data-modal className={`snapshot-backdrop fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-4 ${leaving ? 'snapshot-leaving' : ''}`}>
     <div ref={dialog} onKeyDown={(e) => trapDialog(e, closeDialog)} role="dialog" aria-modal="true" aria-labelledby="snapshot-title" className="snapshot-card w-full max-w-sm rounded-3xl border border-white/15 px-4 py-4 text-white">
       <div className="snapshot-summary flex items-center gap-3 text-left">
@@ -84,6 +97,7 @@ export function StartupSnapshot({ onStart, onClose, onRecovery }: { onStart: () 
         <div className="min-w-0 flex-1">
           <h2 id="snapshot-title" className="text-base font-semibold leading-snug tracking-tight">{title}</h2>
           <p role="status" className="mt-1 text-sm leading-snug text-white/70">{detail}</p>
+          <p className="mt-1.5 text-xs leading-snug text-white/70">{explanation}</p>
         </div>
       </div>
       {phase === 'waiting' && <div className="mt-4 grid grid-cols-2 gap-2"><button type="button" onClick={closeDialog} className="min-h-11 rounded-full bg-red-600 px-2 py-2 text-sm font-semibold text-white">Stop backup</button><button type="button" onClick={onRecovery} className="min-h-11 rounded-full border border-white/25 px-2 py-2 text-sm font-semibold leading-tight">Emergency recovery</button></div>}
