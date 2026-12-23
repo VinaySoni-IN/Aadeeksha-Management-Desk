@@ -10,8 +10,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# The build runs third-party install scripts and Gradle plugins, so it gets a read-only token. Only the
+# short publish job below, which runs no dependency code, may write to releases.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: apk-${{ github.ref }}
@@ -95,6 +97,31 @@ jobs:
           path: out/Aadeeksha.apk
           retention-days: 90
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: ${{ runner.temp }}/notes.md
+          retention-days: 1
+
+  publish:
+    needs: build
+    if: github.ref_type == 'tag' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Aadeeksha-apk
+          path: out
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-notes
+          path: notes
+
       # A tag is a deliberate release: the APK becomes a permanent asset of that version.
       - name: Attach the APK to the tag release
         if: github.ref_type == 'tag'
@@ -105,8 +132,8 @@ jobs:
             gh release upload "${GITHUB_REF_NAME}" "out/Aadeeksha.apk" --clobber
           else
             gh release create "${GITHUB_REF_NAME}" "out/Aadeeksha.apk" \
-              --title "Aadeeksha ${ANDROID_VERSION_NAME} — Android APK" \
-              --notes-file "$RUNNER_TEMP/notes.md"
+              --title "Aadeeksha ${GITHUB_REF_NAME#v} — Android APK" \
+              --notes-file notes/notes.md
           fi
 
       # main keeps one rolling pre-release, so "the latest APK" is always one stable URL away.

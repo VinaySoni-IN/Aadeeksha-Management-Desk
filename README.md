@@ -241,7 +241,7 @@ works except accounts, cloud backup and the Students-Hub — those say so plainl
   app starts, the teacher taps *Upload Backup*, or downloads a JSON file.
 - Student access is decided by **row-level security** in Supabase, not by a hidden button. The Student
   Portal reads only the batch its own link belongs to.
-- Magic links are single-use, revocable, and removing a student revokes their links and device access.
+- Magic links are single-use, expire after 7 days if unopened, are revocable, and removing a student revokes their links and device access.
 - `docs/SECURITY_AUDIT.md` holds the threat model and the checklist the project is verified against.
   A test (`tests/security.test.ts`) fails the build if a login ever appears in the docs.
 - Found something? Report it privately — see [`SECURITY.md`](SECURITY.md). Never paste a login, a magic

@@ -4,6 +4,7 @@
 import { setCloudClient } from '../src/lib/cloud'
 import { TEACHER_CACHE } from '../src/lib/auth'
 import { canonical } from '../src/lib/cloudBackup'
+import { canonicalEmail } from '../src/lib/email'
 
 export interface FakeUser { id: string; email: string; password: string; name: string }
 interface ProfileRow { id: string; name: string; email: string; email_canonical?: string }
@@ -142,7 +143,7 @@ function currentUser(): FakeUser | null {
     if (existing) { db.session = existing.id; return existing }
     const created: FakeUser = { id: t.id, email: t.email, password: 'seed-password', name: t.name ?? t.email }
     db.users.push(created)
-    db.profiles.set(created.id, { id: created.id, name: created.name, email: created.email, email_canonical: created.email })
+    db.profiles.set(created.id, { id: created.id, name: created.name, email: created.email, email_canonical: canonicalEmail(created.email) })
     db.session = created.id
     return created
   } catch {
@@ -318,7 +319,9 @@ function from(table: string) {
       return { data: null, error: null }
     },
     upsert: async (row: ProfileRow): Promise<Res<null>> => {
-      db.profiles.set(row.id, { ...db.profiles.get(row.id), ...row })
+      // The database trigger always takes the address from the account, never from the request.
+      const mail = db.users.find((user) => user.id === row.id)?.email ?? row.email
+      db.profiles.set(row.id, { ...db.profiles.get(row.id), ...row, email: mail, email_canonical: canonicalEmail(mail) })
       return { data: null, error: null }
     },
     then: (onFulfilled?: ((value: Res<unknown>) => unknown) | null, onRejected?: ((reason: unknown) => unknown) | null) => {
@@ -395,7 +398,7 @@ export const fakeCloud = {
       db.touched = true
       const user: FakeUser = { id: `u${++db.seq}`, email: mail, password, name: options?.data?.name ?? mail }
       db.users.push(user)
-      db.profiles.set(user.id, { id: user.id, name: user.name, email: user.email, email_canonical: mail })
+      db.profiles.set(user.id, { id: user.id, name: user.name, email: user.email, email_canonical: canonicalEmail(mail) })
       db.session = user.id
       try { localStorage.setItem(TEACHER_CACHE, JSON.stringify({ id: user.id, email: user.email, name: user.name })) } catch { /* ignore */ }
       return { data: { user: asUser(user), session: { user: asUser(user) } }, error: null }
@@ -515,8 +518,15 @@ export const fakeCloud = {
       if (!student) return { data: { error: 'unknown device' }, error: null }
       const type = clean(args.p_type, 20)
       if (type !== 'note_opened' && type !== 'class_attended') return { data: { error: 'unknown activity' }, error: null }
-      student.last_seen_at = stampNow()
       const refId = clean(args.p_ref_id, 64) || null
+      // The server only accepts a note or class of the student's own batch, and names it itself.
+      const mine = (row: { id: string; teacher_id: string; batch_name: string }) =>
+        row.id === refId && row.teacher_id === student.teacher_id && row.batch_name.trim().toLowerCase() === student.batch_name.trim().toLowerCase()
+      const note = type === 'note_opened' ? db.notes.find(mine) : undefined
+      const meeting = type === 'class_attended' ? db.meetings.find(mine) : undefined
+      if (!note && !meeting) return { data: { error: 'unknown activity' }, error: null }
+      const title = note ? note.title : meeting?.meeting_title || meeting?.topic || 'Live class'
+      student.last_seen_at = stampNow()
       const recent = db.activity.find((entry) => entry.student_id === student.id
         && entry.activity_type === type
         && entry.reference_id === refId
@@ -528,7 +538,7 @@ export const fakeCloud = {
         teacher_id: student.teacher_id,
         activity_type: type,
         reference_id: refId,
-        reference_title: clean(args.p_ref_title, 160),
+        reference_title: clean(title, 160),
         created_at: stampNow(),
       })
       return { data: { ok: true, duplicate: false }, error: null }
@@ -862,7 +872,7 @@ export function seedFakeUser(email: string, password: string, name = email) {
   const mail = email.trim().toLowerCase()
   const user: FakeUser = { id: `seed${++db.seq}`, email: mail, password, name }
   db.users.push(user)
-  db.profiles.set(user.id, { id: user.id, name: user.name, email: mail, email_canonical: mail })
+  db.profiles.set(user.id, { id: user.id, name: user.name, email: mail, email_canonical: canonicalEmail(mail) })
   return user
 }
 

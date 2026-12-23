@@ -17,18 +17,22 @@
 
 begin;
 
--- Student side. Deleting students cascades to magic_links and student_activity_logs, but the
--- explicit deletes keep this script readable and safe to re-run.
+-- Student side. Deleting students cascades to the tables below, but the explicit deletes keep this
+-- script readable and safe to re-run.
+delete from public.student_push_subs;
 delete from public.student_activity_logs;
 delete from public.magic_links;
 delete from public.students;
 
 -- Teacher content.
 delete from public.student_notes;
+delete from public.scheduled_class_alert_jobs;
 delete from public.live_meetings;
 delete from public.folders;
 delete from public.sync_log;
 delete from public.cloud_backups;
+delete from public.emergency_snapshots;
+delete from public.push_announcements;
 delete from public.app_state;
 
 -- Teachers themselves: profile rows cascade from auth.users, and this also clears sessions.

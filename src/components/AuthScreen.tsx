@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { CloudUpload, Eye, EyeOff, Loader2, LogIn, ShieldCheck, UserPlus } from 'lucide-react'
-import { requestPasswordReset, signIn, signUp } from '../lib/auth'
+import { MIN_PASSWORD, requestPasswordReset, signIn, signUp } from '../lib/auth'
 import type { Teacher } from '../lib/auth'
 import { seedJson } from '../lib/store'
 import { checkEmail } from '../lib/email'
@@ -102,7 +102,7 @@ export default function AuthScreen({ onAuth, note }: { onAuth: (t: Teacher, seed
             <>
               <label htmlFor="au-pw" className={lbl}>Password</label>
               <div className="relative mb-4">
-                <input id="au-pw" type={show ? 'text' : 'password'} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} placeholder="At least 6 characters" className={`${field} pr-12`} />
+                <input id="au-pw" type={show ? 'text' : 'password'} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} placeholder={mode === 'in' ? 'Your password' : `At least ${MIN_PASSWORD} characters`} className={`${field} pr-12`} />
                 <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? 'Hide password' : 'Show password'} className="absolute right-2 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full text-white/75">{show ? <EyeOff size={19} /> : <Eye size={19} />}</button>
               </div>
             </>

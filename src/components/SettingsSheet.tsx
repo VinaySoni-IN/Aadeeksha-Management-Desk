@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Download, KeyRound, LogOut, Trash2, Upload, X } from 'lucide-react'
-import { changePassword } from '../lib/auth'
+import { changePassword, MIN_PASSWORD } from '../lib/auth'
 import { downloadBackup, parseBackup } from '../lib/backup'
 import { paiseToInput, rupeeInput, toPaise } from '../lib/money'
 import type { ParsedBackup } from '../lib/backup'
@@ -110,7 +110,7 @@ export default function SettingsSheet(p: Props) {
               <input type="password" value={cur} onChange={(e) => setCur(e.target.value)} autoComplete="current-password" placeholder="Current password" aria-label="Current password" className={`${field} mb-3`} />
               <input type="password" value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" placeholder="New password (6+ characters)" aria-label="New password" className={field} />
               {pwMsg && <p role="status" className={`mt-2 text-[13px] ${pwMsg.ok ? 'text-present' : 'text-[#ff9aa8]'}`}>{pwMsg.t}</p>}
-              <button onClick={savePw} disabled={busy || !cur || next.length < 6} className="glass glass-btn mt-3 flex h-12 w-full items-center justify-center rounded-full bg-[#0f2450]/95 text-[14px] font-semibold disabled:opacity-40"><span className="relative z-10">Update password</span></button>
+              <button onClick={savePw} disabled={busy || !cur || next.length < MIN_PASSWORD} className="glass glass-btn mt-3 flex h-12 w-full items-center justify-center rounded-full bg-[#0f2450]/95 text-[14px] font-semibold disabled:opacity-40"><span className="relative z-10">Update password</span></button>
 
               <div className="my-6 h-px bg-white/12" />
               <button onClick={p.onSignOut} className="glass glass-btn flex h-13 w-full items-center justify-center gap-2 rounded-full py-3.5 text-[15px] font-semibold"><LogOut size={18} className="relative z-10" /><span className="relative z-10">Sign out</span></button>

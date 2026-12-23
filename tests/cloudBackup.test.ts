@@ -19,7 +19,7 @@ import { batch, makeState, stu } from './helpers'
 beforeEach(() => { localStorage.clear() })
 afterEach(() => { vi.restoreAllMocks() })
 
-const account = (email = 'priya@gmail.com') => signUp('Priya', email, 'secret1')
+const account = (email = 'priya@gmail.com') => signUp('Priya', email, 'secret12')
 const putLocal = (teacher: Teacher, state: State) => localStorage.setItem(dataKeyFor(teacher.id), JSON.stringify(state))
 
 describe('Manual cloud backup (CB)', () => {

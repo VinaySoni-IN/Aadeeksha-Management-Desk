@@ -1421,7 +1421,7 @@ export default function StudentHubManager({ teacher, batches, roster, initialBat
             </ul>
             <p className="mt-2 text-[11px] leading-snug text-white/35">
               {rosterReady
-                ? 'Tap a student to see when they were last here. A link works once — after that the phone stays signed in until you send a new one.'
+                ? 'Tap a student to see when they were last here. A link works once, within 7 days — after that the phone stays signed in until you send a new one.'
                 : 'Publishing this roster…'}
             </p>
           </>
