@@ -10,7 +10,7 @@ This repository installs **two separate Home Screen apps**, and people mix them 
 | --- | --- |
 | **Aadeeksha** — the teacher's private app | **Students-Hub** — the student's read-only portal |
 | Attendance, fees, receipts, invoices, WhatsApp, the Students-Hub manager and every note upload | Today's class and the notes shared for that one batch — nothing else |
-| Installed from [the app](https://aadeeksha-management-desk-code-with-vinay1.vercel.app/) · teacher only | Installed from a personal magic link · [see the portal](https://aadeeksha-management-desk-code-with-vinay1.vercel.app/students-hub/) |
+| Installed from [the app](https://aadeeksha-management-desk.vercel.app/) · teacher only | Installed from a personal magic link · [see the portal](https://aadeeksha-management-desk.vercel.app/students-hub/) |
 
 Separate installs with the same Aadeeksha artwork. The workspace behind them is one: what the teacher
 publishes is what the student sees, and the teacher's copy always stays the source of truth.
@@ -49,7 +49,7 @@ flowchart LR
 
 | | Steps |
 | --- | --- |
-| **Teacher App** | Open [the app](https://aadeeksha-management-desk-code-with-vinay1.vercel.app/) in Chrome → install prompt (with the six screenshots) or ⋮ → *Add to Home screen* |
+| **Teacher App** | Open [the app](https://aadeeksha-management-desk.vercel.app/) in Chrome → install prompt (with the six screenshots) or ⋮ → *Add to Home screen* |
 | **Students-Hub** | The teacher copies the student's personal link → the student opens it once → *Add to Home screen*. On iPhone this is required before class alerts can work |
 
 Both are separate installs with their own icon, name, manifest and service worker. Installing one never

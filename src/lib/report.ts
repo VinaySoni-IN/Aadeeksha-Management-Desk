@@ -5,6 +5,7 @@ import { creditOf, joinMonth, monthTotals, payable, statement, studentRows, year
 import { inr, toRupees } from './money'
 import { invoiceNo, receiptNo } from './payments'
 import type { Adjustment, Batch, State, Student, Txn } from './store'
+import type { Cell, Sheet } from './xlsx'
 
 export { MONTHS, addMonths, feeInfo, inBatch, mkOf, monthDiff, inr, receiptNo, invoiceNo }
 export { monthName }
@@ -109,17 +110,12 @@ const R = toRupees
 const pct = (a: number, b: number) => (b > 0 ? Math.round((Math.min(a, b) * 100) / b) : 0)
 
 /** Builds the workbook in memory (no file I/O) so it can be inspected and tested. All money is written in rupees. */
-export async function buildFeeWorkbook(state: State, who: { name: string }, batchId: string, period: ExportPeriod, now = new Date()) {
-  const XLSX = await import('xlsx')
+export function buildFeeWorkbook(state: State, who: { name: string }, batchId: string, period: ExportPeriod, now = new Date()) {
   const bs = pick(state, batchId)
   const scopeName = batchId === 'all' ? 'All batches' : bs[0]?.name ?? 'Batch'
-  const wb = XLSX.utils.book_new()
-  const sheet = (rows: (string | number)[][], widths: number[]) => {
-    const ws = XLSX.utils.aoa_to_sheet(rows)
-    ws['!cols'] = widths.map((wch) => ({ wch }))
-    return ws
-  }
-  const head: (string | number)[][] = [
+  const wb: Sheet[] = []
+  const sheet = (name: string, rows: Cell[][], widths: number[]) => { wb.push({ name, rows, widths }) }
+  const head: Cell[][] = [
     [state.centre || DEFAULT_CENTRE],
     ['Fee report', periodLabel(period)],
     ['Batch', scopeName],
@@ -131,7 +127,7 @@ export async function buildFeeWorkbook(state: State, who: { name: string }, batc
 
   if (period.type === 'year') {
     const year = period.year
-    const summary: (string | number)[][] = [...head,
+    const summary: Cell[][] = [...head,
       ['Note', 'Balances carry forward month to month. Total = previous balance + charges + other charges - discounts; outstanding = total - payments.'], [],
       ['Batch', 'Students', 'Monthly fee (\u20B9)', 'Course', 'Months charged', 'Brought forward (\u20B9)', 'Charges net of discounts (\u20B9)', 'Collected (\u20B9)', 'Outstanding (\u20B9)', 'Advance credit (\u20B9)', 'Collection %']]
     let tS = 0, tO = 0, tE = 0, tC = 0, tP = 0, tK = 0
@@ -141,9 +137,9 @@ export async function buildFeeWorkbook(state: State, who: { name: string }, batc
       summary.push([b.name, b.students.length, R(y.fee), spanLabel(b), y.months, R(y.opening), R(y.expected), R(y.collected), R(y.pending), R(y.credit), pct(y.collected, y.opening + y.expected)])
     })
     if (bs.length > 1) summary.push(['TOTAL', tS, '', '', '', R(tO), R(tE), R(tC), R(tP), R(tK), pct(tC, tO + tE)])
-    XLSX.utils.book_append_sheet(wb, sheet(summary, [28, 10, 16, 34, 15, 20, 24, 15, 16, 16, 13]), 'Summary')
+    sheet('Summary', summary, [28, 10, 16, 34, 15, 20, 24, 15, 16, 16, 13])
 
-    const ledger: (string | number)[][] = [['Batch', 'Roll', 'Student', 'Phone', 'Joined', ...MONTHS.map((m) => `${m} paid`), 'Brought forward (\u20B9)', 'Charges (\u20B9)', 'Other charges (\u20B9)', 'Discounts (\u20B9)', 'Paid (\u20B9)', 'Outstanding (\u20B9)']]
+    const ledger: Cell[][] = [['Batch', 'Roll', 'Student', 'Phone', 'Joined', ...MONTHS.map((m) => `${m} paid`), 'Brought forward (\u20B9)', 'Charges (\u20B9)', 'Other charges (\u20B9)', 'Discounts (\u20B9)', 'Paid (\u20B9)', 'Outstanding (\u20B9)']]
     const nowMk = monthKey(now)
     const lastMk = nowMk < mkOf(year, 11) ? nowMk : mkOf(year, 11)
     const colTotals = Array(12).fill(0) as number[]
@@ -166,18 +162,18 @@ export async function buildFeeWorkbook(state: State, who: { name: string }, batc
       })
     })
     ledger.push(['TOTAL', '', '', '', '', ...colTotals.map((x) => R(x)), R(tot.bf), R(tot.ch), R(tot.ot), R(tot.di), R(tot.pd), R(tot.out)])
-    XLSX.utils.book_append_sheet(wb, sheet(ledger, [22, 7, 24, 16, 10, ...Array(12).fill(10), 18, 14, 16, 14, 14, 16]), 'Fee ledger')
+    sheet('Fee ledger', ledger, [22, 7, 24, 16, 10, ...Array(12).fill(10), 18, 14, 16, 14, 14, 16])
   } else if (period.type === 'month') {
     const mk = period.mk
-    const summary: (string | number)[][] = [...head, [],
+    const summary: Cell[][] = [...head, [],
       ['Batch', 'Students', 'Monthly fee (\u20B9)', 'Brought forward (\u20B9)', 'Charges (\u20B9)', 'Other charges (\u20B9)', 'Discounts (\u20B9)', 'Total (\u20B9)', 'Collected (\u20B9)', 'Outstanding (\u20B9)', 'Settled']]
     bs.forEach((b) => {
       const m = monthTotals(state, b, mk, now)
       summary.push([b.name, b.students.length, R(m.fee), R(m.opening), R(m.charges), R(m.other), R(m.discount), R(m.opening + m.expected), R(m.collected), R(m.pending), `${m.full}/${m.billed}`])
     })
-    XLSX.utils.book_append_sheet(wb, sheet(summary, [28, 10, 16, 20, 14, 18, 14, 14, 14, 16, 10]), 'Summary')
+    sheet('Summary', summary, [28, 10, 16, 20, 14, 18, 14, 14, 14, 16, 10])
 
-    const ledger: (string | number)[][] = [['Batch', 'Roll', 'Student', 'Phone', 'Previous balance (\u20B9)', 'Current charges (\u20B9)', 'Other charges (\u20B9)', 'Discounts (\u20B9)', 'Total (\u20B9)', 'Payments received (\u20B9)', 'Outstanding (\u20B9)', 'Advance credit (\u20B9)', 'Status', 'Discount reason', 'Last payment date', 'Last recorded at']]
+    const ledger: Cell[][] = [['Batch', 'Roll', 'Student', 'Phone', 'Previous balance (\u20B9)', 'Current charges (\u20B9)', 'Other charges (\u20B9)', 'Discounts (\u20B9)', 'Total (\u20B9)', 'Payments received (\u20B9)', 'Outstanding (\u20B9)', 'Advance credit (\u20B9)', 'Status', 'Discount reason', 'Last payment date', 'Last recorded at']]
     bs.forEach((b) => {
       b.students.forEach((s) => {
         const k = feeKey(mk, s.id)
@@ -187,10 +183,10 @@ export async function buildFeeWorkbook(state: State, who: { name: string }, batc
           !billed ? 'Not billed' : r.outstanding <= 0 ? 'Paid' : r.paid > 0 ? 'Part paid' : 'Due', r.adj && r.adj.kind !== 'move' ? r.adj.reason : '', state.payLog[k] ?? '', state.payAt[k] ? fmtStamp(state.payAt[k]) : ''])
       })
     })
-    XLSX.utils.book_append_sheet(wb, sheet(ledger, [22, 7, 24, 16, 18, 18, 18, 14, 14, 20, 16, 16, 11, 22, 14, 24]), 'Fee ledger')
+    sheet('Fee ledger', ledger, [22, 7, 24, 16, 18, 18, 18, 14, 14, 20, 16, 16, 11, 22, 14, 24])
   } else {
     const d = period.date
-    const summary: (string | number)[][] = [...head, [], ['Batch', 'Payments received', 'Amount received (\u20B9)', 'Present', 'Absent', 'Not marked']]
+    const summary: Cell[][] = [...head, [], ['Batch', 'Payments received', 'Amount received (\u20B9)', 'Present', 'Absent', 'Not marked']]
     let tp = 0, ta = 0
     bs.forEach((b) => {
       const mine = allPays.filter((r) => r.batch.id === b.id && !r.voided)
@@ -201,19 +197,19 @@ export async function buildFeeWorkbook(state: State, who: { name: string }, batc
       summary.push([b.name, mine.length, R(sum), vals.filter((v) => v === 'present').length, vals.filter((v) => v === 'absent').length, vals.filter((v) => !v).length])
     })
     if (bs.length > 1) summary.push(['TOTAL', tp, R(ta), '', '', ''])
-    XLSX.utils.book_append_sheet(wb, sheet(summary, [28, 18, 22, 10, 10, 12]), 'Summary')
+    sheet('Summary', summary, [28, 18, 22, 10, 10, 12])
 
-    const att: (string | number)[][] = [['Batch', 'Roll', 'Student', 'Phone', 'Attendance']]
+    const att: Cell[][] = [['Batch', 'Roll', 'Student', 'Phone', 'Attendance']]
     bs.forEach((b) => {
       const marks = state.marks[sessionKey(d, b.id)] ?? {}
       b.students.forEach((s) => att.push([b.name, s.roll, s.name, s.phone, marks[s.id] === 'present' ? 'Present' : marks[s.id] === 'absent' ? 'Absent' : 'Not marked']))
     })
-    XLSX.utils.book_append_sheet(wb, sheet(att, [22, 7, 24, 16, 14]), 'Attendance')
+    sheet('Attendance', att, [22, 7, 24, 16, 14])
   }
 
-  const log: (string | number)[][] = [['Payment date', 'Recorded at', 'Receipt no.', 'Student', 'Roll', 'Batch', 'Fee month', 'Amount paid (\u20B9)', 'Status', 'Reversed at']]
+  const log: Cell[][] = [['Payment date', 'Recorded at', 'Receipt no.', 'Student', 'Roll', 'Batch', 'Fee month', 'Amount paid (\u20B9)', 'Status', 'Reversed at']]
   allPays.forEach((r) => log.push([r.date ?? 'Not recorded', r.at ? fmtStamp(r.at) : 'Not recorded', receiptNo(r), r.student.name, r.student.roll, r.batch.name, r.mk, R(r.amount), r.voided ? 'Reversed' : 'Received', r.voidedAt ? fmtStamp(r.voidedAt) : '']))
-  XLSX.utils.book_append_sheet(wb, sheet(log, [16, 24, 12, 24, 7, 22, 11, 16, 11, 24]), 'Payments')
+  sheet('Payments', log, [16, 24, 12, 24, 7, 22, 11, 16, 11, 24])
 
   const ids = new Set(bs.flatMap((b) => b.students.map((x) => x.id)))
   const owner = new Map<string, { s: Student; b: Batch }>()
@@ -223,30 +219,31 @@ export async function buildFeeWorkbook(state: State, who: { name: string }, batc
     return period.type === 'year' ? day.startsWith(`${period.year}-`) || a.mk.startsWith(`${period.year}-`) : period.type === 'month' ? day.startsWith(period.mk) || a.mk === period.mk : day === period.date
   }
   const adjRows = state.adjustments.filter((a) => a.kind !== 'move' && ids.has(a.sid) && inPeriod(a)).sort((x, y) => y.at - x.at)
-  const adjLog: (string | number)[][] = [['Recorded at', 'Student', 'Roll', 'Batch', 'Applies to', 'Original fee (\u20B9)', 'Adjusted fee (\u20B9)', 'Discount (\u20B9)', 'Discount %', 'Reason', 'Status']]
+  const adjLog: Cell[][] = [['Recorded at', 'Student', 'Roll', 'Batch', 'Applies to', 'Original fee (\u20B9)', 'Adjusted fee (\u20B9)', 'Discount (\u20B9)', 'Discount %', 'Reason', 'Status']]
   adjRows.forEach((a) => {
     const h = owner.get(a.sid)!
     adjLog.push([fmtStamp(a.at), h.s.name, h.s.roll, h.b.name, adjScope(a), R(a.original), R(a.adjusted), R(a.original - a.adjusted), pct(a.original - a.adjusted, a.original), a.reason || '\u2014', a.voidedAt ? 'Removed' : isReplaced(a, state.adjustments) ? 'Replaced' : 'Active'])
   })
-  XLSX.utils.book_append_sheet(wb, sheet(adjLog, [24, 24, 7, 22, 24, 16, 16, 14, 11, 26, 11]), 'Fee adjustments')
+  sheet('Fee adjustments', adjLog, [24, 24, 7, 22, 24, 16, 16, 14, 11, 26, 11])
 
   const chRows = state.charges.filter((c) => ids.has(c.sid) && (period.type === 'year' ? c.mk.startsWith(`${period.year}-`) : period.type === 'month' ? c.mk === period.mk : dateKey(new Date(c.at)) === period.date)).sort((x, y) => y.at - x.at)
-  const chLog: (string | number)[][] = [['Recorded at', 'Student', 'Roll', 'Batch', 'Fee month', 'Charge', 'Amount (\u20B9)', 'Status']]
+  const chLog: Cell[][] = [['Recorded at', 'Student', 'Roll', 'Batch', 'Fee month', 'Charge', 'Amount (\u20B9)', 'Status']]
   chRows.forEach((c) => { const h = owner.get(c.sid)!; chLog.push([fmtStamp(c.at), h.s.name, h.s.roll, h.b.name, c.mk, c.label, R(c.amount), c.voidedAt ? 'Removed' : 'Active']) })
-  XLSX.utils.book_append_sheet(wb, sheet(chLog, [24, 24, 7, 22, 11, 26, 14, 10]), 'Other charges')
+  sheet('Other charges', chLog, [24, 24, 7, 22, 11, 26, 14, 10])
 
-  const dir: (string | number)[][] = [['Batch', 'Roll', 'Student', 'Phone', 'Joined', 'Invoice no. (this month)']]
+  const dir: Cell[][] = [['Batch', 'Roll', 'Student', 'Phone', 'Joined', 'Invoice no. (this month)']]
   bs.forEach((b) => b.students.forEach((s) => dir.push([b.name, s.roll, s.name, s.phone, joinMonth(state, b, s, now), invoiceNo(s, monthKey(now))])))
-  XLSX.utils.book_append_sheet(wb, sheet(dir, [24, 7, 26, 18, 10, 24]), 'Students')
+  sheet('Students', dir, [24, 7, 26, 18, 10, 24])
 
   const tag = period.type === 'year' ? String(period.year) : period.type === 'month' ? period.mk : period.date
   const file = `fee-report-${batchId === 'all' ? 'all-batches' : slug(scopeName)}-${tag}.xlsx`
-  return { XLSX, wb, file, students: bs.reduce((t, b) => t + b.students.length, 0), payments }
+  return { wb, file, students: bs.reduce((t, b) => t + b.students.length, 0), payments }
 }
 
 export async function exportExcel(state: State, who: { name: string }, batchId: string, period: ExportPeriod) {
-  const r = await buildFeeWorkbook(state, who, batchId, period)
-  r.XLSX.writeFile(r.wb, r.file)
+  const { downloadXlsx } = await import('./xlsx')
+  const r = buildFeeWorkbook(state, who, batchId, period)
+  downloadXlsx(r.wb, r.file)
   return { students: r.students, payments: r.payments }
 }
 

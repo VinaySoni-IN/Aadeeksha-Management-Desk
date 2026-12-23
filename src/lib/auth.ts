@@ -5,6 +5,7 @@ import { clearLocalSnapshots } from './emergencyStore'
 import { canonicalEmail, checkEmail } from './email'
 import { cloudMessage, sb } from './cloud'
 import { purgeMyNoteFiles } from './studentHub'
+import { publicAppUrl } from './site'
 
 export interface Teacher { id: string; name: string; email: string }
 
@@ -161,8 +162,8 @@ export async function deleteAccount(teacherId: string): Promise<void> {
 export async function requestPasswordReset(email: string): Promise<void> {
   const chk = checkEmail(email)
   if (!chk.ok) throw new Error(chk.reason)
-  const redirectTo = typeof location === 'undefined' ? undefined : `${location.origin}${location.pathname}`
-  const { error } = await sb().auth.resetPasswordForEmail(chk.email, { redirectTo })
+  // Handled by recovery.ts when the link comes back. The address must be on the auth server's allow list.
+  const { error } = await sb().auth.resetPasswordForEmail(chk.email, { redirectTo: publicAppUrl() })
   if (error) throw new Error(cloudMessage(error))
 }
 

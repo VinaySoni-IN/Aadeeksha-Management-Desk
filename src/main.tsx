@@ -3,9 +3,12 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 import { captureLaunch } from './lib/launch'
+import { captureRecovery } from './lib/recovery'
 
 // Before the first render: remember a home-screen shortcut, a protocol link or an opened .json backup.
 captureLaunch()
+// And take the one-time tokens of a password-reset link out of the address bar.
+captureRecovery()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

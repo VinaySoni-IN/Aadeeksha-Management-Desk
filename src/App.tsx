@@ -6,6 +6,7 @@ import BottomNav from './components/BottomNav'
 import type { Page } from './components/BottomNav'
 import FeesPage from './components/FeesPage'
 import AuthScreen from './components/AuthScreen'
+import NewPassword from './components/NewPassword'
 import { BatchForm, StudentForm } from './components/ManageSheets'
 import type { BatchTarget, StudentTarget } from './components/ManageSheets'
 import { cachedTeacher, clearTeacherCache, deleteAccount, dataKeyFor, renameTeacher, restoreSession, signOut } from './lib/auth'
@@ -25,6 +26,7 @@ import { PRESENT_TEMPLATES, fill, waLink } from './lib/wa'
 import { RatesContext } from './lib/ratesContext'
 import { attendanceRates, NO_RATE } from './lib/attendance'
 import { readLaunchAction } from './lib/launch'
+import { LINK_EXPIRED, recoveryFailed, recoveryPending } from './lib/recovery'
 import { useEverTrue } from './lib/useEverTrue'
 
 // Heavy, rarely-used sheets load on demand (and are pre-loaded quietly once the app is idle), so the first screen is fast.
@@ -726,6 +728,7 @@ export default function App() {
   const [teacher, setTeacher] = useState<Teacher | null>(cached)
   const [phase, setPhase] = useState<Phase>(cached ? 'ready' : 'boot')
   const [note, setNote] = useState('')
+  const [recovering, setRecovering] = useState(recoveryPending)
 
   useEffect(() => {
     let alive = true
@@ -735,7 +738,7 @@ export default function App() {
       if (!t) {
         clearTeacherCache()
         setTeacher(null)
-        setNote('Your session ended. Sign in again. Data on this device is kept.')
+        setNote(recoveryFailed() ? LINK_EXPIRED : 'Your session ended. Sign in again. Data on this device is kept.')
         setPhase('auth')
         return
       }
@@ -752,7 +755,22 @@ export default function App() {
     setPhase('ready')
   }
 
+  const leaveRecovery = (signedOut: boolean, text: string) => {
+    if (signedOut) { setTeacher(null); setNote(text); setPhase('auth') }
+    setRecovering(false)
+  }
+
   if (phase === 'boot') return <Shell><BootGate /></Shell>
+  if (recovering) {
+    return (
+      <Shell>
+        <NewPassword
+          onDone={() => leaveRecovery(true, 'Password changed. Sign in with your new password.')}
+          onCancel={(signedOut) => leaveRecovery(signedOut, 'Your password was not changed.')}
+        />
+      </Shell>
+    )
+  }
   if (!teacher || phase === 'auth') return <Shell><AuthScreen onAuth={onAuth} note={note} /></Shell>
   return (
     <Shell>

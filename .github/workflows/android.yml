@@ -145,5 +145,5 @@ jobs:
           gh release view latest >/dev/null 2>&1 || gh release create latest \
             --title "Latest build" \
             --prerelease \
-            --notes "The most recent APK built from \`main\`. Install it on the phone, or use the browser version at https://aadeeksha-management-desk-code-with-vinay1.vercel.app/."
+            --notes "The most recent APK built from \`main\`. Install it on the phone, or use the browser version at https://aadeeksha-management-desk.vercel.app/."
           gh release upload latest "out/Aadeeksha.apk" --clobber

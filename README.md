@@ -15,7 +15,7 @@ source is not licensed for copying, redistribution or reuse — see [LICENSE](LI
 [![CI](https://github.com/VinaySoni-IN/Aadeeksha-Management-Desk/actions/workflows/ci.yml/badge.svg)](https://github.com/VinaySoni-IN/Aadeeksha-Management-Desk/actions/workflows/ci.yml)
 [![Installable PWA](https://img.shields.io/badge/PWA-installable-e8b84a.svg)](public/manifest.webmanifest)
 [![Licence: proprietary](https://img.shields.io/badge/licence-proprietary-0f2a55.svg)](LICENSE)
-<div><a href="https://aadeeksha-management-desk-code-with-vinay1.vercel.app/"><img src="docs/apps/open-app.png" alt="Open Aadeeksha" height="53"></a></div>
+<div><a href="https://aadeeksha-management-desk.vercel.app/"><img src="docs/apps/open-app.png" alt="Open Aadeeksha" height="53"></a></div>
 
 ## Two apps, one class
 
@@ -26,7 +26,7 @@ read-only **Students-Hub**. Separate installs, the same Aadeeksha icon, and one 
 
 | <img src="docs/apps/teacher-app-icon.png" width="24" alt="Aadeeksha teacher app icon"> **Aadeeksha** (teacher) | <img src="docs/apps/student-hub-icon.png" width="24" alt="Aadeeksha Students-Hub icon"> **Students-Hub** |
 | --- | --- |
-| The teacher's app: batches, swipe attendance, fees, receipts, invoices, reports, Hub links and note uploads. Installed from [the app](https://aadeeksha-management-desk-code-with-vinay1.vercel.app/) | The student's portal: today's class with a countdown, the upcoming class, and the notes shared for that one batch. Installed from a personal magic link — [see it live](https://aadeeksha-management-desk-code-with-vinay1.vercel.app/students-hub/) |
+| The teacher's app: batches, swipe attendance, fees, receipts, invoices, reports, Hub links and note uploads. Installed from [the app](https://aadeeksha-management-desk.vercel.app/) | The student's portal: today's class with a countdown, the upcoming class, and the notes shared for that one batch. Installed from a personal magic link — [see it live](https://aadeeksha-management-desk.vercel.app/students-hub/) |
 
 ```mermaid
 flowchart LR
@@ -78,8 +78,8 @@ android/             Capacitor shell that packages the same dist/ build as an AP
 
 | Piece | Where | Notes |
 | --- | --- | --- |
-| Teacher app | <https://aadeeksha-management-desk-code-with-vinay1.vercel.app/> | Vercel project `aadeeksha-management-desk` (team *Code With Vinay*), framework `vite`, `npm ci` + `npm run build` → `dist/`, headers/rewrites from `vercel.json`; every push to `main` is production |
-| Students-Hub | <https://aadeeksha-management-desk-code-with-vinay1.vercel.app/students-hub/> | Copied into both `dist/students-hub/` and the legacy `dist/student-hub/` by `vite.config.ts`; its own CSP in `vercel.json` |
+| Teacher app | <https://aadeeksha-management-desk.vercel.app/> | Vercel project `aadeeksha-management-desk` (team *Code With Vinay*), framework `vite`, `npm ci` + `npm run build` → `dist/`, headers/rewrites from `vercel.json`; every push to `main` is production |
+| Students-Hub | <https://aadeeksha-management-desk.vercel.app/students-hub/> | Copied into both `dist/students-hub/` and the legacy `dist/student-hub/` by `vite.config.ts`; its own CSP in `vercel.json` |
 | Database + Auth + Storage | Supabase project `aadeeksha-management-desk` (`yzbheoweheumtovnnmju`, `ap-south-1`) | Schema = every file in `supabase/migrations/` applied in order; `student_notes` storage bucket is private with a MIME allowlist |
 | Compatibility | `/student-hub/` remains active for existing magic links, notes, installed apps and scoped notifications; no forced redirect | The approved launcher icon is locked in [`docs/icon-lock.md`](docs/icon-lock.md) |
 | Web Push fan-out | Edge function `notify-students` on the same project | Own VAPID key pair (public half in `student-hub/config.json`, private half + subject as function secrets) |
@@ -124,7 +124,7 @@ Supabase, and **no demo login is published here** — creating an account takes 
   `src/lib/accounts.ts`, `src/lib/payments.ts`).
 - **Reminders & messages** — templated WhatsApp messages for presence, absence and fee reminders,
   opened through `wa.me` links (`src/lib/wa.ts`).
-- **Reports** — printable invoices/statements and `.xlsx` export via SheetJS (`src/lib/report.ts`).
+- **Reports** — printable invoices/statements and `.xlsx` export (`src/lib/report.ts`, written by `src/lib/xlsx.ts`).
 - **Manual cloud Backup & Restore** — the cloud button beside `+` opens exactly two actions:
   *Upload Backup (Sync to Cloud)* and *Download &amp; Overwrite (Restore Data)*. Upload replaces the
   cloud copy with this device's snapshot and verifies it; restore asks for confirmation before replacing
@@ -173,9 +173,9 @@ bar, and it opens with no connection at all.
 | Platform | How |
 | --- | --- |
 | **Android — APK** | **[Download `Aadeeksha.apk`](https://github.com/VinaySoni-IN/Aadeeksha-Management-Desk/releases/latest)** — about 9 MB, Android 6.0+ · build notes in [`docs/android.md`](docs/android.md) |
-| **Android (Chrome / Edge / Samsung Internet)** | Open [the app](https://aadeeksha-management-desk-code-with-vinay1.vercel.app/) → ⋮ → **Install app** / **Add to Home screen** |
-| **iPhone / iPad (Safari)** | Open [the app](https://aadeeksha-management-desk-code-with-vinay1.vercel.app/) → **Share** → **Add to Home Screen** |
-| **Desktop (Chrome / Edge)** | Open [the app](https://aadeeksha-management-desk-code-with-vinay1.vercel.app/) → install icon in the address bar → **Install** |
+| **Android (Chrome / Edge / Samsung Internet)** | Open [the app](https://aadeeksha-management-desk.vercel.app/) → ⋮ → **Install app** / **Add to Home screen** |
+| **iPhone / iPad (Safari)** | Open [the app](https://aadeeksha-management-desk.vercel.app/) → **Share** → **Add to Home Screen** |
+| **Desktop (Chrome / Edge)** | Open [the app](https://aadeeksha-management-desk.vercel.app/) → install icon in the address bar → **Install** |
 | **Students-Hub** | A student installs their own portal from the personal link their teacher sends — [how the links work](docs/apps.md) |
 
 What is in place behind those five rows:
@@ -252,8 +252,9 @@ works except accounts, cloud backup and the Students-Hub — those say so plainl
 - Money is handled in **paise** (integers) everywhere; `src/lib/money.ts` formats to ₹.
 - Storage keys are prefixed `coachdesk:` — accounts, session, and one data blob per teacher. The prefix
   is an internal identifier and deliberately unchanged, so existing installs keep their data.
-- `xlsx` is installed from the npm registry (`^0.18.5`) rather than the SheetJS CDN tarball so
-  `npm ci` works in environments that can't reach `cdn.sheetjs.com`.
+- Links meant for other people (magic links, note links, password-reset emails) always use the public
+  address in `src/lib/site.ts`. If the domain changes, update it there **and** in Supabase under
+  Authentication → URL Configuration (Site URL and Redirect URLs).
 - All asset URLs are relative (`base: './'`) and the service worker caches with relative paths, so the
   build works from a domain root *or* a sub-path without changes. The Student Portal uses only relative
   paths too, and the service worker deliberately leaves both `/students-hub/` and the legacy `/student-hub/` to the network.

@@ -62,8 +62,8 @@ describe('Default centre name (DC)', () => {
   })
   it('DC-03 invoices and Excel exports fall back to the new name when no centre is set', async () => {
     const s = makeState({ centre: '' })
-    const { wb, XLSX } = await buildFeeWorkbook(s, { name: 'T' }, 'neet', { type: 'month', mk: '2026-11' })
-    expect(XLSX.utils.sheet_to_json<string[]>(wb.Sheets['Summary'], { header: 1 })[0][0]).toBe('Aadeeksha Coaching Classes')
+    const { wb } = buildFeeWorkbook(s, { name: 'T' }, 'neet', { type: 'month', mk: '2026-11' })
+    expect(wb.find((x) => x.name === 'Summary')!.rows[0][0]).toBe('Aadeeksha Coaching Classes')
   })
 })
 
