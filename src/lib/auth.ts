@@ -67,11 +67,14 @@ export async function restoreSession(): Promise<Teacher | null> {
   }
 }
 
+/** New passwords only: an older, shorter password still signs in. Matches the limit set on the auth server. */
+export const MIN_PASSWORD = 8
+
 export async function signUp(name: string, email: string, password: string): Promise<Teacher> {
   if (!name.trim()) throw new Error('Enter your name.')
   const chk = checkEmail(email)
   if (!chk.ok) throw new Error(chk.reason)
-  if (password.length < 6) throw new Error('Password must be at least 6 characters.')
+  if (password.length < MIN_PASSWORD) throw new Error(`Password must be at least ${MIN_PASSWORD} characters.`)
   // One mailbox = one account: Gmail ignores dots and +suffixes, so those aliases must not create a second account.
   try {
     const { data: taken } = await sb().rpc('email_taken', { p_canonical: canonicalEmail(chk.email) })
@@ -92,7 +95,7 @@ export async function signUp(name: string, email: string, password: string): Pro
   const teacher = asTeacher(user.id, user.email, name.trim())
   // The database trigger already created the row; this only makes sure the display name matches what was typed.
   try {
-    await sb().from('profiles').upsert({ id: teacher.id, name: teacher.name, email: teacher.email, email_canonical: canonicalEmail(teacher.email) })
+    await sb().from('profiles').upsert({ id: teacher.id, name: teacher.name, email: teacher.email })
   } catch { /* not fatal: the account works, the name can be saved from Settings */ }
   cacheTeacher(teacher)
   return teacher
@@ -118,14 +121,14 @@ export async function signOut(): Promise<void> {
 }
 
 export async function changePassword(current: string, next: string): Promise<void> {
-  if (next.length < 6) throw new Error('New password must be at least 6 characters.')
+  if (next.length < MIN_PASSWORD) throw new Error(`New password must be at least ${MIN_PASSWORD} characters.`)
   const { data } = await sb().auth.getSession()
   const email = data.session?.user.email
   if (!email) throw new Error('Sign in again to change your password.')
   // Prove the current password before changing it.
   const again = await sb().auth.signInWithPassword({ email, password: current })
   if (again.error) throw new Error('Current password is incorrect.')
-  const { error } = await sb().auth.updateUser({ password: next })
+  const { error } = await sb().auth.updateUser({ password: next, current_password: current })
   if (error) throw new Error(cloudMessage(error))
 }
 

@@ -8,6 +8,9 @@ Live checks were run against the production Supabase project (`urbywuwtcjarwmjsf
 editor's `set local role anon` + `request.headers`, which is exactly what PostgREST does for an
 anonymous storage read.
 
+> The table below is the first pass. **"Second pass — 23 December 2026"** further down corrects items 1,
+> 4, 6, 10, 16 and 17: the push-alert, scheduled-alert and account-deletion code had changed since.
+
 ## Summary
 
 | # | Item | Verdict |
@@ -210,6 +213,39 @@ patch.
    roster. Documented product behaviour; the cloud copy is RLS-protected.
 5. **No CAPTCHA on sign-up.** Bot sign-ups cost nothing but database rows, since every row is
    scoped to its owner.
+
+## Second pass — 23 December 2026
+
+Checked against the live project (`yzbheoweheumtovnnmju`; the ref at the top of this file is the older,
+now paused one). Database fixes are in `20261223080000_security_hardening_2.sql`.
+The migration and the updated `notify-students` function are deployed there, and the project was then
+reset to an empty database with `supabase/reset_before_publish.sql`.
+
+| Severity | Finding | Fix |
+|---|---|---|
+| High | **Account deletion never worked.** `delete_me` deleted from `storage.objects`, which Supabase refuses (42501), and from a dropped table. The app had already removed the note files, while every row stayed. | Function rewritten without either; checked that no row is left and other teachers are untouched |
+| Medium | **SSRF in push alerts.** `save_push_subscription` stored any `https://` URL and `notify-students` posted to it. Anyone can sign up, so anyone could aim the server at a host. | Push-service allowlist in the database and again in the function; no redirects; 10 s timeout |
+| Medium | **Sign-up lock-out.** `profiles.email_canonical` was client-written and unique, so a user could claim another person's address. The one-mailbox rule was also only enforced in the browser. | Trigger takes both email columns from `auth.users` |
+| Medium | **Magic links never expired** while unopened. | 7-day `expires_at`, checked on redeem, re-copy and roster sync |
+| Medium | **Activity log forgery and flooding.** Any id and title were accepted, and a random id skipped the dedupe. | The id must be in the student's own batch; title read from the database; paused students refused |
+| Low | A push endpoint could be reassigned by anyone who knew it. | The browser's own keys must match |
+| Low | Unlimited teacher-triggered pushes; database wording in error responses. | 30 per 10 minutes and 3 per item, counted in a private table; generic message |
+| Low | `authenticated` held TRUNCATE on `profiles` and `sync_log`; reporting views granted to `anon`; new tables open by default. | Revoked; default privileges closed |
+| Low | New passwords needed only 6 characters. | 8 in the app; **the server setting still has to be raised in the dashboard** |
+| Low | The Android build held a write token while running dependency code. | Read-only build job, separate publish job |
+
+Not changed, with the reason:
+
+- `xlsx` has a high advisory and no npm fix. Both issues need a hostile file to be *parsed*; the app only
+  writes workbooks (`src/lib/report.ts`), so they are not reachable. Never use it to import a file.
+- `vitest`/`tinypool` advisories are development-only and need a major upgrade.
+- Email confirmation is off, so an address can still be registered by someone who does not own it.
+  Turning it on needs a real SMTP sender first.
+- Vercel previews use the production database. Safe as far as RLS goes, but test data lands in real tables.
+
+Dashboard settings that no migration can change (Authentication → Sign In / Providers → Email, and
+Attack Protection): minimum password length 8, leaked-password protection (paid plans), CAPTCHA on
+sign-up (needs a widget in the app first).
 
 ## How to re-run
 

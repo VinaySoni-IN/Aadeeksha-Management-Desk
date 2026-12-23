@@ -751,7 +751,15 @@ describe('Student Portal and RLS (SP)', () => {
     expect((stranger.data as { error?: string }).error).toBeTruthy()
 
     // Activity: the first open is recorded, the second inside five minutes folds into it.
+    // The id must be something in the student's own batch, and the teacher reads the saved title.
     const noteId = '11111111-1111-1111-1111-111111111111'
+    const classId = '22222222-2222-2222-2222-222222222222'
+    seedFakeStudentNote('t1', { id: noteId, title: 'Algebra basics', batch_name: 'NEET Biology' })
+    seedFakeMeeting('t1', { id: classId, meeting_title: 'Live Class Session', batch_name: 'NEET Biology' })
+    const forged = await sb().rpc('log_student_activity', {
+      p_device_token: payload.device_token, p_type: 'note_opened', p_ref_id: '99999999-9999-9999-9999-999999999999', p_ref_title: 'Anything',
+    })
+    expect((forged.data as { error?: string }).error).toBeTruthy()
     const once = await sb().rpc('log_student_activity', {
       p_device_token: payload.device_token, p_type: 'note_opened', p_ref_id: noteId, p_ref_title: 'Algebra basics',
     })
@@ -759,7 +767,7 @@ describe('Student Portal and RLS (SP)', () => {
       p_device_token: payload.device_token, p_type: 'note_opened', p_ref_id: noteId, p_ref_title: 'Algebra basics',
     })
     const joined = await sb().rpc('log_student_activity', {
-      p_device_token: payload.device_token, p_type: 'class_attended', p_ref_id: null, p_ref_title: 'Live Class Session',
+      p_device_token: payload.device_token, p_type: 'class_attended', p_ref_id: classId, p_ref_title: 'Forged title',
     })
     expect((once.data as { duplicate: boolean }).duplicate).toBe(false)
     expect((again.data as { duplicate: boolean }).duplicate).toBe(true)

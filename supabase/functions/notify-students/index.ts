@@ -31,6 +31,12 @@ const cors = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
 
+/** Database wording names tables and columns: it belongs in the logs, not in the response. */
+const lookupFailed = (detail: string) => {
+  console.error('lookup failed', detail)
+  return json({ error: 'lookup-failed', message: 'Could not send alerts right now. Try again.' }, 500)
+}
+
 /* ---------------------------------------------------------------- base64url helpers */
 
 function b64uToBytes(value: string): Uint8Array<ArrayBuffer> {
@@ -155,11 +161,33 @@ type Sub = {
 
 type PushBody = { title: string; body: string; url: string; tag: string }
 
+/**
+ * Endpoints come from a phone, so they are untrusted: posting to any https URL would let a stranger aim
+ * this server at a host of their choosing. Same list as public.push_endpoint_allowed() in the database.
+ */
+const PUSH_HOSTS = ['fcm.googleapis.com', 'android.googleapis.com', 'jmt17.google.com']
+const PUSH_HOST_SUFFIXES = ['push.services.mozilla.com', 'push.apple.com', 'notify.windows.com']
+const PUSH_TIMEOUT_MS = 10_000
+
+function isPushEndpoint(endpoint: string): boolean {
+  try {
+    const url = new URL(endpoint)
+    if (url.protocol !== 'https:' || url.port || url.username || url.password) return false
+    const host = url.hostname
+    return PUSH_HOSTS.includes(host) || PUSH_HOST_SUFFIXES.some((suffix) => host === suffix || host.endsWith('.' + suffix))
+  } catch {
+    return false
+  }
+}
+
 async function sendOne(sub: Sub, body: PushBody, key: CryptoKey, subject: string, publicKey: string, ttl: number) {
   const payload = enc.encode(JSON.stringify(body))
   const encrypted = await encryptPayload(payload, sub.p256dh, sub.auth)
   const response = await fetch(sub.endpoint, {
     method: 'POST',
+    // A push service never redirects; following one would step around the host list above.
+    redirect: 'manual',
+    signal: AbortSignal.timeout(PUSH_TIMEOUT_MS),
     headers: {
       'Content-Type': 'application/octet-stream',
       'Content-Encoding': 'aes128gcm',
@@ -190,7 +218,7 @@ async function announce(admin: Admin, teacherIdFromAuth: string, kind: Announcem
       .select('id, teacher_id, batch_name, meeting_title, topic, teacher_name, scheduled_start, expires_at, status')
       .eq('id', id)
       .maybeSingle()
-    if (error) return json({ error: 'lookup-failed', message: error.message }, 500)
+    if (error) return lookupFailed(error.message)
     if (!meeting) return json({ error: 'not-found' }, 404)
     if (meeting.teacher_id !== teacherIdFromAuth) return json({ error: 'not-your-class' }, 403)
 
@@ -236,7 +264,7 @@ async function announce(admin: Admin, teacherIdFromAuth: string, kind: Announcem
       .select('id, teacher_id, batch_name, title, subject, kind')
       .eq('id', id)
       .maybeSingle()
-    if (error) return json({ error: 'lookup-failed', message: error.message }, 500)
+    if (error) return lookupFailed(error.message)
     if (!note) return json({ error: 'not-found' }, 404)
     if (note.teacher_id !== teacherIdFromAuth) return json({ error: 'not-your-note' }, 403)
 
@@ -256,7 +284,7 @@ async function announce(admin: Admin, teacherIdFromAuth: string, kind: Announcem
     .select('id, endpoint, p256dh, auth, device_token, student_id')
     .eq('teacher_id', teacherId)
     .eq('batch_name', batch)
-  if (subError) return json({ error: 'lookup-failed', message: subError.message }, 500)
+  if (subError) return lookupFailed(subError.message)
 
   if (!subs || subs.length === 0) {
     return json({ ok: true, sent: 0, failed: 0, pruned: 0, students: 0, message: 'No student has alerts on for this batch yet.' })
@@ -291,7 +319,8 @@ async function announce(admin: Admin, teacherIdFromAuth: string, kind: Announcem
       student.is_activated &&
       student.access_status === 'active' &&
       student.batch_name === batch &&
-      student.device_token === sub.device_token
+      student.device_token === sub.device_token &&
+      isPushEndpoint(sub.endpoint)
 
     if (!stillValid) {
       await admin.from('student_push_subs').delete().eq('id', sub.id)
@@ -311,7 +340,8 @@ async function announce(admin: Admin, teacherIdFromAuth: string, kind: Announcem
         pruned += 1
       } else {
         failed += 1
-        console.error('push failed', response.status, await response.text().catch(() => ''))
+        console.error('push failed', response.status)
+        await response.body?.cancel().catch(() => undefined)
       }
     } catch (error) {
       failed += 1
@@ -374,6 +404,11 @@ Deno.serve(async (req: Request) => {
   if (userError || !userData?.user) return json({ error: 'not-signed-in', message: 'Sign in again to send alerts.' }, 401)
   const kind = body.kind === 'note' || body.kind === 'live' || body.kind === 'scheduled' ? body.kind : ''
   const id = typeof body.id === 'string' ? body.id : ''
-  if (!kind || !id) return json({ error: 'bad-request', message: 'kind and id are required.' }, 400)
+  if (!kind || !id || id.length > 64) return json({ error: 'bad-request', message: 'kind and id are required.' }, 400)
+  // Counted in the database, where no client can reset it. If the counter itself fails the alert still
+  // goes out: a missed class matters more than an uncounted push to the teacher's own students.
+  const { data: allowed, error: throttleError } = await admin.rpc('claim_push_announcement', { p_teacher_id: userData.user.id, p_reference_id: `${kind}:${id}` })
+  if (throttleError) console.error('push throttle unavailable', throttleError.message)
+  else if (allowed === false) return json({ error: 'too-many-alerts', message: 'Too many alerts in a short time. Wait a few minutes and try again.' }, 429)
   return announce(admin, userData.user.id, kind, id, publicKey, privateKey, subject, typeof body.timeZone === 'string' ? body.timeZone.slice(0, 80) : '')
 })

@@ -181,4 +181,75 @@ describe('Security checklist that the code can enforce (SEC)', () => {
       expect(text.toLowerCase(), file).not.toContain('coachingsathi.app')
     }
   })
+
+  const HARDENING = 'supabase/migrations/20261223080000_security_hardening_2.sql'
+
+  it('SEC-13 a push endpoint must be a browser push service, in the database and in the function', () => {
+    const sql = read(HARDENING)
+    expect(sql).toContain('if not public.push_endpoint_allowed(p_endpoint) then')
+    const fn = read('supabase/functions/notify-students/index.ts')
+    for (const host of ['fcm.googleapis.com', 'push.services.mozilla.com', 'push.apple.com', 'notify.windows.com']) {
+      expect(sql).toContain(host.replace(/\./g, '\\.'))
+      expect(fn).toContain(`'${host}'`)
+    }
+    expect(fn).toContain("redirect: 'manual'")
+    expect(fn).toContain('AbortSignal.timeout(PUSH_TIMEOUT_MS)')
+    // Knowing an endpoint is not enough to take it over: the browser's own keys have to match.
+    expect(sql).toMatch(/where t\.student_id = excluded\.student_id\s+or \(t\.p256dh = excluded\.p256dh and t\.auth = excluded\.auth\)/)
+  })
+
+  it('SEC-14 deleting an account never touches storage tables or a dropped table, which would abort it', () => {
+    const sql = read(HARDENING)
+    const body = sql.slice(sql.indexOf('function public.delete_me()'), sql.indexOf('revoke all on function public.delete_me()'))
+    expect(body).not.toContain('storage.objects')
+    expect(body).not.toContain('student_hub_students')
+    for (const table of ['students', 'student_notes', 'live_meetings', 'folders', 'emergency_snapshots', 'cloud_backups', 'profiles']) {
+      expect(body).toContain(`delete from public.${table} `)
+    }
+    expect(body).toContain('delete from auth.users where id = who')
+    // A later migration must not bring the broken version back.
+    const newest = readdirSync('supabase/migrations').sort()
+      .filter((name) => read(`supabase/migrations/${name}`).includes('function public.delete_me()')).at(-1)!
+    expect(read(`supabase/migrations/${newest}`)).not.toMatch(/delete from storage\.objects/)
+  })
+
+  it('SEC-15 magic links expire everywhere they are read', () => {
+    const sql = read(HARDENING)
+    expect(sql).toContain("set default now() + interval '7 days'")
+    expect(sql).toContain('and not is_used and expires_at > now()')
+    expect(sql.match(/not l\.is_used and l\.expires_at > now\(\)/g)).toHaveLength(2)
+  })
+
+  it('SEC-16 the server, not the caller, names activity entries and owns the profile email', () => {
+    const sql = read(HARDENING)
+    const log = sql.slice(sql.indexOf('function public.log_student_activity('), sql.indexOf('revoke all on function public.log_student_activity'))
+    expect(log.slice(log.indexOf('begin'))).not.toContain('p_ref_title')
+    expect(sql).toContain('before insert or update on public.profiles')
+    expect(read('src/lib/auth.ts')).not.toContain('email_canonical')
+  })
+
+  it('SEC-17 tables start closed, and client roles never hold TRUNCATE', () => {
+    const sql = read(HARDENING)
+    expect(sql).toContain('alter default privileges in schema public revoke all on tables from anon, authenticated')
+    expect(sql).toContain('revoke all on public.profiles from public, anon, authenticated')
+    expect(sql).toContain('revoke all on public.sync_log from public, anon, authenticated')
+    expect(sql).toContain('revoke all on public.push_announcements from public, anon, authenticated')
+  })
+
+  it('SEC-18 every function this migration adds takes back the default PUBLIC execute', () => {
+    const sql = read(HARDENING)
+    const names = [...sql.matchAll(/create or replace function public\.([a-z_]+)\(/g)].map((match) => match[1])
+    expect(names.length).toBeGreaterThan(8)
+    for (const name of names) {
+      expect(sql, name).toMatch(new RegExp(`revoke all on function public\\.${name}\\([^)]*\\) from public, anon, authenticated`))
+    }
+  })
+
+  it('SEC-19 only the publish job may write to the repository, and it runs no dependency code', () => {
+    const workflow = read('.github/workflows/android.yml')
+    expect(workflow).toMatch(/^permissions:\n {2}contents: read$/m)
+    const publish = workflow.slice(workflow.indexOf('\n  publish:'))
+    expect(publish).toContain('contents: write')
+    expect(publish).not.toMatch(/npm |gradlew/)
+  })
 })

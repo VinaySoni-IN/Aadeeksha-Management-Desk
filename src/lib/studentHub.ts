@@ -671,10 +671,14 @@ export async function deleteStudentNote(note: Pick<StudentNote, 'id' | 'file_pat
 /** Removes every Storage object in this teacher's folder before the account row is wiped. */
 export async function purgeMyNoteFiles(teacherId: string): Promise<void> {
   try {
-    const { data, error } = await sb().storage.from(STUDENT_NOTES_BUCKET).list(teacherId, { limit: 1000 })
-    if (error || !Array.isArray(data) || !data.length) return
-    const paths = data.map((item) => `${teacherId}/${item.name}`)
-    await sb().storage.from(STUDENT_NOTES_BUCKET).remove(paths)
+    // One page is at most 1000 files. The page count is bounded so a refused delete cannot loop for ever.
+    for (let page = 0; page < 20; page += 1) {
+      const { data, error } = await sb().storage.from(STUDENT_NOTES_BUCKET).list(teacherId, { limit: 1000 })
+      if (error || !Array.isArray(data) || !data.length) return
+      const paths = data.map((item) => `${teacherId}/${item.name}`)
+      const removed = await sb().storage.from(STUDENT_NOTES_BUCKET).remove(paths)
+      if (removed.error || data.length < 1000) return
+    }
   } catch {
     // Never block account deletion on storage cleanup; the DB rows are the source of truth.
   }

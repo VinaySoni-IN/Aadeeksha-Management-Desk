@@ -74,29 +74,29 @@ describe('One mailbox = one account (EC)', () => {
     expect(c('a.b@outlook.com')).toBe('a.b@outlook.com'); expect(c('a.b@outlook.com')).not.toBe(c('ab@outlook.com'))
   })
   it('EC-02 sign-up refuses a second account for the same Gmail mailbox, but allows a different mailbox', async () => {
-    await signUp('Priya', 'priya.sharma@gmail.com', 'secret1', '{}')
-    await expect(signUp('Priya 2', 'priyasharma+x@gmail.com', 'secret1', '{}')).rejects.toThrow(/already exists/)
-    await expect(signUp('Priya 3', 'PRIYA.SHARMA@googlemail.com', 'secret1', '{}')).rejects.toThrow(/already exists/)
-    await expect(signUp('Ravi', 'ravi@gmail.com', 'secret1', '{}')).resolves.toBeTruthy()
+    await signUp('Priya', 'priya.sharma@gmail.com', 'secret12', '{}')
+    await expect(signUp('Priya 2', 'priyasharma+x@gmail.com', 'secret12', '{}')).rejects.toThrow(/already exists/)
+    await expect(signUp('Priya 3', 'PRIYA.SHARMA@googlemail.com', 'secret12', '{}')).rejects.toThrow(/already exists/)
+    await expect(signUp('Ravi', 'ravi@gmail.com', 'secret12', '{}')).resolves.toBeTruthy()
   })
 })
 
 describe('Sign-up and sign-in enforcement (EA)', () => {
   it('EA-01 signUp throws the exact reason and creates nothing for bad / temporary / placeholder / typo emails', async () => {
     for (const [e, re] of [['x@mailinator.com', /Temporary/], ['x@example.com', /real email/], ['x@gmial.com', /Did you mean x@gmail.com/], ['nope', /valid email/], ['', /Enter your email/]] as const) {
-      await expect(signUp('T', e, 'secret1', '{}'), e).rejects.toThrow(re)
+      await expect(signUp('T', e, 'secret12', '{}'), e).rejects.toThrow(re)
     }
     expect(cachedTeacher()).toBeNull()
   })
   it('EA-02 the email is stored trimmed and lower-case', async () => {
-    const t = await signUp('T', '  Teacher@Gmail.COM ', 'secret1', '{}')
+    const t = await signUp('T', '  Teacher@Gmail.COM ', 'secret12', '{}')
     expect(t.email).toBe('teacher@gmail.com')
-    await expect(signIn('TEACHER@gmail.com ', 'secret1')).resolves.toBeTruthy()
+    await expect(signIn('TEACHER@gmail.com ', 'secret12')).resolves.toBeTruthy()
   })
   it('EA-03 existing accounts are never locked out: an older account on a now-rejected domain can still sign in', async () => {
-    seedFakeUser('old@example.com', 'secret1', 'Old Teacher')
+    seedFakeUser('old@example.com', 'secret12', 'Old Teacher')
     await expect(signIn('old@example.com', 'whatever')).rejects.toThrow(/incorrect/)   // fails only on the password, not on the email rules
-    await expect(signIn('old@example.com', 'secret1')).resolves.toMatchObject({ email: 'old@example.com' })
+    await expect(signIn('old@example.com', 'secret12')).resolves.toMatchObject({ email: 'old@example.com' })
     expect(bad('old@example.com')).not.toBeNull()                                       // ...even though new sign-ups with it are refused
   })
 })
@@ -112,7 +112,7 @@ describe('Sign-up screen (UI)', () => {
     expect(screen.getByRole('alert').textContent).toMatch(/Temporary \/ disposable/)
     expect(screen.getByLabelText('Email').getAttribute('aria-invalid')).toBe('true')
     fireEvent.change(screen.getByLabelText('Your name'), { target: { value: 'Riya' } })
-    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret1' } })
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret12' } })
     fireEvent.click(screen.getByRole('button', { name: /Create account/ }))
     await waitFor(() => expect(screen.getAllByRole('alert').length).toBeGreaterThan(0))
     expect(cachedTeacher()).toBeNull()
@@ -126,7 +126,7 @@ describe('Sign-up screen (UI)', () => {
     fill('riya@gmail.com')
     expect(screen.queryByRole('alert')).toBeNull()
     fireEvent.change(screen.getByLabelText('Your name'), { target: { value: 'Riya' } })
-    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret1' } })
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret12' } })
     fireEvent.click(screen.getByRole('button', { name: /Create account/ }))
     await waitFor(() => expect(onAuth).toHaveBeenCalled())
     expect(cachedTeacher()?.email).toBe('riya@gmail.com')

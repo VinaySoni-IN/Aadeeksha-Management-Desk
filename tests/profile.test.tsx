@@ -231,20 +231,20 @@ describe('Cached ledger equals a fresh calculation (CA)', () => {
 
 describe('Staying signed in (AU) — cloud session', () => {
   it('AU-01 a sign-in survives a reload: the session and the teacher are restored from the server', async () => {
-    const t = await signUp('Priya', 'priya.sharma@gmail.com', 'secret1', '{}')
+    const t = await signUp('Priya', 'priya.sharma@gmail.com', 'secret12', '{}')
     expect(t.email).toBe('priya.sharma@gmail.com')
     // "reload": a fresh restoreSession() finds the persisted session and the profile row
     await expect(restoreSession()).resolves.toMatchObject({ id: t.id, email: 'priya.sharma@gmail.com' })
     expect(cachedTeacher()?.id).toBe(t.id)
   })
   it('AU-02 the cached teacher opens the app instantly, without waiting for the network', async () => {
-    const t = await signUp('Priya', 'priya.sharma@gmail.com', 'secret1', '{}')
+    const t = await signUp('Priya', 'priya.sharma@gmail.com', 'secret12', '{}')
     expect(cachedTeacher()).toMatchObject({ id: t.id, email: 'priya.sharma@gmail.com' })
     // even with the server unreachable, the cached identity is still there for the first paint
     expect(cachedTeacher()?.name).toBe('Priya')
   })
   it('AU-03 signing out ends it: no session, no cached teacher', async () => {
-    await signUp('Priya', 'priya.sharma@gmail.com', 'secret1', '{}')
+    await signUp('Priya', 'priya.sharma@gmail.com', 'secret12', '{}')
     await signOut()
     await expect(restoreSession()).resolves.toBeNull()
     expect(cachedTeacher()).toBeNull()
@@ -256,7 +256,7 @@ describe('Staying signed in (AU) — cloud session', () => {
     await expect(restoreSession()).resolves.toBeNull() // ...and dropped when no session exists
   })
   it('AU-05 deleting the account removes the account, its cloud backup, the data and the local copy', async () => {
-    const t = await signUp('Priya', 'priya.sharma@gmail.com', 'secret1', '{}')
+    const t = await signUp('Priya', 'priya.sharma@gmail.com', 'secret12', '{}')
     localStorage.setItem(`coachdesk:data:${t.id}`, JSON.stringify({ v: 3, batches: [] }))
     seedFakeBackup(t.id, { app: 'coaching-sathi', kind: 'manual-cloud-backup' })
     await deleteAccount(t.id)
@@ -264,17 +264,17 @@ describe('Staying signed in (AU) — cloud session', () => {
     expect(fakeBackupFor(t.id)).toBeNull()
     expect(cachedTeacher()).toBeNull()
     await expect(restoreSession()).resolves.toBeNull()
-    await expect(signIn('priya.sharma@gmail.com', 'secret1')).rejects.toThrow(/incorrect/)
+    await expect(signIn('priya.sharma@gmail.com', 'secret12')).rejects.toThrow(/incorrect/)
   })
   it('AU-06 the profile name and password really change in the account', async () => {
-    const t = await signUp('Priya', 'priya.sharma@gmail.com', 'secret1', '{}')
+    const t = await signUp('Priya', 'priya.sharma@gmail.com', 'secret12', '{}')
     const renamed = await renameTeacher('Priya Sharma')
     expect(renamed.name).toBe('Priya Sharma')
     expect(cachedTeacher()?.name).toBe('Priya Sharma')
-    await changePassword('secret1', 'secret2')
+    await changePassword('secret12', 'secret22')
     await signOut()
-    await expect(signIn('priya.sharma@gmail.com', 'secret1')).rejects.toThrow(/incorrect/)
-    await expect(signIn('priya.sharma@gmail.com', 'secret2')).resolves.toMatchObject({ id: t.id })
+    await expect(signIn('priya.sharma@gmail.com', 'secret12')).rejects.toThrow(/incorrect/)
+    await expect(signIn('priya.sharma@gmail.com', 'secret22')).resolves.toMatchObject({ id: t.id })
   })
 })
 
