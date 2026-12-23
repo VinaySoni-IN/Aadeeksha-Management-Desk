@@ -1,4 +1,5 @@
 import type { Batch, State, Student } from '../src/lib/store'
+import type { Sheet } from '../src/lib/xlsx'
 import { DEFAULT_TEMPLATES } from '../src/lib/wa'
 import { STATE_VERSION, rebuild } from '../src/lib/ledger'
 
@@ -25,3 +26,9 @@ let t = 0
 export const tx = (sid: string, mk: string, amountPaise: number, over: Record<string, unknown> = {}) => ({
   id: `p${++t}`, sid, mk, amount: amountPaise, date: `${mk}-05`, at: 1_700_000_000_000 + t * 60_000, no: t, ...over,
 })
+
+/** A report sheet as objects keyed by its header row, blank rows skipped. */
+export function sheetRows<T>(wb: Sheet[], name: string, header = 0): T[] {
+  const [head, ...rest] = wb.find((s) => s.name === name)!.rows.slice(header)
+  return rest.filter((r) => r.length).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i]])) as T)
+}

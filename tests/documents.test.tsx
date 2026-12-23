@@ -7,7 +7,9 @@ import { statement } from '../src/lib/accounts'
 import { buildFeeWorkbook, batchYear, batchMonth, paymentRows, exportStats, periodPayments } from '../src/lib/report'
 import { addPayments, voidReceipt, invoiceNo, receiptNo } from '../src/lib/payments'
 import { addChargeTo } from '../src/lib/payments'
-import { makeState, batch, stu, tx, R, NOW } from './helpers'
+import { makeState, batch, stu, tx, R, NOW, sheetRows } from './helpers'
+import { strFromU8, unzipSync } from 'fflate'
+import { xlsxBytes } from '../src/lib/xlsx'
 import type { State } from '../src/lib/store'
 
 const ok = (r: { ok: boolean; state?: State; reason?: string }) => { if (!r.ok) throw new Error(r.reason); return r.state as State }
@@ -136,8 +138,8 @@ describe('Excel reports (XL)', () => {
   }
   it('XL-01 every row of the monthly ledger sheet obeys the accounting identities', async () => {
     const s = rich()
-    const { wb, XLSX } = await buildFeeWorkbook(s, { name: 'T' }, 'neet', { type: 'month', mk: '2026-11' }, NOW)
-    const rows = XLSX.utils.sheet_to_json<Record<string, number | string>>(wb.Sheets['Fee ledger'])
+    const { wb } = buildFeeWorkbook(s, { name: 'T' }, 'neet', { type: 'month', mk: '2026-11' }, NOW)
+    const rows = sheetRows<Record<string, number | string>>(wb, 'Fee ledger')
     expect(rows).toHaveLength(2)
     for (const r of rows) {
       const prev = r['Previous balance (₹)'] as number, cur = r['Current charges (₹)'] as number, oth = r['Other charges (₹)'] as number, dis = r['Discounts (₹)'] as number
@@ -151,21 +153,21 @@ describe('Excel reports (XL)', () => {
     const s = rich()
     const b = s.batches[0]
     const m = batchMonth(s, b, '2026-11', NOW)
-    const { wb, XLSX } = await buildFeeWorkbook(s, { name: 'T' }, 'neet', { type: 'month', mk: '2026-11' }, NOW)
-    const row = XLSX.utils.sheet_to_json<Record<string, number | string>>(wb.Sheets['Summary'], { range: 6 })[0]
+    const { wb } = buildFeeWorkbook(s, { name: 'T' }, 'neet', { type: 'month', mk: '2026-11' }, NOW)
+    const row = sheetRows<Record<string, number | string>>(wb, 'Summary', 6)[0]
     expect(Math.round((row['Outstanding (₹)'] as number) * 100)).toBe(m.pending)
     expect(Math.round((row['Collected (₹)'] as number) * 100)).toBe(m.collected)
     const y = batchYear(s, b, 2026, NOW)
-    const yb = await buildFeeWorkbook(s, { name: 'T' }, 'neet', { type: 'year', year: 2026 }, NOW)
-    const ysum = yb.XLSX.utils.sheet_to_json<Record<string, number | string>>(yb.wb.Sheets['Summary'], { range: 7 })[0]
+    const yb = buildFeeWorkbook(s, { name: 'T' }, 'neet', { type: 'year', year: 2026 }, NOW)
+    const ysum = sheetRows<Record<string, number | string>>(yb.wb, 'Summary', 7)[0]
     expect(Math.round((ysum['Outstanding (₹)'] as number) * 100)).toBe(y.pending)
     expect(Math.round((ysum['Collected (₹)'] as number) * 100)).toBe(y.collected)
     expect(y.opening + y.expected - y.collected).toBe(y.closing)
   })
   it('XL-03 the Payments sheet lists every entry (also reversed ones, marked) with a unique receipt number', async () => {
     const s = rich()
-    const { wb, XLSX } = await buildFeeWorkbook(s, { name: 'T' }, 'all', { type: 'year', year: 2026 }, NOW)
-    const rows = XLSX.utils.sheet_to_json<Record<string, string | number>>(wb.Sheets['Payments'])
+    const { wb } = buildFeeWorkbook(s, { name: 'T' }, 'all', { type: 'year', year: 2026 }, NOW)
+    const rows = sheetRows<Record<string, string | number>>(wb, 'Payments')
     expect(rows).toHaveLength(3)
     expect(rows.filter((r) => r['Status'] === 'Reversed')).toHaveLength(1)
     expect(new Set(rows.map((r) => r['Receipt no.'])).size).toBe(3)
@@ -185,28 +187,37 @@ describe('Excel reports (XL)', () => {
     const attacks = ['=HYPERLINK("http://evil","x")', "+cmd|' /C calc'!A0", '-2+3', '@SUM(1+1)', '=1+1']
     const students = attacks.map((a, i) => stu(`s${i}`, a, String(i + 1), '2026-11'))
     const s = makeState({ centre: attacks[0], batches: [batch({ name: attacks[1], students })], txns: students.map((x, i) => tx(x.id, '2026-11', R(100), { id: `p${i}`, at: i + 1 })) })
-    const { wb, XLSX } = await buildFeeWorkbook(s, { name: attacks[3] }, 'all', { type: 'month', mk: '2026-11' }, NOW)
-    let checked = 0
-    for (const name of wb.SheetNames) for (const [addr, cell] of Object.entries(wb.Sheets[name])) {
-      if (addr.startsWith('!')) continue
-      const c = cell as { t: string; f?: string; v: unknown }
-      expect(c.f, `${name}!${addr}`).toBeUndefined()
-      if (typeof c.v === 'string' && /^[=+\-@]/.test(c.v)) { expect(c.t).toBe('s'); checked++ }
-    }
-    expect(checked).toBeGreaterThan(5)
-    const back = XLSX.read(XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }), { type: 'buffer' })
-    expect(Object.values(back.Sheets['Fee ledger']).some((c) => (c as { v?: unknown; t?: string; f?: string }).v === attacks[4] && (c as { t: string }).t === 's' && !(c as { f?: string }).f)).toBe(true)
+    const { wb } = buildFeeWorkbook(s, { name: attacks[3] }, 'all', { type: 'month', mk: '2026-11' }, NOW)
+    // Read the finished file back, not the rows that went into it.
+    const files = unzipSync(xlsxBytes(wb))
+    const texts: string[] = []
+    wb.forEach((_, i) => {
+      const doc = new DOMParser().parseFromString(strFromU8(files[`xl/worksheets/sheet${i + 1}.xml`]), 'application/xml')
+      expect(doc.querySelector('parsererror')).toBeNull()
+      expect(doc.getElementsByTagName('f')).toHaveLength(0)
+      for (const c of Array.from(doc.getElementsByTagName('c'))) if (c.getAttribute('t') === 'inlineStr') texts.push(c.textContent ?? '')
+    })
+    for (const attack of attacks) expect(texts, attack).toContain(attack)
   })
   it('XL-06 money cells are exact rupee values with at most 2 decimals (no float noise)', async () => {
     let s = makeState({ batches: [batch({ students: [stu('s1', 'A', '01', '2026-11')] })] })
     s = { ...s, txns: [tx('s1', '2026-11', 33_333, { id: 'x' }), tx('s1', '2026-11', 33_333, { id: 'y' }), tx('s1', '2026-11', 33_334, { id: 'z' })], seq: { ...s.seq, receipt: 99 } }
-    const { wb, XLSX } = await buildFeeWorkbook(s, { name: 'T' }, 'neet', { type: 'month', mk: '2026-11' }, NOW)
-    for (const name of wb.SheetNames) for (const [addr, cell] of Object.entries(wb.Sheets[name])) {
-      if (addr.startsWith('!')) continue
-      const c = cell as { t: string; v: unknown }
-      if (c.t === 'n') expect(Math.abs((c.v as number) * 100 - Math.round((c.v as number) * 100)), `${name}!${addr}`).toBeLessThan(1e-6)
+    const { wb } = buildFeeWorkbook(s, { name: 'T' }, 'neet', { type: 'month', mk: '2026-11' }, NOW)
+    for (const { name, rows } of wb) for (const v of rows.flat()) {
+      if (typeof v === 'number') expect(Math.abs(v * 100 - Math.round(v * 100)), `${name}: ${v}`).toBeLessThan(1e-6)
     }
-    const row = XLSX.utils.sheet_to_json<Record<string, number>>(wb.Sheets['Fee ledger'])[0]
+    const row = sheetRows<Record<string, number>>(wb, 'Fee ledger')[0]
     expect(row['Payments received (₹)']).toBe(1000)
+  })
+  it('XL-07 the file stays valid with characters XML forbids, wide sheets and names in any script', () => {
+    const odd = 'A\u0000\u000b<b>&"\ud800 आराध्या 😀  end '
+    const files = unzipSync(xlsxBytes([{ name: 'One & two', rows: [Array.from({ length: 28 }, (_, i) => i), [], [odd, NaN, 0, '']], widths: [10] }]))
+    expect(Object.keys(files).sort()).toEqual(['[Content_Types].xml', '_rels/.rels', 'xl/_rels/workbook.xml.rels', 'xl/workbook.xml', 'xl/worksheets/sheet1.xml'])
+    const parse = (path: string) => new DOMParser().parseFromString(strFromU8(files[path]), 'application/xml')
+    for (const path of Object.keys(files)) expect(parse(path).querySelector('parsererror'), path).toBeNull()
+    const cells = Array.from(parse('xl/worksheets/sheet1.xml').getElementsByTagName('c')).map((c) => [c.getAttribute('r'), c.textContent])
+    expect(cells.slice(24, 28)).toEqual([['Y1', '24'], ['Z1', '25'], ['AA1', '26'], ['AB1', '27']])
+    expect(cells.slice(28)).toEqual([['A3', 'A<b>&" आराध्या 😀  end '], ['C3', '0']])
+    expect(parse('xl/workbook.xml').getElementsByTagName('sheet')[0].getAttribute('name')).toBe('One & two')
   })
 })

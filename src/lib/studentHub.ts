@@ -5,6 +5,7 @@
 import { sb } from './cloud'
 import { cleanBody, cleanLine, safeHttpUrl } from './sanitize'
 import { formatClock, readClock } from './clock'
+import { publicAppUrl } from './site'
 
 export { cleanBody, cleanLine, safeHttpUrl } from './sanitize'
 
@@ -185,10 +186,9 @@ export interface NewStudentNote {
   folderName: string
 }
 
-/** Resolves against the current page, so it works at a domain root or under /<repo>/ on GitHub Pages. */
+/** Always an address a student can open, whichever address or app the teacher is using. */
 export function studentHubUrl(): string {
-  if (typeof location === 'undefined') return STUDENT_HUB_PATH
-  return new URL(STUDENT_HUB_PATH, location.href).href
+  return new URL(STUDENT_HUB_PATH, publicAppUrl()).href
 }
 
 export function formatBytes(bytes: number | null): string {

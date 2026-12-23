@@ -7,7 +7,7 @@ import { statement } from '../src/lib/accounts'
 import { addPayments, checkIntegrity, mergeStates } from '../src/lib/payments'
 import { byPaidOrder, rebuild } from '../src/lib/ledger'
 import { buildFeeWorkbook } from '../src/lib/report'
-import { makeState, batch, stu, R } from './helpers'
+import { makeState, batch, stu, R, sheetRows } from './helpers'
 import type { State } from '../src/lib/store'
 
 const ok = (r: { ok: boolean; state?: State; reason?: string }) => { if (!r.ok) throw new Error(r.reason); return r.state as State }
@@ -80,10 +80,10 @@ describe('Back-dated payments (BD)', () => {
   })
   it('BD-08 the Excel Payments sheet lists latest paid date first and the ledger shows the latest paid date', async () => {
     const s = scenario()
-    const { wb, XLSX } = await buildFeeWorkbook(s, { name: 'T' }, 'neet', { type: 'month', mk: '2026-11' }, new Date(2026, 10, 14))
-    const rows = XLSX.utils.sheet_to_json<Record<string, string | number>>(wb.Sheets['Payments'])
+    const { wb } = buildFeeWorkbook(s, { name: 'T' }, 'neet', { type: 'month', mk: '2026-11' }, new Date(2026, 10, 14))
+    const rows = sheetRows<Record<string, string | number>>(wb, 'Payments')
     expect(rows.map((r) => r['Payment date'])).toEqual(['2026-11-14', '2026-11-01'])
-    expect(XLSX.utils.sheet_to_json<Record<string, string>>(wb.Sheets['Fee ledger'])[0]['Last payment date']).toBe('2026-11-14')
+    expect(sheetRows<Record<string, string>>(wb, 'Fee ledger')[0]['Last payment date']).toBe('2026-11-14')
   })
   it('BD-09 a back-dated payment never changes an earlier month\'s statement or the carried balance', () => {
     let s = makeState({ batches: [batch({ students: [stu('s1', 'V', '01', '2026-10')] })] })

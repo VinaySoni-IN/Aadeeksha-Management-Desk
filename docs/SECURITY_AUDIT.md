@@ -236,12 +236,21 @@ reset to an empty database with `supabase/reset_before_publish.sql`.
 
 Not changed, with the reason:
 
-- `xlsx` has a high advisory and no npm fix. Both issues need a hostile file to be *parsed*; the app only
-  writes workbooks (`src/lib/report.ts`), so they are not reachable. Never use it to import a file.
 - `vitest`/`tinypool` advisories are development-only and need a major upgrade.
 - Email confirmation is off, so an address can still be registered by someone who does not own it.
   Turning it on needs a real SMTP sender first.
 - Vercel previews use the production database. Safe as far as RLS goes, but test data lands in real tables.
+
+Follow-up, same day:
+
+- `xlsx` (high advisory, no npm fix) is gone. Reports are written by `src/lib/xlsx.ts`, which only writes and
+  never emits a formula; `npm audit --omit=dev` reports nothing.
+- Student links and password-reset emails pointed at an address behind a Vercel login, or at
+  `https://localhost` when made in the Android app. Both now use the public address (`src/lib/site.ts`), and
+  the auth server's Site URL and redirect list include it.
+- "Forgot your password?" sent an email whose link the app ignored, so a locked-out teacher could not recover.
+  `src/lib/recovery.ts` completes it: tokens are removed from the address bar before the first render, kept in
+  memory only, and every device is signed out once the password changes.
 
 Dashboard settings that no migration can change (Authentication → Sign In / Providers → Email, and
 Attack Protection): minimum password length 8, leaked-password protection (paid plans), CAPTCHA on

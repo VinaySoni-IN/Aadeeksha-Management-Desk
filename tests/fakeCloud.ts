@@ -418,7 +418,14 @@ export const fakeCloud = {
       if (patch.data?.name) user.name = patch.data.name
       return { data: { user: asUser(user) }, error: null }
     },
-    resetPasswordForEmail: async () => ({ data: {}, error: null }),
+    resetPasswordForEmail: async (...sent: [email: string, options?: { redirectTo?: string }]) => { void sent; return { data: {}, error: null } },
+    /** `access-<user id>` stands in for the token pair a password-reset link carries. */
+    setSession: async ({ access_token }: { access_token: string; refresh_token: string }) => {
+      const user = db.users.find((u) => access_token === `access-${u.id}`)
+      if (!user) return err('Auth session missing!', '401')
+      db.session = user.id
+      return { data: { user: asUser(user), session: { user: asUser(user) } }, error: null }
+    },
   },
   from,
   storage: { from: storageFrom },

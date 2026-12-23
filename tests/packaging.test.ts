@@ -26,7 +26,7 @@ const ICONS = [
 ]
 
 describe('Product packaging (PP)', () => {
-  const APP = 'https://aadeeksha-management-desk-code-with-vinay1.vercel.app/'
+  const APP = 'https://aadeeksha-management-desk.vercel.app/'
 
   it('PP-01 the licence is proprietary, and the README advertises exactly that', () => {
     const licence = read('LICENSE')

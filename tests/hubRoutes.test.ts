@@ -16,6 +16,18 @@ describe('Students-Hub URL compatibility', () => {
     expect(noteShareUrl('note 1')).toBe('https://example.test/coaching/students-hub/?note=note%201')
   })
 
+  it('never copies an address students cannot open: the Android app or a login-protected Vercel alias', () => {
+    const hub = 'https://aadeeksha-management-desk.vercel.app/students-hub/'
+    for (const page of ['https://localhost/', 'https://aadeeksha-management-desk-code-with-vinay1.vercel.app/?go=hub', 'https://aadeeksha-management-desk-git-main-code-with-vinay1.vercel.app/', 'https://aadeeksha-management-desk.vercel.app/']) {
+      vi.stubGlobal('location', new URL(page))
+      expect(studentHubUrl(), page).toBe(hub)
+      expect(magicLinkUrl('abc'), page).toBe(`${hub}?token=abc`)
+      expect(noteShareUrl('n1'), page).toBe(`${hub}?note=n1`)
+    }
+    vi.stubGlobal('location', new URL('http://localhost:5173/'))
+    expect(studentHubUrl(), 'a dev server keeps its own links').toBe('http://localhost:5173/students-hub/')
+  })
+
   it('shares canonical note links from both old and new portal pages', () => {
     const src = read('student-hub/portal.js')
     const snippet = src.slice(src.indexOf('function noteShareUrl(noteId)'), src.indexOf('function scrollToDeepLink()'))
